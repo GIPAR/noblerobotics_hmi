@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { askGemini } from "../services/LLMService";
+import { askAssistant as askAssistantLocal } from "../services/LLMService";
 import { speechService } from "../services/SpeechService";
 import { useStore } from "zustand";
-import { ChatStore, ROStore } from "../contexts/Store";
+import { ChatStore } from "../contexts/Store";
 import "./Chat.css";
 
 export default function Chat() {
@@ -19,7 +19,7 @@ export default function Chat() {
 
     let response: string;
 
-    response = await askGemini(userQuestion);
+    response = await askAssistantLocal(userQuestion);
 
     setHistory("user", userQuestion);
     setHistory("assistant", response);

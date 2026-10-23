@@ -1,0 +1,18 @@
+{
+  "prompt": "User-supplied full-resolution GIPAR panorama. Identical image data and decoded pixels; private JPEG metadata removed on 2026-10-16 without resizing, re-encoding, generation or reprojection.",
+  "origin": "IMG_5593.jpeg",
+  "source_sha256": "7c3b3d2d8b416bee184ffc0381447bed3a9a4c819651ddc2ecdf3bd0d662f4b6",
+  "source_bytes": 9429737,
+  "asset_sha256": "7923ee0673dd4bbce8bc0d88beb06f67f752202ed8d710901df0aa0719e06f70",
+  "asset_bytes": 9424414,
+  "width": 16366,
+  "height": 3736,
+  "metadata_cleaned": true,
+  "metadata_cleaned_on": "2026-10-16",
+  "removed_metadata_markers": [
+    "APP1 (EXIF/XMP)",
+    "APP13 (IPTC)",
+    "COM"
+  ],
+  "generated": false
+}

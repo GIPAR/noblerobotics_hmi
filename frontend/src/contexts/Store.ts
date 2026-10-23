@@ -1,8 +1,19 @@
 import { create } from 'zustand'
 import { ROS2Service } from '../services/ROS2Service'
+import type { RobotProfile } from '../services/RobotRegistry'
+import { gatewayURL } from '../services/GatewayAPI'
 
 const defaultuserConfig = { Login: false, isAdmin: false, Intro: true }
 const nullUser = { name: '', password: '' }
+
+function persistedUserConfig() {
+  if (typeof window === 'undefined') return defaultuserConfig
+  try {
+    const value = JSON.parse(window.localStorage.getItem('nara:hmi-session') || 'null')
+    if (value && typeof value === 'object') return { ...defaultuserConfig, ...value }
+  } catch { /* storage may be disabled in an embedded browser */ }
+  return defaultuserConfig
+}
 
 // Loja 1/2 => Loja Geral
 interface GlobalState {
@@ -18,16 +29,29 @@ export const GlobalStore = create<GlobalState>()((set) => ({
   User: nullUser,
   setUser: ( newuser: typeof nullUser ) => set({ User: newuser }),
 
-  userConfig: defaultuserConfig,
-  setuserConfig: ( newconfig ) => set({ userConfig: newconfig }),
-  logout: () => set({ userConfig: defaultuserConfig, User: nullUser }),
+  userConfig: persistedUserConfig(),
+  setuserConfig: ( newconfig ) => {
+    if (typeof window !== 'undefined') {
+      try { window.localStorage.setItem('nara:hmi-session', JSON.stringify(newconfig)) } catch { /* optional persistence */ }
+    }
+    set({ userConfig: newconfig })
+  },
+  logout: () => {
+    ROStore.getState().ros.disconnect();
+    ROStore.setState({selectedRobot:null});
+    void fetch('/api/logout',{method:'POST'});
+    if (typeof window !== 'undefined') window.localStorage.removeItem('nara:hmi-session')
+    set({ userConfig: defaultuserConfig, User: nullUser })
+  },
 }))
 
 
 
 // Loja 2/2 => Loja ROS
 
-const defaultbatteryConfig = { voltage: 0, percentage: 0, status: 'Desconhecida' }
+const defaultbatteryConfig: { voltage: number | null; percentage: number | null; status: string } = {
+  voltage: null, percentage: null, status: 'Sem dados',
+}
 const defaultrobotData = {
   project: 'noblenara',
   prefix: '',
@@ -42,12 +66,11 @@ const defaultrobotData = {
 
   frame_map: 'noblenara/alfa/map'
 }
-const defaultLink = {
-  link: 'http://localhost:8080/stream?topic=/noblenara/camera_link/image&type=mjpeg',
-  user: 'http://localhost:8080/stream?topic=/noblenara/camera_user&type=mjpeg'
-}
+const defaultLink = {link: '/api/camera_stream', user: '/api/camera_stream'}
 
 interface ROSProps {
+  selectedRobot: RobotProfile | null
+  selectRobot: (profile:RobotProfile) => void
   isConnected: boolean
   setisConnected: ( newState: boolean ) => void
 
@@ -66,7 +89,15 @@ interface ROSProps {
   computeLinks: () => void
 }
 
-export const ROStore = create<ROSProps>()((set, get) => ({
+export const ROStore = create<ROSProps>()((set,get) => ({
+  selectedRobot:null,
+  selectRobot:(profile)=>{
+    get().ros.configure(profile);
+    set({selectedRobot:profile,batteryData:defaultbatteryConfig,robotData:{project:profile.name,prefix:profile.namespace,
+      topic_cmd_vel:profile.topics.cmd_vel,topic_camera_link:profile.topics.camera_main,topic_camera_user:profile.topics.camera_secondary,
+      topic_map:profile.topics.map,topic_pose:profile.topics.pose,topic_goal_pose:profile.topics.goal,topic_battery:profile.topics.battery,frame_map:profile.frame_map}});
+    get().computeLinks();
+  },
   isConnected: false,
   setisConnected: ( newState: boolean ) => set({ isConnected: newState }),
 
@@ -82,50 +113,14 @@ export const ROStore = create<ROSProps>()((set, get) => ({
   Link: defaultLink,
   setLink: ( newLink ) => set({ Link: newLink }),
 
-  computeTopics: () => {
-    const { robotData } = get()
-
-    if( robotData.prefix.startsWith('/') || robotData.prefix === '' ){
-      set({ robotData: { ...robotData,
-        topic_cmd_vel: `/${robotData.project}${robotData.prefix}/cmd_vel`, 
-        topic_camera_link: `/${robotData.project}${robotData.prefix}/camera_link/image`,
-        topic_camera_user: `/${robotData.project}${robotData.prefix}/camera_user`,
-        topic_map: `/${robotData.project}${robotData.prefix}/map`,
-        topic_pose: `/${robotData.project}${robotData.prefix}/pose`,
-        topic_goal_pose: `/${robotData.project}${robotData.prefix}/goal_pose`,
-        topic_battery: `/${robotData.project}${robotData.prefix}/battery_status`,
-
-        frame_map: `${robotData.project}${robotData.prefix}/map`,
-      } })
-    }
-    else{
-      set({ robotData: { ...robotData,
-        topic_cmd_vel: `/${robotData.project}/${robotData.prefix}/cmd_vel`,
-        topic_camera_link: `/${robotData.project}/${robotData.prefix}/camera_link/image`,
-        topic_camera_user: `/${robotData.project}/${robotData.prefix}/camera_user`,
-        topic_map: `/${robotData.project}/${robotData.prefix}/map`,
-        topic_pose: `/${robotData.project}/${robotData.prefix}/pose`,
-        topic_goal_pose: `/${robotData.project}/${robotData.prefix}/goal_pose`,
-        topic_battery: `/${robotData.project}/${robotData.prefix}/battery_status`,
-
-        frame_map: `${robotData.project}/${robotData.prefix}/map`,
-      } })
-    }
-  },
-
+  computeTopics: () => {const profile=get().selectedRobot;if(profile)get().selectRobot(profile);},
   computeLinks: () => {
-    const { robotData } = get()
-    const hostIP = get().ros.hostIP
-
-    set({ Link: {
-      link: `http://${hostIP}:8080/stream?topic=${robotData.topic_camera_link}&type=mjpeg`,
-      user: `http://${hostIP}:8080/stream?topic=${robotData.topic_camera_user}&type=mjpeg`
-    } })
+    const profile=get().selectedRobot;if(!profile)return;
+    const link=(slot:'main'|'secondary')=>profile.topics[slot==='main'?'camera_main':'camera_secondary']?(profile.transport==='gateway'?
+       gatewayURL('/api/robots/'+profile.id+'/camera/'+slot):profile.video_url.replace(/\/$/,'')+'/stream?topic='+encodeURIComponent(profile.topics[slot==='main'?'camera_main':'camera_secondary'])+'&type=mjpeg'):'';
+    set({Link:{link:link('main'),user:link('secondary')}});
   },
 }))
-
-
-
 // Loja 3/3 => Loja chatBot
 
 interface Message {

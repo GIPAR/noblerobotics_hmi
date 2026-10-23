@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect } from 'react'
 import { useStore } from 'zustand'
 import { useSetAtom } from 'jotai'
 import { ROStore } from '../../contexts/Store'
@@ -6,53 +6,40 @@ import { LogAtom } from '../../contexts/Molecule'
 import { RosapiMenu } from '../Rosapi'
 import { Map } from '../Map'
 
-
 export const SwitchCode = ({which}: {which: number}) => {
-    const CameraURL = useStore(ROStore, (s) => s.Link)
+    const urls = useStore(ROStore, (s) => s.Link)
+    const topics = useStore(ROStore, (s) => s.robotData)
+    const robotId = useStore(ROStore, (s) => s.selectedRobot?.id || '')
     const setLogData = useSetAtom(LogAtom)
-    const cameraLoadedRef = useRef<{ main: boolean | null; minor: boolean | null }>({  main: null,  minor: null });
+    const url = which === 1 ? urls.link : urls.user
+    useEffect(() => {
+        if (which !== 1 && which !== 2) return
+        setLogData(previous => {
+            const source = previous.source
+            const retired = source?.kind === 'camera' &&
+                (source.robotId !== robotId || (source.slot === which && source.url !== url))
+            return retired ? {msg:'',id:Date.now(),error:false} : previous
+        })
+    }, [robotId, url, which, setLogData])
+    if (which === 3) return <RosapiMenu/>
+    if (which === 4) return <Map/>
+    if (which !== 1 && which !== 2) return null
 
-    return (
-        <>
-        {which === 1 ? (
-            <>
-            <img src={CameraURL.link}
-                onError={() => {
-                    if(cameraLoadedRef.current.main !== false){
-                        cameraLoadedRef.current.main = false;}
-                    setLogData({msg: "Erro ao carregar a câmera principal, verifique a conexão.", id: Date.now(), error: true});}}
-                onLoad={() => {
-                    if (cameraLoadedRef.current.main !== true){
-                        cameraLoadedRef.current.main = true
-                        setLogData({msg: "Camera principal carregada com sucesso.", id: Date.now(), error: false})}}}/>
-            </>
-        ) : (null) }
+    const topic = which === 1 ? topics.topic_camera_link : topics.topic_camera_user
+    const name = topic.endsWith('/camera_link/image') ? 'ZED · frontal'
+        : topic.endsWith('/camera_user') ? 'Câmera de usuário'
+        : which === 1 ? 'Câmera principal' : 'Câmera secundária'
+    if (!url) return <div className="camera-placeholder"><i className="bi bi-camera-video"/><strong>{name}</strong><p>Tópico ainda não configurado.</p></div>
 
-        {which === 2 ? (
-            <>
-                <img src={CameraURL.user}
-                onError={() => {
-                    if(cameraLoadedRef.current.minor !== false){
-                        cameraLoadedRef.current.minor = false;}
-                    setLogData({msg: "Erro ao carregar a câmera de usuário, verifique a conexão.", id: Date.now(), error: true});}}
-                onLoad={() => {
-                    if (cameraLoadedRef.current.minor !== true){
-                        cameraLoadedRef.current.minor = true
-                        setLogData({msg: "Camera de usuário carregada com sucesso.", id: Date.now(), error: false})}}}/>
-            </>
-        ) : (null) }
-
-        {which === 3 ? (
-            <>
-                <RosapiMenu/>
-            </>
-        ) : (null) }
-
-        {which === 4 ? (
-            <>
-                <Map/>
-            </>
-        ) : (null) }
-        </>
-        );
-    }
+    return <>
+        <img key={url} alt={name} style={{minHeight:140}} src={url}
+            onError={() => setLogData({msg:`Não foi possível carregar ${name.toLowerCase()}. Verifique a conexão.`,id:Date.now(),error:true,
+                source:{kind:'camera',robotId,url,slot:which}})}
+            onLoad={() => setLogData(previous => {
+                const source = previous.source
+                return source?.kind === 'camera' && source.robotId === robotId && source.url === url && source.slot === which
+                    ? {msg:'',id:Date.now(),error:false} : previous
+            })}/>
+        <span className="camera-source" title={topic}>{name}</span>
+    </>
+}

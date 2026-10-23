@@ -1,130 +1,41 @@
-# NOBLENARA IHM
+# NOBLENARA HMI — AULO-LLM
 
-Documento tutorial de instalação e utilização da Interface Humano Máquina do repositório "noblegipar-ihm", criada inicialmente para a cadeira de rodas autônoma NARA, sendo posteriormente expandida para a utilização com diferentes projetos e robôs que utilizam o ROS2.
+Interface GIPAR preservada, integrada a Gazebo Harmonic, ROS 2 Jazzy, Nav2, RTAB-Map RGB-D e seleção 3D de robôs por perfis persistentes. A atuação por IA está desativada nesta fase.
 
-* **Importante!** Leia com atenção durante a instalação
-* O arquivo [Tutorial.md](/docs/Tutorial.md) apresenta as explicações, descrições e tutoriais aprofundadas de algumas funcionalidades da interface
+- [Seleção 3D, arquitetura atual e documentação do código](docs/interface/README.md)
+- [Estado do projeto e direção da IC — 16/10/2026](docs/revisao-2026-10-16/RELATORIO.md)
+- [Explicação detalhada do código e dos fluxos](docs/revisao-2026-10-16/CODIGO.md)
+- [Pesquisa sobre VLMs, mapas semânticos e avaliação](docs/revisao-2026-10-16/PESQUISA-VLM.md)
+- [Executar a aplicação unificada](docs/unified/RUN.md)
+- [Arquitetura e responsabilidades](docs/unified/ARCHITECTURE.md)
+- [Validação e limites](docs/unified/VALIDATION.md)
+- [Tutorial da interface original](docs/unified/README-legacy.md)
 
-## 1 - Pré-requisitos
-
-É necessário instalar bibliotecas e diferentes dependências para o correto funcionamento da interface, sendo este rodado e testado no seguinte sistema
-
-* Ubuntu 24.04
-* ROS2 Jazzy
-
-A instalação do ROS2 é necessária para a devida comunicação com os robôs, portanto, instale o ROS2 Jazzy pelo seguinte tutorial oficial [clickando aqui](https://docs.ros.org/en/jazzy/Installation.html). Contudo, espera-se que a maioria das funcionalidades da interface funcione em qualquer versão do ROS2
-
-### 1.1 - Instalando Dependências Iniciais
-
-Instale as seguintes bibliotecas, sendo o rosbridge necessário para comunicação entre a Interface e o ROS2, enquanto que o web-video-server é próprio para transmissão das imagens
+O gateway FastAPI atende a NARA simulada local. Outros robôs podem usar perfis ROSBridge e web_video_server com tópicos configuráveis. A entrada é `backend/app.py`; `backend/main.py` permanece como importação de compatibilidade, não como servidor independente de reconhecimento.
 
 ```bash
-sudo apt install ros-jazzy-rosbridge-suite && \
-    sudo apt install ros-jazzy-web-video-server && \
-    sudo apt install npm && \
-    sudo apt install uvicorn && \
-    sudo apt install pip && \
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+npm ci --prefix frontend
+npm run build --prefix frontend
+# Com a imagem base nara-sim:jazzy disponível:
+docker build -f nara-sim/docker/Dockerfile.unified -t nara-hmi:jazzy .
+bash nara-sim/tools/start_research_stack.sh
 ```
 
-Em um novo terminal, rode o comando:
+HMI: http://localhost:8000
+
+Os relatórios HTML/PDF e o índice de blocos são gerados localmente e ficam fora do Git.
+O build gera `docs/interface/code-map.json`. Para gerar o PDF da interface e o
+relatório completo da revisão, sem iniciar ROS ou Gazebo:
 
 ```bash
-pip install --break-system-packages fastapi pymongo python-dotenv python-multipart "numpy<2" && \
-nvm install 24.11.1 # Apenas funciona se estiver em um novo terminal!
+npm exec --prefix frontend -- playwright install chromium
+node tools/render_interface_report.cjs
+node tools/render_research_review.cjs
 ```
 
-## 2 - Instalação da Interface
+Saídas: `docs/interface/arquitetura-interface.pdf` e
+`docs/revisao-2026-10-16/relatorio.pdf`. As fontes Markdown e os geradores são versionados.
 
-Baixe o repositório por meio do git clone diretamente do terminal
+O robô inicia com parada travada. NARA_AI_ENABLED=0 mantém a atuação LLM/VLM pausada; a segurança continua independente da interface. Leia o guia de execução para reutilizar os mapas existentes e configurar os modelos e perfis opcionais.
 
-```bash
-git clone https://github.com/GIPAR/noblenara-ihm
-```
-
-### 2.1 - Backend
-
-Para o pleno funcionamento do Backend, é necessário criar um arquivo .env com as credenciais do MongoDB — Essas credenciais não são dispostas ao público, entre em contato com a adminstração do repositório para requerê-lo —
-
-```bash
-# Caso o arquivo foi copiado no home do computador, do contrário, troque a pasta de destino a seguir
-cd noblegipar-ihm/backend && \
-    echo "MONGO_DB=coloque_as_credenciais_aqui" > credenciais.env
-```
-
-### 2.2 - Frontend
-
-Para o funcionamento da Frontend, é necessário instalar os pacotes a partir dos seguintes comandos:
-
-```bash
-cd ~/noblegipar-ihm/frontend && \
-    npm install
-```
-
-### 2.3 - Hosting (Opcional)
-
-Recomenda-se habilitar o próprio computador para hostear o próprio wifi, enquanto simultaneamente conecta-se com uma rede externa. Para isso, [acesse este arquivo com o passo-a-passo](/docs/ap-manager/ap-manager.md)
-
-## Inicializando o Website
-
-### Inicializando o backend e a frontend
-
-Há duas etapas para iniciar a interface, primeiramente é necessário rodar o backend em um terminal:
-
-```bash
-cd ~/noblegipar-ihm/backend && \
-    uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
-
-Com a backend inicializada, rode o frontend em outro terminal
-
-```bash
-cd ~/noblegipar-ihm/frontend && \
-    npm run dev
-```
-
-### Comunicação com o ROS2
-
-Um Website não possui comunicação com o ROS2 nativamente, necessitando iniciar alguns pacotes para a devida troca de informações entre a interface e o robô
-
-```bash
-ros2 run rosbridge_server rosbridge_websocket
-ros2 run web_video_server web_video_server # Em outro terminal
-ros2 run rosapi rosapi_node # Em outro terminal
-```
-
-Caso o repositório da [noblenara](https://github.com/GIPAR/noblenara) estiver instalada, pode-se rodar este único comando:
-
-``` bash
-ros2 launch smartwheelchair bridgelaunch.xml
-```
-
-## 3 - Assistente Inteligente (Gemini)
-
-A IHM possui integração com o modelo Gemini para consultas em linguagem natural.
-
-### Configuração
-
-Crie um arquivo `.env` na pasta raiz do projeto:
-
-```env
-VITE_GEMINI_API_KEY=sua_chave_gemini_aqui
-```
-
-A chave pode ser obtida através do Google AI Studio.
-
-### Navegadores
-
-| Navegador     | Suporte  |
-| ------------- | -------- |
-| Google Chrome | Completo |
-| Firefox       | Parcial  |
-
-No Firefox, as funcionalidades baseadas em reconhecimento de voz podem não estar disponíveis devido às limitações da Web Speech API.
-
-## 4 - Regras de Projeto
-
-Para a plena organização e desenvolvimento do projeto, todos os Commits de *novas* contribuições devem ser feitas fora do branch principal:
-
-* Cria uma nova branch do repositório com o nome do seu enfoque no projeto
-* Ou faça commit no repositório chamado "Desenvolvimento"
+As instruções anteriores à unificação estão preservadas em [README histórico](docs/unified/README-legacy.md). Elas documentam outra arquitetura e não devem ser combinadas com a inicialização atual.

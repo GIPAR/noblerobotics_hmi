@@ -31,7 +31,6 @@ export const Intro = () => {
 
   const faceAttemptsRef = useRef(0);            // conta tentativas sem causar re-render
   const faceRecognitionStopped = useRef(false); // trava novas tentativas após esgotar ou logar
-  const hostIP = useStore(ROStore, (s) => s.ros.hostIP)
 
   // Efeito para ligar a webcam assim que o componente carrega
   useEffect(() => {
@@ -40,14 +39,18 @@ export const Intro = () => {
     return;
     }
 
+    let closed=false;let activeStream:MediaStream|undefined;
     navigator.mediaDevices.getUserMedia({ video: true })
       .then((stream) => {
+        if(closed){stream.getTracks().forEach(t=>t.stop());return;}
+        activeStream=stream;
         const videoElement = document.getElementById('webcam-login') as HTMLVideoElement;
         if (videoElement) {
           videoElement.srcObject = stream;
         }
       })
       .catch((err) => console.error("Erro ao acessar a webcam da IHM: ", err));
+    return()=>{closed=true;activeStream?.getTracks().forEach(t=>t.stop());};
   }, []);
 
   useEffect(() => {  // Efeito para apressar a animação no retorno
@@ -79,7 +82,7 @@ export const Intro = () => {
     faceRecognitionStopped.current = true;
     setFaceStatusMsg(null);
 
-    setuserConfig({Login: true, isAdmin: isAdminUser, Intro: true});
+    setuserConfig({Login: true, isAdmin: isAdminUser, Intro: false});
     setIsReturning(false);
     setLogData({
       msg: `Login válido! Bem vindo(a), ${data.username || User.name}`,
@@ -101,7 +104,7 @@ export const Intro = () => {
 
       setFaceStatusMsg("Iniciando reconhecimento facial");
 
-      const response = await fetch(`http://${hostIP}:8000/api/login-face`, {
+      const response = await fetch('/api/login-face', {
         method: 'POST',
         body: formData
       });
@@ -130,7 +133,7 @@ export const Intro = () => {
         setFaceStatusMsg(null);
       }
     }
-  }, [hostIP, applyLoginSuccess]);
+  }, [applyLoginSuccess]);
 
   // Dispara as tentativas de reconhecimento facial automaticamente ao carregar a tela
   useEffect(() => {
@@ -167,7 +170,7 @@ export const Intro = () => {
         formData.append('file', blob, 'webcam_snapshot.jpg');
       }
 
-      const response = await fetch(`http://${hostIP}:8000/api/login-form`, {
+      const response = await fetch('/api/login-form', {
         method: 'POST',
         body: formData
       });
@@ -184,7 +187,7 @@ export const Intro = () => {
       console.error(error);
       setLogData({msg: "Erro de conexão com o servidor", id: Date.now(), error: true});
     }
-  }, [User, hostIP, applyLoginSuccess, setLogData]);
+  }, [User, applyLoginSuccess, setLogData]);
 
   useEffect(() => {
     if (userConfig.Login === true){return}

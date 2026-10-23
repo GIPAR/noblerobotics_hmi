@@ -44,8 +44,8 @@ Contexto atual:
 - Namespace/prefixo do robô: ${context.robotPrefix}
 - Tópico de velocidade: ${context.cmdVelTopic}
 - Tópico de bateria: ${context.batteryTopic}
-- Tensão da bateria: ${context.batteryVoltage > 0 ? `${context.batteryVoltage} V` : "sem informação"}
-- Percentual da bateria: ${context.batteryPercentage > 0 ? `${context.batteryPercentage}%` : "sem informação"}
+- Tensão da bateria: ${context.batteryVoltage !== null ? `${context.batteryVoltage} V` : "sem informação"}
+- Percentual da bateria: ${context.batteryPercentage !== null ? `${context.batteryPercentage}%` : "sem informação"}
 - Estado da bateria: ${context.batteryStatus}
 
 Regras: 

@@ -1,0 +1,2 @@
+FROM nara-sim:jazzy
+RUN pip install --break-system-packages --no-cache-dir python-multipart pymongo python-dotenv

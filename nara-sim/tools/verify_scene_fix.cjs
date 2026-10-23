@@ -1,0 +1,22 @@
+const {chromium}=require('../../tools/playwright.cjs');
+const fs=require('fs');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];const meshes=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().includes('/robot-meshes/'))meshes.push({url:r.url(),status:r.status()});});
+ await page.addInitScript(()=>{localStorage.setItem('nara:hmi-session',JSON.stringify({Login:true,Intro:false,isAdmin:true}));sessionStorage.setItem('nara:operation-entered','1');});
+ await page.goto('http://localhost:8000',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.querySelector('.scene-loading')===null);await page.waitForTimeout(2000);
+ await page.screenshot({path:'docs/unified/evidence/scene-overview.png'});
+ await page.getByRole('button',{name:'Localizar NARA',exact:true}).click();await page.waitForTimeout(600);
+ await page.screenshot({path:'docs/unified/evidence/scene-chair.png'});
+ const canvas=page.locator('.research-map canvas');const box=await canvas.boundingBox();
+ await page.mouse.move(box.x+box.width*.65,box.y+box.height*.55);await page.mouse.down({button:'left'});await page.mouse.move(box.x+box.width*.65+100,box.y+box.height*.55,{steps:10});await page.mouse.up({button:'left'});
+ await page.mouse.down({button:'middle'});await page.mouse.move(box.x+box.width*.65+180,box.y+box.height*.55-50,{steps:10});await page.mouse.up({button:'middle'});
+ await page.waitForTimeout(500);await page.screenshot({path:'docs/unified/evidence/scene-controls.png'});
+ const desktopOverflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(600);await page.screenshot({path:'docs/unified/evidence/scene-mobile.png'});
+ const result={errors,meshes,desktopOverflow,mobileOverflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)};
+ fs.writeFileSync('docs/unified/evidence/scene-browser.json',JSON.stringify(result,null,2));console.log(result);
+ await browser.close();if(errors.length||meshes.length!==7||meshes.some(m=>m.status!==200))process.exitCode=1;
+})().catch(e=>{console.error(e);process.exit(1)});

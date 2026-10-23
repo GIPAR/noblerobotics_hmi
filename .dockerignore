@@ -1,0 +1,10 @@
+.git
+frontend/node_modules
+frontend/dist
+nara-sim/evidence
+nara-sim/build
+nara-sim/install
+nara-sim/log
+*.pdf
+*.html
+__pycache__

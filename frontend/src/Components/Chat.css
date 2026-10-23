@@ -1,8 +1,8 @@
 .chat {
   position: absolute;
-  --box-width: 15vw;
+  --box-width: clamp(190px, 12vw, 245px);
   width: var(--box-width);
-  left: calc(var(--box-width) * 2 / 3 );
+  left: max(108px, calc(var(--box-width) * .72));
   bottom: 50%;
   transform: translate(-50%, 50%);
   z-index: 9999;
@@ -38,7 +38,7 @@
 .chat-box-output {
   position: relative;
   width: 100%;
-  height: max(20vh, 60px);
+  height: max(13vh, 56px);
   border: none;
   border-bottom: 1px solid rgb(17, 226, 97);
   margin-bottom: 1vh;

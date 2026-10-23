@@ -1,0 +1,97 @@
+const {chromium}=require('./playwright.cjs');
+const {WebSocketServer}=require('../frontend/node_modules/ws');
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const out=path.resolve(__dirname,'../.impeccable/review');fs.mkdirSync(out,{recursive:true});
+const URL='http://127.0.0.1:8000';
+(async()=>{
+ const server=new WebSocketServer({port:19090,host:'127.0.0.1'}),wire=[];
+ server.on('connection',socket=>socket.on('message',raw=>{const msg=JSON.parse(raw);wire.push(msg);
+  if(msg.op==='call_service')socket.send(JSON.stringify({op:'service_response',id:msg.id,values:{topics:['/testbot/camera/image','/testbot/map','/testbot/odom','/testbot/cmd_vel','/testbot/goal_pose'],types:['sensor_msgs/msg/Image','nav_msgs/msg/OccupancyGrid','nav_msgs/msg/Odometry','geometry_msgs/msg/Twist','geometry_msgs/msg/PoseStamped']}}));
+  if(msg.op==='subscribe'&&msg.topic==='/testbot/battery')socket.send(JSON.stringify({op:'publish',topic:msg.topic,msg:{voltage:24.2,percentage:.64,power_supply_status:2}}));
+  if(msg.op==='subscribe'&&msg.topic==='/testbot/map')socket.send(JSON.stringify({op:'publish',topic:msg.topic,msg:{header:{frame_id:'testbot/map'},info:{width:20,height:20,resolution:.5,origin:{position:{x:1,y:2,z:0},orientation:{x:0,y:0,z:Math.sin(Math.PI/4),w:Math.cos(Math.PI/4)}}},data:Array(400).fill(0)}}));
+ }));
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ try{
+  const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'}),page=await context.newPage();
+  page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const login=await context.request.post(URL+'/api/login-form',{form:{username:'gipar',password:process.env.NARA_HMI_PASSWORD||'usergipar'}});assert.equal(login.status(),200);
+  const actual=(await (await context.request.get(URL+'/api/robots')).json()).robots,base=actual.find(r=>r.id==='nara-alfa');assert(base);
+  const fake={...structuredClone(base),id:'testbot',name:'Robô de teste',transport:'rosbridge',namespace:'testbot',frame_map:'testbot/map',bridge_url:'ws://127.0.0.1:19090',video_url:'http://127.0.0.1:18080'};
+  fake.topics={...fake.topics,cmd_vel:'/testbot/cmd_vel',map:'/testbot/map',pose:'/testbot/odom',goal:'/testbot/goal_pose',camera_main:'/testbot/camera/image',camera_secondary:'/testbot/tablet/image',battery:'/testbot/battery'};
+  let profiles=[base,fake],uploaded=null;
+  await page.route('**/api/robots',async route=>{if(route.request().method()==='POST'){const robot=route.request().postDataJSON();if(profiles.some(p=>p.id===robot.id))return route.fulfill({status:409,json:{detail:'Este identificador já está cadastrado'}});profiles.push(robot);return route.fulfill({status:201,json:robot});}return route.fulfill({json:{robots:profiles,ai_enabled:false}});});
+  await page.route('**/api/robot-models',async route=>{const body=route.request().postDataBuffer(),start=body.indexOf('\r\n\r\n')+4,boundary=body.subarray(0,body.indexOf('\r\n')),end=body.indexOf(Buffer.concat([Buffer.from('\r\n'),boundary]),start);uploaded=body.subarray(start,end);assert.equal(uploaded.subarray(0,4).toString(),'glTF');return route.fulfill({status:201,json:{model_url:'/assets/selection/test-upload.glb'}});});
+  await page.route('**/assets/selection/test-upload.glb',route=>route.fulfill({contentType:'model/gltf-binary',body:uploaded}));
+  await page.goto(URL+'/robos');const scene=page.frameLocator('iframe[title="Seleção 3D de robôs"]');
+  const waitScene=async()=>{await scene.getByRole('button',{name:'Controlar '+base.name,exact:true}).waitFor();const frame=page.frames().find(f=>f.url().includes('/assets/selection/index.html'));assert(frame);await frame.waitForFunction(()=>window.SelectionPrototype?.getState().items.filter(i=>!i.add).every(i=>i.ready)&&document.body.dataset.selected==='nara-alfa',{timeout:45000});return frame;};
+  let frame=await waitScene();
+  assert.equal(await page.locator('header,nav').count(),0,'selection has no invented header/menus');assert.equal(await scene.locator('canvas').count(),1);
+  const state=await frame.evaluate(()=>window.SelectionPrototype.getState());assert.deepEqual(state.platform,{radius:2.05,height:.22,trackRadius:16,step:.295});assert.equal(state.camera.fov,30);
+  assert(await frame.evaluate(()=>getComputedStyle(document.getElementById('bg')).backgroundImage.includes('lab_panorama.jpg')));
+  const panorama=await context.request.get(URL+'/assets/selection/lab_panorama.jpg');assert.equal(panorama.status(),200);
+  const backgroundStart=await frame.locator('#bg').evaluate(n=>n.style.backgroundPosition);
+  await frame.evaluate(()=>window.SelectionPrototype.go(1));await frame.waitForFunction(previous=>document.getElementById('bg').style.backgroundPosition!==previous,backgroundStart);
+  assert.notEqual(await frame.locator('#bg').evaluate(n=>n.style.backgroundPosition),backgroundStart,'authored panorama moves with the carousel');
+  await frame.evaluate(()=>window.SelectionPrototype.go(-1));await page.waitForTimeout(350);assert.equal(state.items.filter(i=>i.add).length,1);
+  await page.screenshot({path:out+'/desktop.png',fullPage:true,animations:'disabled'});
+  await page.setViewportSize({width:1920,height:1080});await page.waitForTimeout(350);await page.screenshot({path:out+'/wide.png',fullPage:true,animations:'disabled'});
+  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(350);await page.screenshot({path:out+'/mobile.png',fullPage:true,animations:'disabled'});
+  const mobile=await scene.locator('#ui').evaluate(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right};});assert(mobile.left>=0&&mobile.right<=390);
+  await page.setViewportSize({width:1440,height:900});
+  // Carousel wraps; the + is a real 3D platform activated through its selected label.
+  await scene.getByRole('button',{name:'Anterior',exact:true}).click();await scene.getByRole('button',{name:'Adicionar modelo',exact:true}).waitFor();
+  await scene.getByRole('button',{name:'Adicionar modelo',exact:true}).click();await scene.getByRole('dialog').waitFor();
+  await scene.getByRole('button',{name:'Cancelar',exact:true}).click();assert.equal(await scene.getByRole('dialog').count(),0);
+  // Also activate the actual 3D plus by clicking the canvas center (its projection).
+  const projected=await frame.evaluate(()=>{const canvas=document.getElementById('c');return {x:canvas.clientWidth/2,y:canvas.clientHeight*.43};});
+  await page.waitForTimeout(350);await scene.locator('#c').click({position:projected});await scene.getByRole('dialog').waitFor();
+  await scene.getByLabel('Nome',{exact:true}).fill('Robô cadastrado');await scene.getByLabel('Identificador',{exact:true}).fill('registered');await scene.getByLabel('Namespace ROS',{exact:true}).fill('testbot');
+  await scene.getByLabel('WebSocket ROSBridge',{exact:true}).fill('ws://127.0.0.1:19090');await scene.getByRole('button',{name:'Detectar tópicos',exact:true}).click();await scene.getByRole('button',{name:'Preencher pelo namespace',exact:true}).click();
+  assert.equal(await scene.getByLabel('Controle de velocidade',{exact:true}).inputValue(),'/testbot/cmd_vel');
+  // Reused URDF + support-file importer exports one self-contained GLB platform.
+  const urdf='<robot name="test"><link name="base"><visual><geometry><mesh filename="package://test/meshes/test.stl"/></geometry></visual></link></robot>';
+  const stl='solid test\nfacet normal 0 1 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 0 1\nendloop\nendfacet\nendsolid test';
+  await scene.getByLabel('Modelo 3D',{exact:true}).setInputFiles([{name:'test.urdf',mimeType:'application/xml',buffer:Buffer.from(urdf)},{name:'test.stl',mimeType:'application/octet-stream',buffer:Buffer.from(stl)}]);
+  await scene.getByRole('dialog').evaluate(n=>{n.scrollTop=0;});await page.screenshot({path:out+'/editor-desktop.png',fullPage:true,animations:'disabled'});await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);await page.screenshot({path:out+'/editor-mobile.png',fullPage:true,animations:'disabled'});await page.setViewportSize({width:1440,height:900});
+  await scene.getByRole('button',{name:'Adicionar',exact:true}).click();try{await scene.getByRole('dialog').waitFor({state:'hidden'});}catch(e){console.log('Registration diagnostics:',await frame.evaluate(()=>({error:document.getElementById('ferr').textContent,status:document.getElementById('status').textContent,submit:document.getElementById('fsubmit').textContent,invalid:[...document.querySelectorAll(':invalid')].map(n=>({id:n.id,value:n.value,message:n.validationMessage}))})),errors);throw e;}assert(uploaded);assert.equal(profiles.at(-1).model_up,'y');assert.equal((await frame.evaluate(()=>window.SelectionPrototype.getState().items)).filter(i=>i.id==='registered').length,1);
+  // A rejected duplicate must retain its explanation, rather than clearing it.
+  await scene.getByRole('button',{name:'Próximo',exact:true}).click();await scene.getByRole('button',{name:'Adicionar modelo',exact:true}).click();
+  await scene.getByLabel('Nome',{exact:true}).fill('Duplicado');await scene.getByLabel('Identificador',{exact:true}).fill('testbot');await scene.getByLabel('Namespace ROS',{exact:true}).fill('testbot');
+  await scene.getByLabel('WebSocket ROSBridge',{exact:true}).fill('ws://127.0.0.1:19090');await scene.getByRole('button',{name:'Detectar tópicos',exact:true}).click();await scene.getByRole('button',{name:'Preencher pelo namespace',exact:true}).click();await scene.getByRole('button',{name:'Adicionar',exact:true}).click();await scene.getByText('Este identificador já está cadastrado',{exact:true}).waitFor();await scene.getByRole('button',{name:'Cancelar',exact:true}).click();
+  await scene.getByRole('button',{name:'Anterior',exact:true}).click();await scene.getByRole('button',{name:'Anterior',exact:true}).click();await scene.getByRole('button',{name:'Controlar Robô de teste',exact:true}).click();
+  await page.getByText('ROS conectado',{exact:true}).waitFor();await page.locator('.Battery-value').getByText('64%',{exact:true}).waitFor();
+  await page.locator('.Battery-summary').click();assert(await page.locator('.Battery-details').textContent().then(t=>t.includes('24.20 V')));await page.locator('.Battery-summary').click();
+  await page.locator('canvas[aria-label="Mapa de ocupação ROS 2 clicável"]').waitFor();
+  assert.equal(await page.getByRole('button',{name:'Código e arquitetura',exact:true}).count(),0);
+  const images=await page.locator('.Dashboard img').evaluateAll(images=>images.map(i=>i.src));assert(images.some(u=>u.includes(encodeURIComponent('/testbot/camera/image'))));assert(images.some(u=>u.includes(encodeURIComponent('/testbot/tablet/image'))));
+  await page.locator('canvas[aria-label="Mapa de ocupação ROS 2 clicável"]').click({position:{x:60,y:60}});await page.waitForTimeout(150);const goal=wire.find(m=>m.op==='publish'&&m.topic==='/testbot/goal_pose');assert(goal);assert.equal(goal.msg.header.frame_id,'testbot/map');assert(goal.msg.pose.position.x<1);
+  await page.getByRole('button',{name:'Controle WASD',exact:true}).click();await page.keyboard.down('w');await page.waitForTimeout(250);await page.keyboard.up('w');await page.waitForTimeout(200);assert(wire.some(m=>m.topic==='/testbot/cmd_vel'&&m.msg?.linear?.x>0));await page.getByRole('button',{name:'Parar',exact:true}).click();assert(!wire.some(m=>m.op==='publish'&&m.topic.startsWith('/noblenara/')));
+  await page.getByRole('button',{name:'Trocar robô',exact:true}).click();frame=await waitScene();assert.equal(await page.locator('.Intro').count(),0);
+  await scene.getByRole('button',{name:'Controlar '+base.name,exact:true}).click();await page.getByText('ROS conectado',{exact:true}).waitFor();await page.waitForFunction(()=>{
+    const cameras=[...document.querySelectorAll('.Dashboard img')].filter(i=>i.src.includes('/camera/'));
+    return cameras.length===2&&cameras.every(i=>i.naturalWidth>0);
+  },undefined,{timeout:30000});
+  const cameras=await page.locator('.Dashboard img').evaluateAll(images=>images.map(i=>({url:i.src,label:i.alt,width:i.naturalWidth,height:i.naturalHeight})));
+  assert(cameras.some(i=>i.url.endsWith('/camera/main')&&i.label==='ZED · frontal'&&i.width===640&&i.height===480));
+  assert(cameras.some(i=>i.url.endsWith('/camera/secondary')&&i.label==='Câmera de usuário'&&i.width===800&&i.height===800));
+  assert.equal(await page.locator('.Intro-Messagebox.error').count(),0,'camera failures from previous robot must be retired');
+  assert.equal(await page.locator('.Battery-value').textContent(),'Sem dados','Gazebo without a battery publisher must not claim a percent');
+  assert(await page.locator('.Battery-summary').evaluate(n=>n.scrollWidth<=n.clientWidth));
+  await page.locator('.Battery-summary').click();assert(!/0%|0.00 V/.test(await page.locator('.Battery-details').textContent()));
+  await page.screenshot({path:out+'/battery-expanded.png',fullPage:true,animations:'disabled'});await page.locator('.Battery-summary').click();
+  await page.screenshot({path:out+'/operation-desktop.png',fullPage:true,animations:'disabled'});await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);await page.screenshot({path:out+'/operation-mobile.png',fullPage:true,animations:'disabled'});
+  await page.setViewportSize({width:1920,height:1080});await page.waitForTimeout(300);await page.screenshot({path:out+'/operation-wide.png',fullPage:true,animations:'disabled'});await page.setViewportSize({width:1870,height:940});await page.waitForTimeout(300);await page.screenshot({path:out+'/operation-user-size.png',fullPage:true,animations:'disabled'});
+  await page.getByRole('button',{name:'Trocar câmeras de posição',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.Dashboard-main img')?.naturalWidth===800);
+  assert.equal(await page.locator('.Dashboard-main .camera-source').textContent(),'Câmera de usuário');
+  await page.getByRole('button',{name:'Trocar robô',exact:true}).click();frame=await waitScene();await scene.getByRole('button',{name:'Controlar '+base.name,exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.Dashboard-main img')?.naturalWidth===640);
+  assert.equal(await page.locator('.Intro-Messagebox.error').count(),0,'swapping live feeds must not retain a stale camera error');
+  const noAI=await context.request.post(URL+'/api/chat',{data:{message:'explore'}});assert.equal(noAI.status(),409);
+  const common=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});await common.request.post(URL+'/api/login-form',{form:{username:'user',password:process.env.NARA_HMI_PASSWORD||'usergipar'}});const userPage=await common.newPage();await userPage.goto(URL+'/robos');const userScene=userPage.frameLocator('iframe');await userScene.getByRole('button',{name:'Controlar '+base.name,exact:true}).waitFor();assert.equal(await userScene.getByRole('button',{name:'Adicionar modelo',exact:true}).count(),0);const commonFrame=userPage.frames().find(f=>f.url().includes('/assets/selection/index.html'));assert.equal((await commonFrame.evaluate(()=>window.SelectionPrototype.getState().items)).filter(i=>i.add).length,0);assert.equal((await common.request.post(URL+'/api/robots',{data:fake})).status(),403);
+  assert.deepEqual(errors,[]);
+  fs.writeFileSync(out+'/functional.json',JSON.stringify({passed:true,cameras,tests:['approved panorama HTML, authored 30-degree camera/platforms/carousel','admin-only plus platform and canvas activation','responsive selection and modal','carousel wrap and selection','URDF plus support meshes -> one persistent GLB','ROSBridge topic discovery','duplicate registration error retained','separate documentation with no HMI menus','profile cameras, map goal and WASD on isolated bridge','return without login/intro','two real Gazebo cameras, identity, dimensions, swap and default on return','honest unknown battery and isolated measured battery details','AI disabled','common-user authorization'],wire,errors},null,2));
+  console.log('Browser verification passed: 14 contracts; both real Gazebo cameras, isolated ROSBridge movement, source carousel and URDF registration.');
+  await context.close();await common.close();
+ }finally{await browser.close();for(const client of server.clients)client.terminate();await new Promise(resolve=>server.close(resolve));}
+})().catch(e=>{console.error(e);process.exit(1);});

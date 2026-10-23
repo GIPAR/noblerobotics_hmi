@@ -1,72 +1,17 @@
-/* Componente da Bateria Pincipal: Grid com 2 Colunas 90% 10% */
-.Battery{
-    position: relative;
-    width: 100%;
-    height: 100%;
-}
-.Battery-Grid{
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-    height: 100%;
-
-    justify-content: center;
-    align-items: left;
-    text-align: center;
-    transition: 1s;
-}
-.Battery-Grid.Carregada{
-    color: rgb(59, 197, 68);
-}
-.Battery-Grid.Boa{
-    color: rgb(59, 197, 68);
-}
-.Battery-Grid.Fraca{
-    color: rgb(171, 213, 2);
-}
-.Battery-Grid.Depletada{
-    color: rgb(213, 55, 2);
-}
-.Battery-Grid.Desconhecida{
-    color: rgb(85, 165, 162);
-}
-
-/* --- Primeiro Elemento do Grid: Texto --- */
-.Battery-text{
-    width: 90%;
-    height: 2.5vh;
-    overflow-x: scroll;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-}
-
-/* --- Segundo Elemento do Grid: Ícone e Stack de Informações --- */
-.Battery-icon{
-    width: 10%;
-    height: 2.6vh;
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center; 
-    padding: 0.2rem 0.2rem 0.2rem 0.2rem;
-}
-.Battery-stack{
-    position: absolute;
-    width: 100%;
-    height: 4.2vh;
-    top: 2.8vh;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: left;
-    align-items: left;
-    text-align: left;
-    container-type: size;
-}
-.Battery-stack h4{
-    padding: 0rem 0.4rem;
-    font-size: clamp(0.2rem, 2cqi + 10cqh, 0.8rem);
-}
+.Battery{width:100%;min-width:0;color:#18483a;background:#edf7f2;font-size:13px;line-height:1.4}
+.Battery-summary{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:8px 12px;box-sizing:border-box;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.Battery-summary:hover{background:#e0efe7}
+.Battery-summary:focus-visible{outline:3px solid #177f63;outline-offset:-3px}
+.Battery-label{font-weight:600}
+.Battery-value{margin-left:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.Battery-symbol{width:26px;height:20px;flex-shrink:0}
+.Battery-chevron{width:20px;height:20px;flex-shrink:0;transition:transform .2s ease-out}
+.Battery-chevron.expanded{transform:rotate(180deg)}
+.Battery-details{padding:0 12px 12px;white-space:normal}
+.Battery-details p{margin:0;color:#345e50}
+.Battery-details dl{margin:8px 0 0}
+.Battery-details dl>div{display:flex;justify-content:space-between;gap:12px;margin-top:4px}
+.Battery-details dd{margin:0;font-variant-numeric:tabular-nums}
+.Battery-warning{color:#8c350c;background:#fff4e6}
+.Battery-warning .Battery-summary:hover{background:#ffe8cc}
+@media(prefers-reduced-motion:reduce){.Battery-chevron{transition:none}}

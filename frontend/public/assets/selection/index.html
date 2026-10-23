@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menu de seleção 3D</title>
+<link rel="stylesheet" href="vendor/rajdhani.css?v=ec586ee84b31ed5b">
+<link rel="stylesheet" href="prototype.css?v=ec586ee84b31ed5b">
+<link rel="stylesheet" href="integration.css?v=ec586ee84b31ed5b">
+</head>
+<body tabindex="-1">
+<!-- THESIS: Use the complete user-approved panorama selection, with registered robots.
+OWN-WORLD: Rajdhani, orange rings, cylindrical platforms and the GIPAR photograph.
+STORY: Select a robot; administrators register through the in-scene plus platform.
+FIRST VIEWPORT: Authored full-screen panorama and carousel, native bottom controls.
+FORM: Assigned HTML, seed approved-menu-panorama-20261007; source camera and lighting.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+-->
+<div id="bg" role="presentation"></div><div id="bgfade"></div>
+<canvas id="c" aria-label="Seleção de objetos 3D"></canvas>
+<button id="logout" type="button">Sair</button>
+<div id="status" role="status"></div>
+<div id="ui">
+  <button class="arrow" id="prev" aria-label="Anterior">&#8592;</button>
+  <div id="mid" aria-live="polite"><div id="idx"></div><button id="name" type="button"></button><div id="dots" aria-hidden="true"></div><div id="hint">setas, arraste ou clique nos lados</div></div>
+  <button class="arrow" id="next" aria-label="Próximo">&#8594;</button>
+</div>
+<div id="modal" class="scrim" hidden>
+  <form id="form" class="card" role="dialog" aria-modal="true" aria-labelledby="ftitle" tabindex="-1">
+    <header>
+      <h2 id="ftitle">Adicionar modelo</h2>
+      <button type="button" class="x" id="fclose" aria-label="Fechar">&times;</button>
+    </header>
+    <div class="field">
+      <label class="lbl" for="fmodel">Modelo 3D</label>
+      <label class="drop" id="drop">
+        <input id="fmodel" type="file" multiple accept=".urdf,.glb,.gltf,.dae,.obj,.stl,.bin,.png,.jpg,.jpeg,.webp" aria-label="Modelo 3D">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7L12 2.5Z" stroke-linejoin="round"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10" stroke-linejoin="round"/></svg>
+        <span class="t1" id="dropT1"></span>
+        <span class="t2" id="dropT2"></span>
+      </label>
+      <p class="err" id="ferr" role="alert"></p>
+    </div>
+    <div id="robot-fields"></div>
+    <footer>
+      <button type="button" class="btn ghost" id="fcancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="fsubmit" disabled>Adicionar</button>
+    </footer>
+  </form>
+</div>
+<script src="vendor/three.min.js?v=ec586ee84b31ed5b"></script>
+<script src="vendor/Reflector.js?v=ec586ee84b31ed5b"></script>
+<script src="vendor/GLTFLoader.js?v=ec586ee84b31ed5b"></script>
+<script src="vendor/ColladaLoader.js?v=ec586ee84b31ed5b"></script>
+<script src="vendor/OBJLoader.js?v=ec586ee84b31ed5b"></script>
+<script src="vendor/STLLoader.js?v=ec586ee84b31ed5b"></script>
+<script src="vendor/GLTFExporter.js?v=ec586ee84b31ed5b"></script>
+<script src="integration.js?v=ec586ee84b31ed5b"></script>
+<script src="prototype.js?v=ec586ee84b31ed5b"></script>
+</body>
+</html>

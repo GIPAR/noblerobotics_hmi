@@ -1,0 +1,27 @@
+/* Registration and accessibility only; the approved HTML owns the scene. */
+body.drop::after{z-index:6}
+#name{pointer-events:auto;display:block;margin:2px auto 0;padding:0;background:none;border:0;font-family:inherit;color:inherit;cursor:pointer;min-height:44px}
+#name:hover{color:var(--accent)}
+#logout{position:fixed;z-index:2;left:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);border:0;background:none;font:700 14px Rajdhani,system-ui,sans-serif;color:#374150;min-height:44px;padding:0 12px}
+#status:not(:empty){background:rgba(255,255,255,.88);width:fit-content;max-width:calc(100% - 32px);margin:auto;padding:6px 12px;border-radius:6px;color:#374150}
+.card{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+.field{margin-bottom:18px}
+.field input:not([type=file]),.field select{width:100%;box-sizing:border-box;min-height:44px;padding:9px 12px;font:500 17px Rajdhani,system-ui,sans-serif;color:var(--fg);background:#fff;border:1px solid #b4bcc8;border-radius:8px}
+.field input:focus-visible,.field select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.field .lbl{letter-spacing:.15em;color:#526073}
+.field p,#formNote{margin:8px 0;font-size:15px;color:#526073;line-height:1.35}
+.field small{display:block;margin-top:5px;color:#526073;font-size:14px}
+#robot-fields details{border-top:1px solid #d3dae4;padding-top:14px;margin-bottom:18px}
+#robot-fields summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;list-style:none}
+#robot-fields summary::before{content:'+';color:var(--accent);font-size:22px}
+#robot-fields details[open]>summary::before{content:'−'}
+#robot-fields details[open]>summary{margin-bottom:14px}
+#robot-fields .actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#robot-fields .actions .btn{font-size:14px;padding:10px 14px;border:1px solid #b4bcc8}
+.x{min-width:44px;min-height:44px}
+#mid{max-width:calc(100vw - 174px)}
+#name{max-width:100%;overflow-wrap:anywhere}
+#hint{color:#526073}
+@media(max-width:700px){#logout{left:4px;bottom:auto;top:4px}#ui{gap:16px}#mid{max-width:calc(100vw - 158px)}#hint{font-size:12px}#name{font-size:24px}.card{padding:22px 20px}.card h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+

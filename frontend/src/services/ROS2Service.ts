@@ -1,214 +1,96 @@
-import { LogAtom } from "../contexts/Molecule";
-import { ROStore } from "../contexts/Store";
+/** Selected profile owns every subscription and publication. */
+import { LogAtom } from '../contexts/Molecule';
+import { ROStore } from '../contexts/Store';
 import { getDefaultStore } from 'jotai';
-
-interface RosBridgeMessage {
-  op: string;
-  topic?: string;
-  msg?: unknown;
-  values?: Record<string, string[]>;
-}
-
+import { gateway, gatewayURL } from './GatewayAPI';
+import type { Telemetry } from './GatewayAPI';
+import type { RobotProfile } from './RobotRegistry';
 export class ROS2Service {
-  private ws: WebSocket | null = null;
-  private listeners: { [topic: string]: ((message: unknown) => void)[] } = {};
-  private unexpectedDisconnect: boolean | null = null;
-  public hostIP = window.location.hostname;
-
-
-  // Métodos Principais
-  connect(url: string = `ws://${this.hostIP}:9090`): Promise<boolean> {
-    return new Promise((resolve, reject) => {
-
-      if(ROStore.getState().isConnected){ 
-        resolve(true);
-        getDefaultStore().set(LogAtom, {msg: "ROS2 Bridge já Conectado!", id: Date.now(), error: false});
-        return;
-      }
-
-      try {
-        this.ws = new WebSocket(url);	
-        this.ws.onopen = () => {					    // Event handler: connection
-          ROStore.getState().setisConnected(true);
-          getDefaultStore().set(LogAtom, {msg: "Conectado com sucesso!", id: Date.now(), error: false});
-          this.unexpectedDisconnect = true;
-          resolve(true);
-        };
-
-        this.ws.onerror = (error) => {				// Event handler: failed connection
-          console.error('ROS2 WebSocket error:', error);
-          getDefaultStore().set(LogAtom, {msg: "Falha na conexão com o ROS2!", id: Date.now(), error: true});
-          reject(error);
-        };
-
-        this.ws.onmessage = (event) => {			// Event handler: What to do when we receive ANY message from ROS2
-          const data = JSON.parse(event.data); 				// Parse the JSON string back into a JavaScript object
-          this.handleMessage(data);
-        };
-
-        this.ws.onclose = () => {					    // Event handler: closed connection || Checkar quando a conexão for cortada manualmente
-          ROStore.getState().setisConnected(false)
-          if(this.unexpectedDisconnect === true){getDefaultStore().set(LogAtom, {msg: "Desconectado inesperadamente do ROS2!", id: Date.now(), error: true});}
-          else if(this.unexpectedDisconnect === false){getDefaultStore().set(LogAtom, {msg: "Robô desconectado pelo usuário", id: Date.now(), error: false});}
-          this.unexpectedDisconnect = null;
-        };
-
-      } catch (error) {
-        reject(error);
-      }
-    });
+ private ws:WebSocket|null=null;
+ private listeners:Record<string,{type:string;callback:(message:unknown)=>void}[]>={};
+ private desired=false;private generation=0;
+ private reconnect:ReturnType<typeof setTimeout>|undefined;
+ private motionPending=false;private motionEpoch=-1;
+ public profile:RobotProfile|null=null;
+ public hostIP=window.location.hostname;
+ public configure(profile:RobotProfile){this.disconnect();this.profile=profile;this.listeners={};}
+ public connect=async(_url?:string):Promise<boolean>=>{
+  if(!this.profile)return false;
+  if(this.ws&&this.ws.readyState<=WebSocket.OPEN)return true;
+  this.desired=true;const generation=++this.generation;const profile=this.profile;
+  try{
+   let url=profile.bridge_url;
+   if(profile.transport==='gateway'){
+    const state=await gateway<{motion_epoch:number;robot_codename:string}>('/api/state');
+    if(generation!==this.generation)return false;
+    if(profile.namespace.replace(/^\//,'')!=='noblenara/'+state.robot_codename)throw new Error('O gateway não atende o robô selecionado');
+    this.motionEpoch=state.motion_epoch;
+    const target=new URL(gatewayURL('/ws'),window.location.href);target.protocol=target.protocol==='https:'?'wss:':'ws:';url=target.href;
+   }
+   const ws=new WebSocket(url);this.ws=ws;
+   ws.onopen=()=>{if(generation!==this.generation){ws.close();return;}ROStore.getState().setisConnected(true);ROStore.getState().computeLinks();
+    if(profile.transport==='rosbridge')for(const [topic,entries] of Object.entries(this.listeners))if(entries.length)this.send({op:'subscribe',topic,type:entries[0].type,throttle_rate:100,queue_length:1});
+   };
+   ws.onmessage=e=>{if(generation!==this.generation)return;try{const data=JSON.parse(e.data);
+    if(data.type==='TELEMETRY')this.receive(data.payload);
+    if(data.op==='publish'&&data.topic)this.emit(data.topic,data.msg);
+    if(data.op==='service_response')ROStore.getState().setrosapiData(data.values||{});
+   }catch{this.log('Telemetria inválida recebida');}};
+   ws.onclose=()=>{if(generation!==this.generation)return;ROStore.getState().setisConnected(false);this.ws=null;
+    if(this.desired)this.reconnect=setTimeout(()=>void this.connect(),2000);};
+   ws.onerror=()=>ws.close();return true;
+  }catch(e){if(generation!==this.generation)return false;this.log(e instanceof Error?e.message:'Conexão indisponível');ROStore.getState().setisConnected(false);
+   if(this.desired)this.reconnect=setTimeout(()=>void this.connect(),2000);return false;}
+ };
+ private send(message:unknown){if(this.ws?.readyState===WebSocket.OPEN)this.ws.send(JSON.stringify(message));}
+ private emit(topic:string,message:unknown){for(const entry of this.listeners[topic]||[])entry.callback(message);}
+ private receive(t:Telemetry){
+  if(t.motion_epoch!==undefined)this.motionEpoch=t.motion_epoch;
+  const profile=this.profile;if(!profile)return;
+  this.emit(profile.topics.pose,{header:{frame_id:profile.namespace.replace(/^\//,'')+'/odom'},pose:{pose:{position:{x:t.x,y:t.y,z:0},orientation:{x:0,y:0,z:Math.sin(t.yaw/2),w:Math.cos(t.yaw/2)}}}});
+ }
+ public disconnect=()=>{
+  this.desired=false;clearTimeout(this.reconnect);
+  if(this.ws?.readyState===WebSocket.OPEN)this.stopRobot();
+  this.generation++;this.ws?.close();this.ws=null;ROStore.getState().setisConnected(false);
+ };
+ public subscribe=(topic:string,type:string,callback:(message:unknown)=>void)=>{
+  const entries=this.listeners[topic]||=[];entries.push({type,callback});
+  if(entries.length===1&&this.profile?.transport==='rosbridge')this.send({op:'subscribe',topic,type,throttle_rate:100,queue_length:1});
+  return {unsubscribe:()=>this.unsubscribe(topic,callback)};
+ };
+ public unsubscribe=(topic:string,callback:(message:unknown)=>void)=>{
+  this.listeners[topic]=(this.listeners[topic]||[]).filter(e=>e.callback!==callback);
+  if(!this.listeners[topic].length&&this.profile?.transport==='rosbridge')this.send({op:'unsubscribe',topic});
+ };
+ public publish=(topic:string,type:string,message:unknown)=>{
+  if(this.profile?.transport==='rosbridge'){this.send({op:'publish',topic,type,msg:message});return;}
+  if(topic!==this.profile?.topics.goal)return;
+  const m=message as {pose:{position:{x:number;y:number};orientation:{z:number;w:number}}};
+  void gateway('/api/navigation/goal',{x:m.pose.position.x,y:m.pose.position.y,yaw:2*Math.atan2(m.pose.orientation.z,m.pose.orientation.w)}).catch(e=>this.log(e.message));
+ };
+ public publishVelocity=async(linear:number,angular:number)=>{
+  if(!ROStore.getState().isConnected||!this.profile)return;
+  if(this.profile.transport==='rosbridge'){
+   this.publish(this.profile.topics.cmd_vel,'geometry_msgs/msg/Twist',{linear:{x:linear,y:0,z:0},angular:{x:0,y:0,z:angular}});return;
   }
-  disconnect = () => {
-    console.log(this.ws)
-    if (this.ws) {
-      this.stopRobot(); // Stop robot before disconnecting
-      this.unexpectedDisconnect = false;
-      this.ws.close();        // Close the WebSocket connection
-      this.ws = null;         // Clear our reference
-      ROStore.getState().setisConnected(false); // Update isConnected state
-    }
+  if(this.motionPending)return;this.motionPending=true;
+  try{await gateway('/api/motion',{linear,angular,motion_epoch:this.motionEpoch});}catch(e){this.log(e instanceof Error?e.message:'Falha no movimento');}finally{this.motionPending=false;}
+ };
+ public stopRobot=async():Promise<boolean>=>{
+  if(this.profile?.transport==='rosbridge'){
+   if(this.ws?.readyState!==WebSocket.OPEN)return false;
+   this.publish(this.profile.topics.cmd_vel,'geometry_msgs/msg/Twist',{linear:{x:0,y:0,z:0},angular:{x:0,y:0,z:0}});return true;
   }
-  private handleMessage(data: unknown) {
-    const message = data as RosBridgeMessage; // Type assertion
-
-    if (message.op === 'publish' && message.topic && this.listeners[message.topic]) {
-    this.listeners[message.topic].forEach(callback => {
-      callback(message.msg);
-    });
-    }
-
-    if(message.op === 'service_response') {
-      console.log("Service response:", message.values)
-      ROStore.getState().setrosapiData(message.values ?? {});
-    }
-  }
-
-
-  // Métodos de Inscrição
-  subscribe = (topic: string, messageType: string, callback: (message: unknown) => void): { unsubscribe: () => void } => {
-    if (!this.ws) {
-        return { unsubscribe: () => {} }; // Dummy unsubscribe if not connected
-    }
-
-    const subscribeMessage = {
-      op: 'subscribe',
-      topic: topic,
-      type: messageType
-    };
-
-    if ((!this.listeners[topic] || this.listeners[topic].length === 0) && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify(subscribeMessage));
-    }
-    if (!this.listeners[topic]) {
-      this.listeners[topic] = [];
-    }
-    this.listeners[topic].push(callback);
-
-    return {  // We return an object for it to know easily how to unsubscribe later
-      unsubscribe: () => {
-        // We reuse the existing unsubscribe logic, but we handle the arguments for the user
-        this.unsubscribe(topic, callback);
-      }
-    };
-  }
-  unsubscribe = (topic: string, callback: (message: unknown) => void) => {
-    if (!this.listeners[topic]) return;
-  
-    this.listeners[topic] = this.listeners[topic].filter(cb => cb !== callback); // Remove this specific callback from the array
-    if (this.listeners[topic].length === 0) {                                    // If no more listeners, unsubscribe from rosbridge
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({
-        op: 'unsubscribe',
-        topic: topic
-      }));
-      }
-    delete this.listeners[topic];}
-  }
-
-
-  // Métodos de Advertise - Atualmente o rosbridge não suporta mudança de QoS
-  // advertise = (topic: string, messageType: string, reliability: 'best_effort' | 'reliable', durability: 'volatile' | 'transient_local', depth: number) => {
-  //   if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
-
-  //   const advertiseMessage = {
-  //       op: 'advertise',
-  //       topic: topic,
-  //       type: messageType,
-
-  //       qos: {
-  //         reliability: reliability,
-  //         durability: durability,
-  //         history: 'keep_last',           // Posteriormente ver a necessidade de colocar 'keep_all', mas proceder com cautela caso sim
-  //         depth: depth,
-  //       },
-        
-  //   };
-  //   this.ws.send(JSON.stringify(advertiseMessage));
-  //   console.log('Advertise enviada ao ROS2!');
-  //   return true;
-  // }
-  // unadvertise = (topic: string) => {
-  //   if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
-
-  //   const unadvertiseMessage = {
-  //       op: 'unadvertise',
-  //       topic: topic,
-  //   };
-  //   this.ws.send(JSON.stringify(unadvertiseMessage));
-  //   console.log('Unadvertise enviada ao ROS2!');
-  //   return true;
-  // }
-
-
-  // Métodos de Publicação
-  publish = (topic: string, messageType: string, message: unknown) => {
-    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
-      console.warn('Publicação Impossível: Não conectado ao ROS2');
-      return;
-    }
-    const publishMessage = {
-      op: 'publish',
-      topic: topic,
-      type: messageType,
-      msg: message
-    };
-    this.ws.send(JSON.stringify(publishMessage));
-  }
-  publishVelocity = (linear: number, angular: number) => {
-    const velocityMessage = {
-      linear: {
-        x: linear, // Rotation speed (left/right) -> Coloque "linear" para a cadeira física
-        y: 0.0,
-        z: 0.0
-      },
-      angular: {
-        x: 0.0,
-        y: 0.0,
-        z: angular // Forward/backward speed -> Coloque "angular" para a cadeira física
-      }
-    };
-    this.publish(ROStore.getState().robotData.topic_cmd_vel, 'geometry_msgs/Twist', velocityMessage);
-    // console.log(`🚀 Velocidade Enviada: linear=${linear}, angular=${angular}`);
-  }
-  stopRobot = () => {
-    this.publishVelocity(0, 0);
-    console.log('Publicado comando de parar ao Robô.');
-  }
-
-
-  // Métodos de Manejamento com rosapi
-  callrosapi = (call: string) => {
-    if(!this.ws) {getDefaultStore().set(LogAtom, {msg: "ROSBridge não conectado!", id: Date.now(), error: true}); 
-    return;}
-
-    if(call == "topics" || call == "services" || call == "nodes"){
-      this.ws.send(JSON.stringify({
-      op: "call_service",
-      service: `/rosapi/${call}`,
-      id: Date.now(),
-      args: {}
-      }));
-    }
-  }
-
+  if(!this.profile)return false;
+  this.motionEpoch=-1;
+  try{await gateway('/api/explore/stop',{});return true;}catch(e){this.log(e instanceof Error?e.message:'Parada não confirmada');return false;}
+ };
+ public callrosapi=async(call:string)=>{
+  if(this.profile?.transport==='rosbridge'){if(['topics','services','nodes'].includes(call))this.send({op:'call_service',service:'/rosapi/'+call,id:'hmi-'+Date.now(),args:{}});return;}
+  try{const info=await gateway<{topics:{name:string}[]}>('/api/ros/topics');ROStore.getState().setrosapiData({[call]:call==='topics'?info.topics.map(t=>t.name):[]});}
+  catch(e){this.log(e instanceof Error?e.message:'Gateway indisponível');}
+ };
+ private lastError='';private lastErrorAt=0;
+ private log(msg:string){if(msg===this.lastError&&Date.now()-this.lastErrorAt<3000)return;this.lastError=msg;this.lastErrorAt=Date.now();getDefaultStore().set(LogAtom,{msg,id:Date.now(),error:true});}
 }

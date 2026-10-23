@@ -1,187 +1,47 @@
-import { useRef, useEffect, useState } from 'react'
-import './Map.css'
-import { useStore } from 'zustand'
-import { useSetAtom } from 'jotai' 
-import { ROStore } from '../contexts/Store'
-import { LogAtom } from '../contexts/Molecule'
-
-type MapMessage = {
-    data: Int8Array;
-    info: { width: number, height: number, resolution: number, origin: { position: { x: number, y: number, z: number } } };
-}
-
-type PoseMessage = {
-        header: { frame_id: string };
-        pose: { pose: { position: { x: 0, y: 0, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 0 } } };
-}
-
-export const Map = () => {
-    // Variáveis do ROS2
-    const isConnected = useStore(ROStore, (s) => s.isConnected)
-    const ros = useStore(ROStore, (s) => s.ros)
-    const map_topic = useStore(ROStore, (s) => s.robotData.topic_map)
-    const pose_topic = useStore(ROStore, (s) => s.robotData.topic_pose)
-    const goal_pose_topic = useStore(ROStore, (s) => s.robotData.topic_goal_pose)
-    const frame_map = useStore(ROStore, (s) => s.robotData.frame_map)
-
-    // Variáveis do Mapa
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const occupancyRef = useRef<Int8Array | null>(null);
-    const infoRef = useRef<MapMessage['info'] | null>(null);
-
-    // Variáveis da Navegação
-    const navRef = useRef<HTMLDivElement>(null);
-    const robotPoseRef = useRef({ translation: { x: 0, y: 0, z: 0 }, rotation: { z: 0, w: 0 } });
-
-    // Variáveis Diversas
-    const [publishedCommand, setpublishedCommand] = useState(false);
-    const [receivedMap, setreceivedMap] = useState(false);
-    const lastUpdated = useRef({ map: 0 });
-    const setLogData = useSetAtom(LogAtom)
-
-    const handlePointerDown = (e: React.PointerEvent) => {
-        const info = infoRef.current;
-        const canvas = canvasRef.current;
-        const robot = robotPoseRef.current;
-        if(!canvas || !info || !isConnected) return;
-
-        e.preventDefault();
-        e.currentTarget.setPointerCapture(e.pointerId);
-
-        let OriginPixels = { x: 0, y: 0};
-        let CommandPixels = { x: 0, y: 0};
-        let rotationCommand = { degrees: 0 };
-        let robotCommand = { header: { frame_id: frame_map }, pose: { position: { x: 0, y: 0, z: 0 }, orientation: { z: 0, w: 0 } } }
-
-        OriginPixels.x = (info.origin.position.x / info.resolution);
-        OriginPixels.y = -(info.origin.position.y / info.resolution);
-
-        const rect = canvas.getBoundingClientRect();
-        CommandPixels.x = OriginPixels.x - (e.clientX - rect.right);
-        CommandPixels.y = (e.clientY - rect.top) - OriginPixels.y;
-
-        robotCommand.pose.position.x = CommandPixels.x * info.resolution;
-        robotCommand.pose.position.y = CommandPixels.y * info.resolution;
-
-        rotationCommand.degrees = Math.atan2(robotCommand.pose.position.x - robot.translation.x, -(robotCommand.pose.position.y - robot.translation.y)) - (Math.PI / 2)
-        robotCommand.pose.orientation.z = Math.sin(rotationCommand.degrees / 2);
-        robotCommand.pose.orientation.w = Math.cos(rotationCommand.degrees / 2);
-
-        ros.publish(goal_pose_topic, 'geometry_msgs/msg/PoseStamped', robotCommand);
-        setpublishedCommand(true);
-        setLogData({msg: `Publicado Comando para a Posição:  'x: ${robotCommand.pose.position.x}' ::: 'y: ${robotCommand.pose.position.y}'`, id: Date.now(), error: false});
-    };
-
-    const updateNavigator = () => {
-        const info = infoRef.current;
-        const nav = navRef.current;
-        const canvas = canvasRef.current;
-        if(!info || !nav || !canvas) return;
-
-        let OriginPixels = { x: 0, y: 0};
-        let pixelsMove = { x: 0, y: 0};
-        let rotation = 0;
-
-        OriginPixels.x = info.width + (info.origin.position.x / info.resolution);
-        OriginPixels.y = -(info.origin.position.y / info.resolution);
-
-        pixelsMove.x = -(robotPoseRef.current.translation.x / info.resolution);
-        pixelsMove.y = (robotPoseRef.current.translation.y / info.resolution);
-
-        rotation = - Math.atan2(2 * (robotPoseRef.current.rotation.w * robotPoseRef.current.rotation.z), 1 - 2 * (robotPoseRef.current.rotation.z * robotPoseRef.current.rotation.z));
-        rotation = rotation - (Math.PI / 4);
-
-        nav.style.transform = `translate(calc(-50% + ${OriginPixels.x}px + ${pixelsMove.x}px + ${canvas.offsetLeft}px), calc(-50% + ${pixelsMove.y}px + ${OriginPixels.y}px)) rotate(${rotation}rad)`;
-    }
-
-    const Paint = () => {
-        const data = occupancyRef.current;
-        const info = infoRef.current;
-        const canvas = canvasRef.current;
-        if(!canvas || !info || !data) return;
-
-        const ctx = canvas.getContext('2d');
-        if(!ctx) return;
-
-        const imageData = ctx.createImageData(info.width, info.height)
-
-        for (let i = 0; i < data.length; i++){
-
-            const color = data[i] === 100 ? 0 : data[i] === 0 ? 255 : 127
-
-            imageData.data[4*i + 0] = color;
-            imageData.data[4*i + 1] = color;
-            imageData.data[4*i + 2] = color;
-            imageData.data[4*i + 3] = 255;
-
-        }
-
-        ctx.putImageData(imageData, 0, 0)
-
-    }
-
-    useEffect(() => {
-        if(!isConnected) return;
-
-        const Map_sub = ros.subscribe(
-            map_topic,
-            'nav_msgs/msg/OccupancyGrid',
-            (message) => { 
-                const Map = message as MapMessage
-                
-                if(Date.now() > lastUpdated.current.map + 1500){
-                    occupancyRef.current = Map.data;
-                    infoRef.current = Map.info;
-
-                    if(canvasRef.current){
-                        canvasRef.current.width = infoRef.current.width;
-                        canvasRef.current.height = infoRef.current.height;
-                    }
-
-                    Paint();
-                    lastUpdated.current.map = Date.now();
-                    setreceivedMap(true);
-                }
-            }
-        );
-
-        const Pose_sub = ros.subscribe(
-            pose_topic,
-            'geometry_msgs/msg/PoseWithCovarianceStamped', // POSSIVELMENTE NORMALIZAR TODOS OS TIPOS DE POSE POSSÍVEIS
-            (message) => { 
-                const Pose = message as PoseMessage
-
-                robotPoseRef.current = { translation: Pose.pose.pose.position, rotation: Pose.pose.pose.orientation  }
-                updateNavigator();
-                // lastUpdated.current.robot = Date.now();
-            }
-        );
-
-
-        return() => {
-            Map_sub.unsubscribe();
-            Pose_sub.unsubscribe();
-            setreceivedMap(false);
-        };
-            }, [isConnected, ros, pose_topic, map_topic]);
-
-
-    return(
-        <div className='Map'>
-            {   publishedCommand === false && isConnected === true ?
-                <div className='Map-tutorial'>
-                    Pressione no lugar desejado para publicar o comando de Navegação
-                </div>
-            : null }
-
-            <canvas className='Map-canvas' onPointerDown={handlePointerDown} ref={canvasRef} width={ infoRef.current?.width } height={ infoRef.current?.height }> </canvas>
-
-            {  receivedMap === true ?
-                <div className='Map-navigator' ref={navRef}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M152,152,234.35,129a8,8,0,0,0,.27-15.21l-176-65.28A8,8,0,0,0,48.46,58.63l65.28,176a8,8,0,0,0,15.21-.27Z" opacity="0.1"/><path d="M152,152,234.35,129a8,8,0,0,0,.27-15.21l-176-65.28A8,8,0,0,0,48.46,58.63l65.28,176a8,8,0,0,0,15.21-.27Z" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="16"/></svg>
-                </div>  
-            : null }
-        </div>
-        
-    )
+import {useEffect,useRef,useState} from 'react';
+import {useStore} from 'zustand';
+import {ROStore} from '../contexts/Store';
+import {gateway,gatewayURL} from '../services/GatewayAPI';
+import './Map.css';
+type Grid={data:number[];info:{width:number;height:number;resolution:number;origin:{position:{x:number;y:number};orientation:{z:number;w:number}}}};
+type Pose={header:{frame_id:string};pose:{position?:{x:number;y:number};orientation?:{z:number;w:number};pose?:{position:{x:number;y:number};orientation:{z:number;w:number}}}};
+type Navigation={grid:{width:number;height:number;resolution:number;origin:[number,number];version:number}|null;detail:string;stop_latched:boolean;active:boolean};
+export function Map(){
+ const profile=useStore(ROStore,s=>s.selectedRobot),ros=useStore(ROStore,s=>s.ros),connected=useStore(ROStore,s=>s.isConnected);
+ const [nav,setNav]=useState<Navigation>(),[message,setMessage]=useState(''),[mapReady,setMapReady]=useState(false);
+ const [cursor,setCursor]=useState({u:.5,v:.5,visible:false});
+ const canvas=useRef<HTMLCanvasElement>(null),grid=useRef<Grid|null>(null),pose=useRef<Pose|null>(null);
+ function draw(){const c=canvas.current,g=grid.current;if(!c||!g)return;const ctx=c.getContext('2d');if(!ctx)return;c.width=g.info.width;c.height=g.info.height;
+  const image=ctx.createImageData(c.width,c.height);for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const occupancy=g.data[y*c.width+x],color=occupancy<0?160:255-Math.round(occupancy*2.55),i=((c.height-1-y)*c.width+x)*4;image.data[i]=color;image.data[i+1]=color;image.data[i+2]=color;image.data[i+3]=255;}ctx.putImageData(image,0,0);
+  const p=pose.current;if(p&&p.header.frame_id===profile?.frame_map){const position=p.pose.pose?.position||p.pose.position;if(position){const q=g.info.origin.orientation,yaw=2*Math.atan2(q.z,q.w),dx=position.x-g.info.origin.position.x,dy=position.y-g.info.origin.position.y;ctx.fillStyle='#098466';ctx.beginPath();ctx.arc((dx*Math.cos(yaw)+dy*Math.sin(yaw))/g.info.resolution,c.height-(-dx*Math.sin(yaw)+dy*Math.cos(yaw))/g.info.resolution,4,0,Math.PI*2);ctx.fill();}}
+ }
+ useEffect(()=>{setMapReady(false);setNav(undefined);setMessage('');grid.current=null;pose.current=null;if(!profile||!connected)return;
+  if(profile.transport==='gateway'){
+   let closed=false,timer:ReturnType<typeof setTimeout>;const poll=async()=>{try{const result=await gateway<Navigation>('/api/navigation');if(!closed)setNav(result);}catch(e){if(!closed)setMessage(String(e));}finally{if(!closed)timer=setTimeout(poll,1500);}};void poll();return()=>{closed=true;clearTimeout(timer);};
+  }
+  const m=ros.subscribe(profile.topics.map,'nav_msgs/msg/OccupancyGrid',value=>{grid.current=value as Grid;setMapReady(true);draw();});
+  const p=ros.subscribe(profile.topics.pose,profile.topics.pose_type,value=>{pose.current=value as Pose;draw();});
+  return()=>{m.unsubscribe();p.unsubscribe();};
+  // draw uses the profile bound to this subscription.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[profile,connected,ros]);
+ async function select(u:number,v:number){if(!profile||!connected){setMessage('Sem conexão com o robô.');return;}
+  if(profile.transport==='gateway'){
+   const g=nav?.grid;if(!g||nav.stop_latched||nav.active){setMessage('Libere o controle e aguarde a missão atual.');return;}
+   try{await gateway('/api/navigation/goal',{x:g.origin[0]+u*g.width*g.resolution,y:g.origin[1]+v*g.height*g.resolution,yaw:0});setMessage('Destino enviado ao Nav2.');}catch(e){setMessage(e instanceof Error?e.message:String(e));}return;
+  }
+  const g=grid.current;if(!g)return;const x=Math.min(g.info.width-1,Math.floor(u*g.info.width)),y=Math.min(g.info.height-1,Math.floor(v*g.info.height));
+  if(x<0||y<0||g.data[y*g.info.width+x]<0||g.data[y*g.info.width+x]>=25){setMessage('Escolha uma área livre observada no mapa.');return;}
+  const q=g.info.origin.orientation,angle=2*Math.atan2(q.z,q.w),lx=(x+.5)*g.info.resolution,ly=(y+.5)*g.info.resolution;
+  ros.publish(profile.topics.goal,'geometry_msgs/msg/PoseStamped',{header:{frame_id:profile.frame_map},pose:{position:{x:g.info.origin.position.x+lx*Math.cos(angle)-ly*Math.sin(angle),y:g.info.origin.position.y+lx*Math.sin(angle)+ly*Math.cos(angle),z:0},orientation:{x:0,y:0,z:0,w:1}}});setMessage('Destino publicado no tópico configurado.');
+ }
+ function click(event:React.MouseEvent<HTMLElement>){const rect=event.currentTarget.getBoundingClientRect();void select((event.clientX-rect.left)/rect.width,1-(event.clientY-rect.top)/rect.height);}
+ function keyboard(event:React.KeyboardEvent<HTMLElement>){
+  const delta:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+  if(delta[event.key]){event.preventDefault();const step=1/(grid.current?.info.width||nav?.grid?.width||20),[x,y]=delta[event.key];setCursor(c=>({u:Math.max(0,Math.min(.999,c.u+x*step)),v:Math.max(0,Math.min(.999,c.v+y*step)),visible:true}));}
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();void select(cursor.u,cursor.v);}
+ }
+ return <div className="Map"><p>{message||'Clique em uma área livre para navegar'}</p><div className="map-viewport" role="button" tabIndex={0} aria-label="Selecionar destino no mapa: use setas e Enter" aria-disabled={!connected} onKeyDown={keyboard}>
+ {profile?.transport==='gateway'?nav?.grid?<img alt="Mapa SLAM clicável" src={gatewayURL('/api/navigation/map.png?v='+nav.grid.version)} onClick={click} style={{width:'100%',height:'auto',display:'block'}}/>:<p>Aguardando mapa SLAM</p>:<><canvas aria-label="Mapa de ocupação ROS 2 clicável" ref={canvas} onClick={click} style={{width:'100%',height:'auto',display:mapReady?'block':'none'}}/>{!mapReady&&<p>Aguardando {profile?.topics.map||'robô selecionado'}</p>}</>}
+ {cursor.visible&&<span aria-hidden="true" className="map-cursor" style={{left:cursor.u*100+'%',top:(1-cursor.v)*100+'%'}}/>}</div><small>Teclado: setas selecionam, Enter envia o destino.</small><small>{nav?.detail}</small></div>;
 }

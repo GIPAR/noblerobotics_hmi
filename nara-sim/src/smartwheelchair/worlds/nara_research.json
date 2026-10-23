@@ -1,0 +1,3182 @@
+{
+  "id": "nara_research",
+  "name": "Campus NARA — laboratório de navegação",
+  "extent_m": [
+    36,
+    28
+  ],
+  "area_m2": 1008,
+  "spawn": [
+    0,
+    0,
+    0.1
+  ],
+  "seed": 0,
+  "purpose": "ground_truth_only_not_perception",
+  "objects": [
+    {
+      "id": "floor",
+      "position": [
+        12,
+        0,
+        -0.09
+      ],
+      "size": [
+        36,
+        28,
+        0.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": "1 1 1 1",
+      "label": "floor",
+      "ground_truth": true
+    },
+    {
+      "id": "wall_north",
+      "position": [
+        12,
+        14,
+        1.41
+      ],
+      "size": [
+        36,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "wall_north",
+      "ground_truth": true
+    },
+    {
+      "id": "wall_south",
+      "position": [
+        12,
+        -14,
+        1.41
+      ],
+      "size": [
+        36,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "wall_south",
+      "ground_truth": true
+    },
+    {
+      "id": "wall_end_-6",
+      "position": [
+        -6,
+        0,
+        1.41
+      ],
+      "size": [
+        0.2,
+        28,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "wall_end_-6",
+      "ground_truth": true
+    },
+    {
+      "id": "wall_end_30",
+      "position": [
+        30,
+        0,
+        1.41
+      ],
+      "size": [
+        0.2,
+        28,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "wall_end_30",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_-2_0_0",
+      "position": [
+        -3.4,
+        -2,
+        1.41
+      ],
+      "size": [
+        5.2,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_-2_0_0",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_-2_0_1",
+      "position": [
+        3.4,
+        -2,
+        1.41
+      ],
+      "size": [
+        5.2,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_-2_0_1",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_-2_1_0",
+      "position": [
+        8.6,
+        -2,
+        1.41
+      ],
+      "size": [
+        5.199999999999999,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_-2_1_0",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_-2_1_1",
+      "position": [
+        15.4,
+        -2,
+        1.41
+      ],
+      "size": [
+        5.199999999999999,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_-2_1_1",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_-2_2_0",
+      "position": [
+        20.825,
+        -2,
+        1.41
+      ],
+      "size": [
+        5.649999999999999,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_-2_2_0",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_-2_2_1",
+      "position": [
+        27.175,
+        -2,
+        1.41
+      ],
+      "size": [
+        5.649999999999999,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_-2_2_1",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_2_0_0",
+      "position": [
+        -3.4,
+        2,
+        1.41
+      ],
+      "size": [
+        5.2,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_2_0_0",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_2_0_1",
+      "position": [
+        3.4,
+        2,
+        1.41
+      ],
+      "size": [
+        5.2,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_2_0_1",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_2_1_0",
+      "position": [
+        8.6,
+        2,
+        1.41
+      ],
+      "size": [
+        5.199999999999999,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_2_1_0",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_2_1_1",
+      "position": [
+        15.4,
+        2,
+        1.41
+      ],
+      "size": [
+        5.199999999999999,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_2_1_1",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_2_2_0",
+      "position": [
+        20.6,
+        2,
+        1.41
+      ],
+      "size": [
+        5.199999999999999,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_2_2_0",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_wall_2_2_1",
+      "position": [
+        27.4,
+        2,
+        1.41
+      ],
+      "size": [
+        5.199999999999999,
+        0.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "corridor_wall_2_2_1",
+      "ground_truth": true
+    },
+    {
+      "id": "room_partition_6_-1_0",
+      "position": [
+        6,
+        -4.6,
+        1.41
+      ],
+      "size": [
+        0.2,
+        5.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "room_partition_6_-1_0",
+      "ground_truth": true
+    },
+    {
+      "id": "room_partition_6_-1_1",
+      "position": [
+        6,
+        -11.4,
+        1.41
+      ],
+      "size": [
+        0.2,
+        5.199999999999999,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "room_partition_6_-1_1",
+      "ground_truth": true
+    },
+    {
+      "id": "room_partition_6_1_0",
+      "position": [
+        6,
+        4.6,
+        1.41
+      ],
+      "size": [
+        0.2,
+        5.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "room_partition_6_1_0",
+      "ground_truth": true
+    },
+    {
+      "id": "room_partition_6_1_1",
+      "position": [
+        6,
+        11.4,
+        1.41
+      ],
+      "size": [
+        0.2,
+        5.199999999999999,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "room_partition_6_1_1",
+      "ground_truth": true
+    },
+    {
+      "id": "room_partition_18_-1_0",
+      "position": [
+        18,
+        -4.6,
+        1.41
+      ],
+      "size": [
+        0.2,
+        5.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "room_partition_18_-1_0",
+      "ground_truth": true
+    },
+    {
+      "id": "room_partition_18_-1_1",
+      "position": [
+        18,
+        -11.4,
+        1.41
+      ],
+      "size": [
+        0.2,
+        5.199999999999999,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "room_partition_18_-1_1",
+      "ground_truth": true
+    },
+    {
+      "id": "room_partition_18_1_0",
+      "position": [
+        18,
+        4.6,
+        1.41
+      ],
+      "size": [
+        0.2,
+        5.2,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "room_partition_18_1_0",
+      "ground_truth": true
+    },
+    {
+      "id": "room_partition_18_1_1",
+      "position": [
+        18,
+        11.4,
+        1.41
+      ],
+      "size": [
+        0.2,
+        5.199999999999999,
+        2.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".72 .76 .79 1",
+      "label": "room_partition_18_1_1",
+      "ground_truth": true
+    },
+    {
+      "id": "class_table_0",
+      "position": [
+        -3,
+        6,
+        0.01
+      ],
+      "size": [
+        2,
+        1,
+        0.82
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "mesa de sala de aula",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.78
+          ],
+          "size": [
+            2,
+            1,
+            0.08
+          ],
+          "color": ".64 .43 .25 1"
+        },
+        {
+          "position": [
+            -0.88,
+            -0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.88,
+            0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.88,
+            -0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.88,
+            0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_chair_0_0",
+      "position": [
+        -3.7,
+        5.3,
+        0.01
+      ],
+      "size": [
+        0.48,
+        0.49,
+        0.99
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "cadeira escolar com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.46
+          ],
+          "size": [
+            0.48,
+            0.46,
+            0.07
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            0,
+            -0.21,
+            0.75
+          ],
+          "size": [
+            0.48,
+            0.065,
+            0.48
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            -0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_chair_0_1",
+      "position": [
+        -2.3,
+        5.3,
+        0.01
+      ],
+      "size": [
+        0.48,
+        0.49,
+        0.99
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "cadeira escolar com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.46
+          ],
+          "size": [
+            0.48,
+            0.46,
+            0.07
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            0,
+            -0.21,
+            0.75
+          ],
+          "size": [
+            0.48,
+            0.065,
+            0.48
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            -0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_table_1",
+      "position": [
+        1,
+        6,
+        0.01
+      ],
+      "size": [
+        2,
+        1,
+        0.82
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "mesa de sala de aula",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.78
+          ],
+          "size": [
+            2,
+            1,
+            0.08
+          ],
+          "color": ".64 .43 .25 1"
+        },
+        {
+          "position": [
+            -0.88,
+            -0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.88,
+            0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.88,
+            -0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.88,
+            0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_chair_1_0",
+      "position": [
+        0.30000000000000004,
+        5.3,
+        0.01
+      ],
+      "size": [
+        0.48,
+        0.49,
+        0.99
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "cadeira escolar com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.46
+          ],
+          "size": [
+            0.48,
+            0.46,
+            0.07
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            0,
+            -0.21,
+            0.75
+          ],
+          "size": [
+            0.48,
+            0.065,
+            0.48
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            -0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_chair_1_1",
+      "position": [
+        1.7,
+        5.3,
+        0.01
+      ],
+      "size": [
+        0.48,
+        0.49,
+        0.99
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "cadeira escolar com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.46
+          ],
+          "size": [
+            0.48,
+            0.46,
+            0.07
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            0,
+            -0.21,
+            0.75
+          ],
+          "size": [
+            0.48,
+            0.065,
+            0.48
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            -0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_table_2",
+      "position": [
+        -3,
+        10,
+        0.01
+      ],
+      "size": [
+        2,
+        1,
+        0.82
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "mesa de sala de aula",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.78
+          ],
+          "size": [
+            2,
+            1,
+            0.08
+          ],
+          "color": ".64 .43 .25 1"
+        },
+        {
+          "position": [
+            -0.88,
+            -0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.88,
+            0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.88,
+            -0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.88,
+            0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_chair_2_0",
+      "position": [
+        -3.7,
+        9.3,
+        0.01
+      ],
+      "size": [
+        0.48,
+        0.49,
+        0.99
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "cadeira escolar com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.46
+          ],
+          "size": [
+            0.48,
+            0.46,
+            0.07
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            0,
+            -0.21,
+            0.75
+          ],
+          "size": [
+            0.48,
+            0.065,
+            0.48
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            -0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_chair_2_1",
+      "position": [
+        -2.3,
+        9.3,
+        0.01
+      ],
+      "size": [
+        0.48,
+        0.49,
+        0.99
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "cadeira escolar com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.46
+          ],
+          "size": [
+            0.48,
+            0.46,
+            0.07
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            0,
+            -0.21,
+            0.75
+          ],
+          "size": [
+            0.48,
+            0.065,
+            0.48
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            -0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_table_3",
+      "position": [
+        1,
+        10,
+        0.01
+      ],
+      "size": [
+        2,
+        1,
+        0.82
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "mesa de sala de aula",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.78
+          ],
+          "size": [
+            2,
+            1,
+            0.08
+          ],
+          "color": ".64 .43 .25 1"
+        },
+        {
+          "position": [
+            -0.88,
+            -0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.88,
+            0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.88,
+            -0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.88,
+            0.38,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_chair_3_0",
+      "position": [
+        0.30000000000000004,
+        9.3,
+        0.01
+      ],
+      "size": [
+        0.48,
+        0.49,
+        0.99
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "cadeira escolar com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.46
+          ],
+          "size": [
+            0.48,
+            0.46,
+            0.07
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            0,
+            -0.21,
+            0.75
+          ],
+          "size": [
+            0.48,
+            0.065,
+            0.48
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            -0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "class_chair_3_1",
+      "position": [
+        1.7,
+        9.3,
+        0.01
+      ],
+      "size": [
+        0.48,
+        0.49,
+        0.99
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "cadeira escolar com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.46
+          ],
+          "size": [
+            0.48,
+            0.46,
+            0.07
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            0,
+            -0.21,
+            0.75
+          ],
+          "size": [
+            0.48,
+            0.065,
+            0.48
+          ],
+          "color": ".16 .40 .67 1"
+        },
+        {
+          "position": [
+            -0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            -0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0.19,
+            0.18,
+            0.22
+          ],
+          "size": [
+            0.035,
+            0.035,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "classroom_board",
+      "position": [
+        0,
+        13.82,
+        1.66
+      ],
+      "size": [
+        4,
+        0.055,
+        1.6
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": "1 1 1 1",
+      "label": "classroom_board",
+      "ground_truth": true
+    },
+    {
+      "id": "space_poster",
+      "position": [
+        12,
+        13.82,
+        1.66
+      ],
+      "size": [
+        4,
+        0.055,
+        1.6
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": "1 1 1 1",
+      "label": "space_poster",
+      "ground_truth": true
+    },
+    {
+      "id": "lab_board",
+      "position": [
+        24,
+        13.82,
+        1.66
+      ],
+      "size": [
+        4,
+        0.055,
+        1.6
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": "1 1 1 1",
+      "label": "lab_board",
+      "ground_truth": true
+    },
+    {
+      "id": "rest_sign",
+      "position": [
+        0,
+        -13.82,
+        1.66
+      ],
+      "size": [
+        4,
+        0.055,
+        1.6
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": "1 1 1 1",
+      "label": "rest_sign",
+      "ground_truth": true
+    },
+    {
+      "id": "rocket_plinth",
+      "position": [
+        11,
+        10,
+        0.41000000000000003
+      ],
+      "size": [
+        2,
+        2,
+        0.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".25 .30 .35 1",
+      "label": "base da exposição",
+      "ground_truth": true
+    },
+    {
+      "id": "rocket_body",
+      "position": [
+        11,
+        10,
+        1.81
+      ],
+      "size": [
+        0.4,
+        0.4,
+        2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "cylinder",
+      "color": ".9 .91 .94 1",
+      "label": "foguete de exposição",
+      "ground_truth": true
+    },
+    {
+      "id": "rocket_tip",
+      "position": [
+        11,
+        10,
+        2.8099999999999996
+      ],
+      "size": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "sphere",
+      "color": ".8 .2 .12 1",
+      "label": "ponta do foguete",
+      "ground_truth": true
+    },
+    {
+      "id": "exhibit_panel_14",
+      "position": [
+        14,
+        12,
+        1.36
+      ],
+      "size": [
+        1.5,
+        0.15,
+        2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".15 .30 .58 1",
+      "label": "painel espacial",
+      "ground_truth": true
+    },
+    {
+      "id": "exhibit_panel_16",
+      "position": [
+        16,
+        12,
+        1.36
+      ],
+      "size": [
+        1.5,
+        0.15,
+        2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".15 .30 .58 1",
+      "label": "painel espacial",
+      "ground_truth": true
+    },
+    {
+      "id": "lab_bench_0",
+      "position": [
+        22,
+        6,
+        0.01
+      ],
+      "size": [
+        3,
+        1.3,
+        0.82
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "bancada de laboratório",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.78
+          ],
+          "size": [
+            3,
+            1.3,
+            0.08
+          ],
+          "color": ".64 .43 .25 1"
+        },
+        {
+          "position": [
+            -1.38,
+            -0.53,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -1.38,
+            0.53,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            1.38,
+            -0.53,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            1.38,
+            0.53,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "lab_bench_1",
+      "position": [
+        26,
+        10,
+        0.01
+      ],
+      "size": [
+        3,
+        1.3,
+        0.82
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "bancada de laboratório",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.78
+          ],
+          "size": [
+            3,
+            1.3,
+            0.08
+          ],
+          "color": ".64 .43 .25 1"
+        },
+        {
+          "position": [
+            -1.38,
+            -0.53,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            -1.38,
+            0.53,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            1.38,
+            -0.53,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            1.38,
+            0.53,
+            0.37
+          ],
+          "size": [
+            0.065,
+            0.065,
+            0.74
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "rest_bench_0",
+      "position": [
+        -3,
+        -9,
+        0.01
+      ],
+      "size": [
+        3,
+        0.8,
+        1.05
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "banco de descanso com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.47
+          ],
+          "size": [
+            3,
+            0.7,
+            0.12
+          ],
+          "color": ".19 .48 .32 1"
+        },
+        {
+          "position": [
+            0,
+            -0.32,
+            0.81
+          ],
+          "size": [
+            3,
+            0.08,
+            0.48
+          ],
+          "color": ".19 .48 .32 1"
+        },
+        {
+          "position": [
+            -1.15,
+            0,
+            0.22
+          ],
+          "size": [
+            0.12,
+            0.6,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            1.15,
+            0,
+            0.22
+          ],
+          "size": [
+            0.12,
+            0.6,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "rest_bench_1",
+      "position": [
+        1,
+        -9,
+        0.01
+      ],
+      "size": [
+        3,
+        0.8,
+        1.05
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "banco de descanso com encosto",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.47
+          ],
+          "size": [
+            3,
+            0.7,
+            0.12
+          ],
+          "color": ".19 .48 .32 1"
+        },
+        {
+          "position": [
+            0,
+            -0.32,
+            0.81
+          ],
+          "size": [
+            3,
+            0.08,
+            0.48
+          ],
+          "color": ".19 .48 .32 1"
+        },
+        {
+          "position": [
+            -1.15,
+            0,
+            0.22
+          ],
+          "size": [
+            0.12,
+            0.6,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            1.15,
+            0,
+            0.22
+          ],
+          "size": [
+            0.12,
+            0.6,
+            0.44
+          ],
+          "color": ".22 .25 .29 1"
+        }
+      ]
+    },
+    {
+      "id": "door_post_0_-2_-1",
+      "position": [
+        -0.89,
+        -2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_0_-2_-1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_0_-2_1",
+      "position": [
+        0.89,
+        -2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_0_-2_1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_lintel_0_-2",
+      "position": [
+        0,
+        -2,
+        2.3099999999999996
+      ],
+      "size": [
+        1.9400000000000002,
+        0.3,
+        0.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_lintel_0_-2",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_12_-2_-1",
+      "position": [
+        11.11,
+        -2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_12_-2_-1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_12_-2_1",
+      "position": [
+        12.89,
+        -2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_12_-2_1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_lintel_12_-2",
+      "position": [
+        12,
+        -2,
+        2.3099999999999996
+      ],
+      "size": [
+        1.9400000000000002,
+        0.3,
+        0.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_lintel_12_-2",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_24_-2_-1",
+      "position": [
+        23.56,
+        -2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_24_-2_-1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_24_-2_1",
+      "position": [
+        24.44,
+        -2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_24_-2_1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_lintel_24_-2",
+      "position": [
+        24,
+        -2,
+        2.3099999999999996
+      ],
+      "size": [
+        1.04,
+        0.3,
+        0.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_lintel_24_-2",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_0_2_-1",
+      "position": [
+        -0.89,
+        2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_0_2_-1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_0_2_1",
+      "position": [
+        0.89,
+        2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_0_2_1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_lintel_0_2",
+      "position": [
+        0,
+        2,
+        2.3099999999999996
+      ],
+      "size": [
+        1.9400000000000002,
+        0.3,
+        0.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_lintel_0_2",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_12_2_-1",
+      "position": [
+        11.11,
+        2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_12_2_-1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_12_2_1",
+      "position": [
+        12.89,
+        2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_12_2_1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_lintel_12_2",
+      "position": [
+        12,
+        2,
+        2.3099999999999996
+      ],
+      "size": [
+        1.9400000000000002,
+        0.3,
+        0.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_lintel_12_2",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_24_2_-1",
+      "position": [
+        23.11,
+        2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_24_2_-1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_post_24_2_1",
+      "position": [
+        24.89,
+        2,
+        1.11
+      ],
+      "size": [
+        0.16,
+        0.3,
+        2.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_post_24_2_1",
+      "ground_truth": true
+    },
+    {
+      "id": "door_lintel_24_2",
+      "position": [
+        24,
+        2,
+        2.3099999999999996
+      ],
+      "size": [
+        1.9400000000000002,
+        0.3,
+        0.2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".21 .34 .42 1",
+      "label": "door_lintel_24_2",
+      "ground_truth": true
+    },
+    {
+      "id": "lab_monitor_0",
+      "position": [
+        22,
+        6,
+        0.01
+      ],
+      "size": [
+        0.65,
+        0.2,
+        1.25
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "monitor sobre bancada",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.91
+          ],
+          "size": [
+            0.1,
+            0.1,
+            0.23
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0,
+            0,
+            1.15
+          ],
+          "size": [
+            0.65,
+            0.08,
+            0.36
+          ],
+          "color": ".12 .18 .25 1"
+        }
+      ]
+    },
+    {
+      "id": "lab_monitor_1",
+      "position": [
+        26,
+        10,
+        0.01
+      ],
+      "size": [
+        0.65,
+        0.2,
+        1.25
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "monitor sobre bancada",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.91
+          ],
+          "size": [
+            0.1,
+            0.1,
+            0.23
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0,
+            0,
+            1.15
+          ],
+          "size": [
+            0.65,
+            0.08,
+            0.36
+          ],
+          "color": ".12 .18 .25 1"
+        }
+      ]
+    },
+    {
+      "id": "satellite_display",
+      "position": [
+        15,
+        7,
+        0.01
+      ],
+      "size": [
+        3,
+        1.2,
+        1.6
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "compound",
+      "label": "satélite com painéis solares",
+      "ground_truth": true,
+      "parts": [
+        {
+          "position": [
+            0,
+            0,
+            0.5
+          ],
+          "size": [
+            0.8,
+            0.8,
+            1
+          ],
+          "color": ".22 .25 .29 1"
+        },
+        {
+          "position": [
+            0,
+            0,
+            1.2
+          ],
+          "size": [
+            0.6,
+            0.6,
+            0.5
+          ],
+          "color": ".85 .73 .31 1"
+        },
+        {
+          "position": [
+            -1,
+            0,
+            1.2
+          ],
+          "size": [
+            1.2,
+            0.8,
+            0.06
+          ],
+          "color": ".10 .22 .53 1"
+        },
+        {
+          "position": [
+            1,
+            0,
+            1.2
+          ],
+          "size": [
+            1.2,
+            0.8,
+            0.06
+          ],
+          "color": ".10 .22 .53 1"
+        }
+      ]
+    },
+    {
+      "id": "plant_pot",
+      "position": [
+        3,
+        -12,
+        0.31
+      ],
+      "size": [
+        0.35,
+        0.35,
+        0.6
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "cylinder",
+      "color": ".6 .3 .16 1",
+      "label": "vaso",
+      "ground_truth": true
+    },
+    {
+      "id": "plant_crown",
+      "position": [
+        3,
+        -12,
+        1.01
+      ],
+      "size": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "sphere",
+      "color": ".16 .5 .20 1",
+      "label": "planta",
+      "ground_truth": true
+    },
+    {
+      "id": "gentle_ramp",
+      "position": [
+        11,
+        -8,
+        0.06999999999999999
+      ],
+      "size": [
+        4,
+        2,
+        0.2
+      ],
+      "rpy": [
+        0,
+        -0.07,
+        0
+      ],
+      "geometry": "box",
+      "color": ".34 .52 .62 1",
+      "label": "rampa suave",
+      "ground_truth": true
+    },
+    {
+      "id": "raised_platform",
+      "position": [
+        15,
+        -8,
+        0.16
+      ],
+      "size": [
+        4,
+        2,
+        0.3
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".34 .52 .62 1",
+      "label": "plataforma",
+      "ground_truth": true
+    },
+    {
+      "id": "steep_ramp",
+      "position": [
+        11,
+        -12,
+        0.245
+      ],
+      "size": [
+        3,
+        1.2,
+        0.2
+      ],
+      "rpy": [
+        0,
+        -0.21,
+        0
+      ],
+      "geometry": "box",
+      "color": ".65 .3 .18 1",
+      "label": "rampa íngreme",
+      "ground_truth": true
+    },
+    {
+      "id": "step_0",
+      "position": [
+        23.0,
+        -10,
+        0.06999999999999999
+      ],
+      "size": [
+        0.4,
+        2,
+        0.12
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".65 .3 .18 1",
+      "label": "degrau",
+      "ground_truth": true
+    },
+    {
+      "id": "step_1",
+      "position": [
+        23.4,
+        -10,
+        0.13
+      ],
+      "size": [
+        0.4,
+        2,
+        0.24
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".65 .3 .18 1",
+      "label": "degrau",
+      "ground_truth": true
+    },
+    {
+      "id": "step_2",
+      "position": [
+        23.8,
+        -10,
+        0.19
+      ],
+      "size": [
+        0.4,
+        2,
+        0.36
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".65 .3 .18 1",
+      "label": "degrau",
+      "ground_truth": true
+    },
+    {
+      "id": "step_3",
+      "position": [
+        24.2,
+        -10,
+        0.25
+      ],
+      "size": [
+        0.4,
+        2,
+        0.48
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".65 .3 .18 1",
+      "label": "degrau",
+      "ground_truth": true
+    },
+    {
+      "id": "step_4",
+      "position": [
+        24.6,
+        -10,
+        0.31
+      ],
+      "size": [
+        0.4,
+        2,
+        0.6
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".65 .3 .18 1",
+      "label": "degrau",
+      "ground_truth": true
+    },
+    {
+      "id": "floor_brush",
+      "position": [
+        4,
+        4,
+        0.06999999999999999
+      ],
+      "size": [
+        0.3,
+        0.09,
+        0.12
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".95 .65 .1 1",
+      "label": "objeto pequeno no piso",
+      "ground_truth": true
+    },
+    {
+      "id": "corridor_box",
+      "position": [
+        17,
+        1.2,
+        0.41000000000000003
+      ],
+      "size": [
+        1,
+        1,
+        0.8
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".70 .45 .2 1",
+      "label": "caixa obstruindo corredor",
+      "ground_truth": true
+    },
+    {
+      "id": "occlusion_screen",
+      "position": [
+        20,
+        9,
+        1.01
+      ],
+      "size": [
+        0.2,
+        3,
+        2
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".25 .35 .4 1",
+      "label": "divisória de oclusão",
+      "ground_truth": true
+    },
+    {
+      "id": "storage_box",
+      "position": [
+        28,
+        -8,
+        0.51
+      ],
+      "size": [
+        1.5,
+        1.5,
+        1
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ],
+      "geometry": "box",
+      "color": ".7 .5 .3 1",
+      "label": "caixa de depósito",
+      "ground_truth": true
+    }
+  ],
+  "rooms": [
+    {
+      "name": "Sala de aula",
+      "center": [
+        0,
+        8
+      ]
+    },
+    {
+      "name": "Galeria espacial",
+      "center": [
+        12,
+        8
+      ]
+    },
+    {
+      "name": "Laboratório",
+      "center": [
+        24,
+        8
+      ]
+    },
+    {
+      "name": "Descanso",
+      "center": [
+        0,
+        -8
+      ]
+    },
+    {
+      "name": "Rampas",
+      "center": [
+        12,
+        -8
+      ]
+    },
+    {
+      "name": "Depósito",
+      "center": [
+        24,
+        -8
+      ]
+    }
+  ],
+  "challenges": [
+    "porta de 0,70 m",
+    "portas de 1,60 m",
+    "rotas alternativas",
+    "rampas de 4 e 12 graus",
+    "degraus",
+    "oclusão",
+    "objeto pequeno no piso"
+  ]
+}

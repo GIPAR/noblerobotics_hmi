@@ -123,7 +123,14 @@ export const Teleoperation = () => {
         return;
       }
 
-      const HandleKeyDown = (e: KeyboardEvent) => keysRef.current.add(e.key.toLowerCase());
+      const HandleKeyDown = (e: KeyboardEvent) => {
+        if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey)return;
+        if(e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+        if(['w','a','s','d',' '].includes(e.key.toLowerCase())){e.preventDefault();keysRef.current.add(e.key.toLowerCase());}
+      };
+      const clearInput=()=>{const wasMoving=keysRef.current.size>0||isDraggingRef.current||valueRef.current.x!==0||valueRef.current.y!==0;keysRef.current.clear();valueRef.current={x:0,y:0};isDraggingRef.current=false;if(wasMoving)ros.stopRobot();};
+      const visibility=()=>{if(document.hidden)clearInput();};
+      window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',visibility);
       const HandleKeyUp = (e: KeyboardEvent) => keysRef.current.delete(e.key.toLowerCase());
 
       window.addEventListener('keydown', HandleKeyDown);
@@ -164,9 +171,10 @@ export const Teleoperation = () => {
       }, 100);
 
       return () => {
+        window.removeEventListener('blur',clearInput);document.removeEventListener('visibilitychange',visibility);
         window.removeEventListener('keydown', HandleKeyDown);
         window.removeEventListener('keyup', HandleKeyUp);
-        ros.stopRobot();
+        clearInput();
         clearInterval(PeriodicPublisher);
       };
     },[isConnected, setLogData, MaxSpeed, ros, setStartTeleop]);
