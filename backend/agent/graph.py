@@ -10,7 +10,7 @@ from nara_orchestration import TracedStateGraph
 from nara_exploration import ExplorationService
 from nara_web_server import notify_state_transition, notify_new_landmark, SHARED_STATE
 from backend.agent.state import AgentState, RobotAction, MapSelection
-from backend.agent.units import linear_distance
+from backend.agent.intent import parse_robot_intent
 
 class NaraAgentSystem:
     def __init__(self, ros_node):
@@ -97,40 +97,18 @@ class NaraAgentSystem:
     # --- NÓ 1: Interpretação de Intenção ---
     def node_parse_intent(self, state: AgentState) -> Dict[str, Any]:
         user_input = state["user_input"]
+        started = time.perf_counter()
+        parsed = parse_robot_intent(user_input, model=self.text_model_name,
+                                   base_url=self.ollama_base_url)
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        self.ros_node.last_decision = {
+            **parsed.action.model_dump(), "intent_source": parsed.source,
+            "intent_latency_ms": round(elapsed_ms, 3), "intent_error": parsed.error,
+        }
         notify_state_transition("PARSE_INTENT", f"Interpretando comando: '{user_input}'")
-        
-        system_prompt = (
-            "Você interpreta intenções para a cadeira robótica NARA. Escolha uma habilidade. "
-            "Não gere velocidades nem coordenadas. O controlador define a atuação. "
-            "Use forward para andar para frente; backward para trás; turn_left/esquerda; "
-            "turn_right/direita; stop/parar; describe_scene/perguntas sobre o que a câmera vê; "
-            "explore/explorar continuamente; export_3d_map/exportar; query_map/consultar objetos ou salas já mapeados; "
-            "observe_map/analisar objetos na câmera e mapear; navigate_to_landmark/ir a um lugar descrito; "
-            "chat/conversa geral. Para forward/backward use distance_m em metros; "
-            "se o usuário não disser uma distância, use 1 metro. duration é somente para giros e no máximo 8 segundos. "
-            "Retorne JSON, com explanation curta em português. Esquema: " +
-            json.dumps(RobotAction.model_json_schema(),ensure_ascii=False))
-        try:
-            response=requests.post(self.ollama_base_url.rstrip("/")+"/api/chat",json={
-                "model":self.text_model_name,"stream":False,"think":False,
-                "format":RobotAction.model_json_schema(),
-                "options":{"temperature":0,"num_predict":256,"num_ctx":4096},
-                "messages":[{"role":"system","content":system_prompt},
-                            {"role":"user","content":user_input}]},timeout=(5,30))
-            response.raise_for_status()
-            raw_plan=json.loads(response.json()["message"]["content"])
-            if raw_plan.get('action_type') in {'forward','backward'}:
-                try:
-                    raw_plan['distance_m']=linear_distance(user_input)
-                except ValueError as exc:
-                    self.ros_node.last_decision={'action_type':'rejected','reason':str(exc)}
-                    return {'action_plan':None,'execution_result':str(exc)}
-            plan=RobotAction.model_validate(raw_plan)
-            self.ros_node.last_decision=plan.model_dump()
-            return {"action_plan":plan}
-        except Exception as exc:
-            self.ros_node.last_decision={'action_type':'rejected','error':type(exc).__name__}
-            return {'action_plan':None,'execution_result':'Não consegui validar a instrução. Nenhum movimento foi autorizado.'}
+        return {"action_plan": parsed.action, "intent_source": parsed.source,
+                "intent_error": parsed.error, "intent_latency_ms": elapsed_ms,
+                "execution_result": parsed.error}
 
     # --- NÓ 2: Trava de Segurança ---
     def node_safety_guard(self, state: AgentState) -> Dict[str, Any]:
@@ -463,7 +441,9 @@ class NaraAgentSystem:
         safety_ok = state.get("safety_approved", True)
         safety_reason = state.get("safety_reason", "")
         
-        if plan is None and result:
+        if state.get("intent_error"):
+            reply = state["intent_error"]
+        elif plan is None and result:
             reply=result
         elif plan and plan.action_type == "describe_scene":
             reply = f"👁️ Visão da NARA: {result}"
