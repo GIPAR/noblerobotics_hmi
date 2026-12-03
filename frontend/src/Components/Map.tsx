@@ -15,14 +15,14 @@ type PoseMessage = {
         pose: { pose: { position: { x: 0, y: 0, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 0 } } };
 }
 
-export const Map = () => {
+export const Map = ({ robot }: { robot: string }) => {
     // Variáveis do ROS2
     const isConnected = useStore(ROStore, (s) => s.isConnected)
     const ros = useStore(ROStore, (s) => s.ros)
-    const map_topic = useStore(ROStore, (s) => s.robotData.topic_map)
-    const pose_topic = useStore(ROStore, (s) => s.robotData.topic_pose)
-    const goal_pose_topic = useStore(ROStore, (s) => s.robotData.topic_goal_pose)
-    const frame_map = useStore(ROStore, (s) => s.robotData.frame_map)
+    const map_topic = useStore(ROStore, (s) => s.robots[robot].topic_map)
+    const pose_topic = useStore(ROStore, (s) => s.robots[robot].topic_pose)
+    const goal_pose_topic = useStore(ROStore, (s) => s.robots[robot].topic_goal_pose)
+    const frame_map = useStore(ROStore, (s) => s.robots[robot].frame_map)
 
     // Variáveis do Mapa
     const canvasRef = useRef<HTMLCanvasElement>(null);
