@@ -1,7 +1,7 @@
 .Map{
     position: relative;
     width: 100%;
-    height: 25vh;
+    height: 100%;
     border: 1px solid rgb(14, 223, 101);
     overflow: scroll;
     container-type: size;

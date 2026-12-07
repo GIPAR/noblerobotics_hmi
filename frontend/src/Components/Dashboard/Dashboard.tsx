@@ -88,7 +88,7 @@ export const Dashboard = () => {
 
             <div className='Dashboard-side'>
                 <div className={`Dashboard-side-status ${isExpanded ? 'Increase' : null}`}>
-                    {ShowBattery === true ? <BatteryView/> : <h3> {isConnected ? (<span style={{ color: 'rgb(20, 202, 102)' }}>Bridge: Conectada</span>): (<span style={{ color: 'rgb(85, 190, 168)' }}>Bridge: Desconectada</span>)}</h3>}
+                    {ShowBattery.active === true ? <BatteryView/> : <h3> {isConnected ? (<span style={{ color: 'rgb(20, 202, 102)' }}>Bridge: Conectada</span>): (<span style={{ color: 'rgb(85, 190, 168)' }}>Bridge: Desconectada</span>)}</h3>}
                 </div>
                 
                 {ShowRosapi === true ? <div className='Dashboard-side-container'> <SwitchCode robot={""} which={3}/> </div> : null}

@@ -175,6 +175,7 @@ export const ConfigurationMenu = () => {
               <div className={`configuration-box-button ${sRobot[currentSection as keyof typeof sRobot]?.which === 4 ? 'active' : ''} `} 
                 onClick={() => {
                   setRobots({ ...sRobot, [currentSection]: {robot: currentRobot, which: 4} })
+                  if( TeleopKey === currentSection ){ setStartTeleop(false); }
                 }}>
                 
               </div>
@@ -186,13 +187,25 @@ export const ConfigurationMenu = () => {
             </div>
 
             <div className='configuration-box'>
-              <div className={`configuration-box-button ${TeleopKey === currentSection ? 'active' : ''} `} onClick={() => {if(isConnected == false){setLogData({msg: "Primeiramente conecte ao ROS!", id: Date.now(), error: true});} else{setStartTeleop(!StartTeleop); setTeleopKey(currentSection)}}}> </div>
-              <div className='configuration-box-text'> {TeleopKey === currentSection ? 'Desativar Teleoperação' : 'Ativar Teleoperação'} </div>
+              <div className={`configuration-box-button ${TeleopKey === currentSection && StartTeleop === true ? 'active' : ''} `} 
+                onClick={() => {
+                  if(isConnected == false){setLogData({msg: "Primeiramente conecte ao ROS!", id: Date.now(), error: true});} 
+                  else if( sRobot[currentSection as keyof typeof sRobot]?.which !== 4 ){
+                    setStartTeleop(!StartTeleop);
+                    setTeleopKey(currentSection)
+                  }
+                  else {setLogData({msg: "Teleoperação em Menu rosapi não Permitida!", id: Date.now(), error: true})} 
+                }}>
+              </div>
+              <div className='configuration-box-text'> {TeleopKey === currentSection && StartTeleop === true ? 'Desativar Teleoperação' : 'Ativar Teleoperação'} </div>
             </div>
 
             <div className='configuration-box'>
-              <div className={`configuration-box-button ${ShowBattery.key === currentRobot ? 'active' : ''}`} onClick={() => setShowBattery({ ...ShowBattery, key: currentRobot })}> </div>
-              <div className='configuration-box-text'> {ShowBattery.key === currentRobot ? 'Visualização da Bateria' : 'Visualização da Bateria'} </div>
+              <div className={`configuration-box-button ${ShowBattery.key === currentRobot && ShowBattery.active === true ? 'active' : ''}`} 
+                onClick={() => {
+                  setShowBattery({ active: !ShowBattery.active, key: currentRobot })
+                }}> </div>
+              <div className='configuration-box-text'> {ShowBattery.key === currentRobot && ShowBattery.active === true ? 'Visualização da Bateria' : 'Visualização da Bateria'} </div>
             </div>
 
             </>
