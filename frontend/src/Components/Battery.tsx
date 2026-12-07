@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
-import { useSetAtom } from 'jotai'
+import { useAtom, useSetAtom } from 'jotai'
 import { ROStore } from '../contexts/Store';
-import { BatteryAtom, LogAtom } from '../contexts/Molecule';
+import { BatteryAtom, LogAtom, ShowBatteryAtom } from '../contexts/Molecule';
 import './Battery.css'
 
 type BatteryMessage = {
@@ -13,18 +13,25 @@ type BatteryMessage = {
 }
 
 export const BatteryView = () => {
-    const isConnected = useStore(ROStore, (s) => s.isConnected)
+    const [ShowBattery, setShowBattery] = useAtom(ShowBatteryAtom)
     const ros = useStore(ROStore, (s) => s.ros)
     const Message = useStore(ROStore, (s) => s.batteryData)
-    const project = useStore(ROStore, (state) => state.robotData.project)
-    const battery_topic = useStore(ROStore, (state) => state.robotData.topic_battery)
+    const battery_topic = useStore(ROStore, (state) => state.robots[ShowBattery.key]?.topic_battery)
+    const isConnected = useStore(ROStore, (s) => s.isConnected)
     const setMessage = useStore(ROStore, (s) => s.setbatteryData)
     const setLogData = useSetAtom(LogAtom)
     const setisExpanded = useSetAtom(BatteryAtom)
+    
 
-    // UseEffect para lógica da Bateria para a NARA
     useEffect(() => {
-        if(!isConnected || project !== 'noblenara') return;
+        if(battery_topic === undefined){
+            setShowBattery({ ...ShowBattery, active: false });
+            setLogData({msg: "Tópico da Bateria Inexistente!", id: Date.now(), error: true})
+        }
+    }, [battery_topic, setShowBattery, setLogData, ShowBattery])
+
+    useEffect(() => {
+        if(!isConnected) return;
 
         const HandleStatus = (voltage: number) => {
             if(voltage >= 25) { return 'Carregada' }
@@ -47,15 +54,7 @@ export const BatteryView = () => {
         return() => {
             Battery_sub.unsubscribe();
         };
-        }, [isConnected, ros, setMessage, project, battery_topic]);
-
-
-        useEffect(() => {
-            if(isConnected === false){
-                setisExpanded(false);
-            }
-        }, [isConnected, setisExpanded])
-
+        }, [isConnected, ros, setMessage, battery_topic]);
 
         useEffect(() => {
             if(Message.status === 'Fraca'){

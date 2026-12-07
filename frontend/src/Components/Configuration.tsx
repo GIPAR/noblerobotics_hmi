@@ -1,25 +1,22 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import './Configuration.css'
 
 import { useStore } from 'zustand'
 import { GlobalStore, ROStore } from '../contexts/Store'
 import { useAtom, useSetAtom } from 'jotai'
-import { LogAtom, ShowMenuAtom, ShowTeleopAtom, ShowRosapiAtom, ThemeAtom, ShowMapAtom, ShowAssistantAtom, ShowBatteryAtom, SectionsAtom, currentSectionAtom, RobotsAtom } from '../contexts/Molecule'
+import { TeleopSection, LogAtom, ShowMenuAtom, ShowTeleopAtom, ThemeAtom, ShowAssistantAtom, ShowBatteryAtom, SectionsAtom, currentSectionAtom, RobotsAtom } from '../contexts/Molecule'
 
 export const ConfigurationMenu = () => {
-    const [ConfigOption, setConfigOption] = useState(1)
-
     const ros = useStore(ROStore, (s) => s.ros)
     const isConnected = useStore(ROStore, (s) => s.isConnected)
     const userConfig = useStore(GlobalStore, (s) => s.userConfig)
     const logout = useStore(GlobalStore, (state) => state.logout)
     const compute = useStore(ROStore, (state) => state.computeTopics)
+
     const [ShowMenu, setShowMenu]= useAtom(ShowMenuAtom)
-    
-    const [ShowRosapi, setShowRosapi] = useAtom(ShowRosapiAtom)
+    const [TeleopKey, setTeleopKey]= useAtom(TeleopSection)
     const [StartTeleop, setStartTeleop] = useAtom(ShowTeleopAtom)
     const [Theme, setTheme] = useAtom(ThemeAtom)
-    const [ShowMap, setShowMap] = useAtom(ShowMapAtom)
     const [ShowAssistant, setShowAssistant] = useAtom(ShowAssistantAtom)
     const [ShowBattery, setShowBattery] = useAtom(ShowBatteryAtom)
     const setSections = useSetAtom(SectionsAtom)
@@ -27,28 +24,16 @@ export const ConfigurationMenu = () => {
 
     const [sRobot, setRobots] = useAtom(RobotsAtom)
     const [currentSection] = useAtom(currentSectionAtom)
-    
-    const robots = useStore(ROStore, (state) => state.robots)
     const currentRobot = useStore(ROStore, (state) => state.currentrobot)
+    const robots = useStore(ROStore, (state) => state.robots)
     const setcurrentRobot = useStore(ROStore, (state) => state.setcurrentRobot)
     const addrobot = useStore(ROStore, (state) => state.addrobot)
     const updaterobots = useStore(ROStore, (state) => state.updaterobots)
     const removerobot = useStore(ROStore, (state) => state.removerobot)
-    const setrobotData = useStore(ROStore, (state) => state.setrobotData)
-    
-    setrobotData( robots[currentRobot] );
-    
-    const robotData = useStore(ROStore, (state) => state.robotData)
+
+    const [ConfigOption, setConfigOption] = useState(1)
     const [AltSections, setAltSections] = useState<string>("")
     const [AltnewRobot, setAltnewRobot] = useState<string>("")
-
-    
-
-    useEffect(() => {
-        if(isConnected === false){
-            setShowRosapi(false);
-        }
-    }, [isConnected, setShowRosapi]);
 
     return (
         <div className='Configuration'>
@@ -75,8 +60,8 @@ export const ConfigurationMenu = () => {
             </div>
 
             <div className='configuration-box'>
-              <div className={`configuration-box-button ${ShowBattery ? 'active' : ''}`} onClick={() => setShowBattery(!ShowBattery)}> </div>
-              <div className='configuration-box-text'> {ShowBattery ? 'Esconder Visualização da Carga' : 'Visualização da Carga'} </div>
+              <div className={`configuration-box-button ${ShowBattery.active ? 'active' : ''}`} onClick={() => setShowBattery({...ShowBattery, active: !ShowBattery.active })}> </div>
+              <div className='configuration-box-text'> {ShowBattery.active ? 'Esconder Carga' : 'Visualização da Carga'} </div>
             </div>
 
             <div className='configuration-box'>
@@ -110,7 +95,7 @@ export const ConfigurationMenu = () => {
 
             <div className='configuration-box'>
               <div className='configuration-box-button' onClick={() => { 
-                logout(); setShowMenu(false); setShowRosapi(false); setLogData({msg: "Retornado a tela Inicial", id: Date.now(), error: false}); }}> </div>
+                logout(); setShowMenu(false); setLogData({msg: "Retornado a tela Inicial", id: Date.now(), error: false}); }}> </div>
               <div className='configuration-box-text'> Deslogar </div>
             </div>
             
@@ -134,40 +119,24 @@ export const ConfigurationMenu = () => {
             </div>
 
             {Object.entries(robots).map(([id]) => (
-              <>
-                <div className='configuration-box reduced'>
-                  <div className='configuration-box-list'> {id} </div>
+              <div key={id} className='configuration-box reduced'>
+                <div className='configuration-box-list'> {id} </div>
 
-                  <div className='configuration-box-list'>
-                    <div className='configuration-box-list-icon' 
-                      onClick={() => {
-                        setcurrentRobot( id )
-                        setLogData({msg: `Robô ${id} selecionado!`, id: Date.now(), error: false}); 
-                      }}>
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="#16afa2" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Zm-88,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Z"></path></svg>
-                    </div>
+                <div className='configuration-box-list'>
+                  <div className='configuration-box-list-icon' 
+                    onClick={() => {
+                      setcurrentRobot( id )
+                      setLogData({msg: `Robô ${id} selecionado!`, id: Date.now(), error: false}); 
+                    }}>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="#16afa2" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Zm-88,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Z"></path></svg>
                   </div>
                 </div>
-              </>
+              </div>
             ))}
 
             <div className='configuration-header'>
               <h1>Visualização</h1>
             </div>
-
-            {/* <div className='configuration-box reduced'>
-              <div className='configuration-box-list tools'> Câmera Principal </div>
-
-              <div className='configuration-box-list'>
-                <div className='configuration-box-list-icon' 
-                  onClick={() => {
-                    setRobots({ ...sRobot, [currentSection]: {robot: currentRobot, which: 1} })
-                    setLogData({msg: `Câmera Principal Selecionada!`, id: Date.now(), error: false}); 
-                    }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="#16afa2" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Zm-88,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Z"></path></svg>
-                </div>
-              </div>
-            </div> */}
 
             <div className='configuration-box'>
               <div className={`configuration-box-button ${sRobot[currentSection as keyof typeof sRobot]?.which === 1 ? 'active' : ''} `} 
@@ -195,7 +164,7 @@ export const ConfigurationMenu = () => {
               <div className={`configuration-box-button ${sRobot[currentSection as keyof typeof sRobot]?.which === 3 ? 'active' : ''} `} 
                 onClick={() => {
                   setRobots({ ...sRobot, [currentSection]: {robot: currentRobot, which: 3} })
-                  setLogData({msg: `Mapa Selecionado!`, id: Date.now(), error: false})
+                  // setLogData({msg: `Mapa Selecionado!`, id: Date.now(), error: false})
                 }}>
                 
               </div>
@@ -213,38 +182,18 @@ export const ConfigurationMenu = () => {
             </div>
 
             <div className='configuration-header'>
-              <h1>Opções do Robô</h1>
+              <h1>Seleção de Ferramentas</h1>
             </div>
 
             <div className='configuration-box'>
-              <div className={`configuration-box-button ${StartTeleop ? 'active' : ''} `} onClick={() => {if(isConnected == false){setLogData({msg: "Primeiramente conecte ao ROS!", id: Date.now(), error: true});} else{setStartTeleop(!StartTeleop)}}}> </div>
-              <div className='configuration-box-text'> {StartTeleop ? 'Desativar Teclado' : 'Ativar Teclado'} </div>
+              <div className={`configuration-box-button ${TeleopKey === currentSection ? 'active' : ''} `} onClick={() => {if(isConnected == false){setLogData({msg: "Primeiramente conecte ao ROS!", id: Date.now(), error: true});} else{setStartTeleop(!StartTeleop); setTeleopKey(currentSection)}}}> </div>
+              <div className='configuration-box-text'> {TeleopKey === currentSection ? 'Desativar Teleoperação' : 'Ativar Teleoperação'} </div>
             </div>
 
             <div className='configuration-box'>
-              <div className='configuration-box-button' onClick={ros.stopRobot}> </div>
-              <div className='configuration-box-text'> Parar Robô </div>
+              <div className={`configuration-box-button ${ShowBattery.key === currentRobot ? 'active' : ''}`} onClick={() => setShowBattery({ ...ShowBattery, key: currentRobot })}> </div>
+              <div className='configuration-box-text'> {ShowBattery.key === currentRobot ? 'Visualização da Bateria' : 'Visualização da Bateria'} </div>
             </div>
-
-            
-
-            <div className='configuration-header'>
-              <h1>Ferramentas do ROS2</h1>
-            </div>
-
-            {userConfig.isAdmin === true ? 
-            <>
-            <div className='configuration-box'>
-              <div className={`configuration-box-button ${ShowMap ? 'active' : ''} `} onClick={() => {if(isConnected == false && ShowMap == false){setLogData({msg: "Primeiramente conecte ao ROS!", id: Date.now(), error: true});} else{setShowMap(!ShowMap)}}}> </div>
-              <div className='configuration-box-text'> {ShowMap ? 'Desativar Mapa SLAM' : 'Ativar Mapa Slam'} </div>
-            </div>
-
-            <div className='configuration-box'>
-              <div className={`configuration-box-button ${ShowRosapi ? 'active' : ''} `} onClick={() => {if(isConnected == false){setLogData({msg: "Primeiramente conecte ao ROS!", id: Date.now(), error: true});} else{setShowRosapi(!ShowRosapi)}}}> </div>
-              <div className='configuration-box-text'> {ShowRosapi ? 'Desativar Menu ROS' : 'Ativar Menu ROS'} </div>
-            </div>
-            </>
-            : null}
 
             </>
             : null}
@@ -264,7 +213,6 @@ export const ConfigurationMenu = () => {
             : null}
 
 
-
             {ConfigOption === 4 && userConfig.isAdmin === true ?
             <>
             <div className='configuration-header'>
@@ -277,41 +225,36 @@ export const ConfigurationMenu = () => {
 
             {/* [id, data] */}
             {Object.entries(robots).map(([id]) => (
-              <>
-                <div className='configuration-box reduced'>
-                  <div className='configuration-box-list'> {id} </div>
+              <div className='configuration-box reduced'>
+                <div className='configuration-box-list'> {id} </div>
 
-                  <div className='configuration-box-list'>
-                    <div className='configuration-box-list-icon' 
-                      onClick={() => {
-                        updaterobots( robotData, currentRobot )
-                        setcurrentRobot(id);
-                        setLogData({msg: `Robô ${id} selecionado!`, id: Date.now(), error: false}); 
-                      }}>
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="#14cf88" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Zm-88,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Z"></path></svg>
-                    </div>
-                    <div className='configuration-box-list-icon' 
-                      onClick={() => {
-                        if(Object.keys(robots)[1] !== undefined){
+                <div className='configuration-box-list'>
+                  <div className='configuration-box-list-icon' 
+                    onClick={() => {
+                      setcurrentRobot(id);
+                      setLogData({msg: `Robô ${id} selecionado!`, id: Date.now(), error: false}); 
+                    }}>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="#14cf88" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Zm-88,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Z"></path></svg>
+                  </div>
+                  <div className='configuration-box-list-icon' 
+                    onClick={() => {
+                      if(Object.keys(robots)[1] !== undefined){
 
-                          if(currentRobot === id && Object.keys(robots)[0] !== currentRobot){ 
-                            setcurrentRobot(Object.keys(robots)[0])
-                          }
-                          else { setcurrentRobot(Object.keys(robots)[1]) };
-                          removerobot(id);
-                          setLogData({msg: `Robô ${id} removido!`, id: Date.now(), error: false});
-
+                        if(currentRobot === id && Object.keys(robots)[0] !== currentRobot){ 
+                          setcurrentRobot(Object.keys(robots)[0])
                         }
-                        else { setLogData({msg: `Não é possível remover o único robô da lista!`, id: Date.now(), error: true}); }
-                      }}>
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="#14cf88" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg>
-                    </div>
+                        else { setcurrentRobot(Object.keys(robots)[1]) };
+                        removerobot(id);
+                        setLogData({msg: `Robô ${id} removido!`, id: Date.now(), error: false});
+
+                      }
+                    else { setLogData({msg: `Não é possível remover o único robô da lista!`, id: Date.now(), error: true}); }
+                    }}>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="#14cf88" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg>
                   </div>
                 </div>
-              </>
+              </div>
             ))}
-
-            {/* verificar a possibilidade de bgar se a gente mandar uma mesma key */}
 
             <div className='configuration-box reduced'>
                 <input type="text" placeholder="Adicionar novo Robô" value={ AltnewRobot }
@@ -327,8 +270,6 @@ export const ConfigurationMenu = () => {
                 </div>
             </div>
 
-            {/* Se pa adicionar método para adicionar algum tópico adicional de câmera  */}
-
             <div className='configuration-header'>
               <h1>Configurações do Robô</h1>
             </div>
@@ -336,9 +277,9 @@ export const ConfigurationMenu = () => {
             <div className='configuration-box reduced'>
               <div className='configuration-box-list h2'> <h2>Projeto:</h2> </div>
               <input className="configuration-box-list input2" type="text" 
-                placeholder="Namespace do Robô" value={robotData.project}
+                placeholder="Namespace do Robô" value={robots[currentRobot].project}
                 onChange={(e) => {
-                    setrobotData({ ...robotData, project: e.target.value })
+                    updaterobots( {...robots[currentRobot], project: e.target.value}, currentRobot )
                     compute();
                 }}
                 
@@ -348,9 +289,9 @@ export const ConfigurationMenu = () => {
             <div className='configuration-box reduced'>
               <div className='configuration-box-list h2'> <h2>Prefixo:</h2> </div>
               <input className="configuration-box-list input2" type="text" 
-                placeholder="Namespace" value={robotData.prefix}
+                placeholder="Namespace" value={robots[currentRobot].prefix}
                 onChange={(e) => {
-                    setrobotData({ ...robotData, prefix: e.target.value })
+                    updaterobots( {...robots[currentRobot], prefix: e.target.value}, currentRobot )
                     compute();
                 }}
                 
@@ -364,9 +305,9 @@ export const ConfigurationMenu = () => {
             <div className='configuration-box topics'>
               <div className='configuration-box-list h3'> Comando de Velocidade: </div>
               <input className="configuration-box-list input3" type="text" 
-                placeholder="Namespace" value={robotData.topic_cmd_vel}
+                placeholder="Namespace" value={robots[currentRobot].topic_cmd_vel}
                 onChange={(e) => {
-                    setrobotData({ ...robotData, topic_cmd_vel: e.target.value })
+                  updaterobots( {...robots[currentRobot], topic_cmd_vel: e.target.value}, currentRobot )
                 }} 
               />
             </div>
@@ -374,48 +315,60 @@ export const ConfigurationMenu = () => {
             <div className='configuration-box topics'>
               <div className='configuration-box-list h3'> Câmera Principal: </div>
               <input className="configuration-box-list input3" type="text" 
-                placeholder="Tópico da Câmera Link" value={robotData.topic_camera_link}
-                onChange={(e) => { setrobotData({ ...robotData, topic_camera_link: e.target.value }) }}
+                placeholder="Tópico da Câmera Link" value={robots[currentRobot].topic_camera_link}
+                onChange={(e) => { 
+                  updaterobots( {...robots[currentRobot], topic_camera_link: e.target.value}, currentRobot )
+                }}
               />
             </div>
 
             <div className='configuration-box topics'>
               <div className='configuration-box-list h3'> Câmera Secundária: </div>
               <input className="configuration-box-list input3" type="text" 
-                placeholder="Tópico da Câmera Secundária" value={robotData.topic_camera_user}
-                onChange={(e) => { setrobotData({ ...robotData, topic_camera_user: e.target.value }) }}
+                placeholder="Tópico da Câmera Secundária" value={robots[currentRobot].topic_camera_user}
+                onChange={(e) => { 
+                  updaterobots( {...robots[currentRobot], topic_camera_user: e.target.value}, currentRobot )
+                }}
               />
             </div>
 
             <div className='configuration-box topics'>
               <div className='configuration-box-list h3'> Tópico da Bateria: </div>
               <input className="configuration-box-list input3" type="text" 
-                placeholder="Tópico da Bateria" value={robotData.topic_battery}
-                onChange={(e) => { setrobotData({ ...robotData, topic_battery: e.target.value }) }}
+                placeholder="Tópico da Bateria" value={robots[currentRobot].topic_battery}
+                onChange={(e) => { 
+                  updaterobots( {...robots[currentRobot], topic_battery: e.target.value}, currentRobot )
+                }}
               />
             </div>
 
             <div className='configuration-box topics'>
               <div className='configuration-box-list h3'> Tópico do Mapa: </div>
               <input className="configuration-box-list input3" type="text" 
-                placeholder="Tópico do Mapa SLAM" value={robotData.topic_map}
-                onChange={(e) => { setrobotData({ ...robotData, topic_map: e.target.value }) }}
+                placeholder="Tópico do Mapa SLAM" value={robots[currentRobot].topic_map}
+                onChange={(e) => { 
+                  updaterobots( {...robots[currentRobot], topic_map: e.target.value}, currentRobot )
+                }}
               />
             </div>
 
             <div className='configuration-box topics'>
               <div className='configuration-box-list h3'> Tópico da Localização: </div>
               <input className="configuration-box-list input3" type="text" 
-                placeholder="Tópico da Posição" value={robotData.topic_pose}
-                onChange={(e) => { setrobotData({ ...robotData, topic_pose: e.target.value }) }}
+                placeholder="Tópico da Posição" value={robots[currentRobot].topic_pose}
+                onChange={(e) => {
+                  updaterobots( {...robots[currentRobot], topic_pose: e.target.value}, currentRobot )
+                }}
               />
             </div>
 
             <div className='configuration-box topics'>
               <div className='configuration-box-list h3'> Navegação Autônoma: </div>
               <input className="configuration-box-list input3" type="text" 
-                placeholder="Tópico do Comando de Nav2" value={robotData.topic_goal_pose}
-                onChange={(e) => { setrobotData({ ...robotData, topic_goal_pose: e.target.value }) }}
+                placeholder="Tópico do Comando de Nav2" value={robots[currentRobot].topic_goal_pose}
+                onChange={(e) => {
+                  updaterobots( {...robots[currentRobot], topic_goal_pose: e.target.value}, currentRobot )
+                }}
               />
             </div>
 
@@ -426,8 +379,10 @@ export const ConfigurationMenu = () => {
             <div className='configuration-box topics'>
               <div className='configuration-box-list h3'> Frame do Mapa: </div>
               <input className="configuration-box-list input3" type="text" 
-                placeholder="Frame do Mapa" value={robotData.frame_map}
-                onChange={(e) => { setrobotData({ ...robotData, frame_map: e.target.value }) }}
+                placeholder="Frame do Mapa" value={robots[currentRobot].frame_map}
+                onChange={(e) => {
+                  updaterobots( {...robots[currentRobot], frame_map: e.target.value}, currentRobot )  
+                }}
               />
             </div>
             </>

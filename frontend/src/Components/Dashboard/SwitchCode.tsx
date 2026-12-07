@@ -15,17 +15,16 @@ export const SwitchCode = ({ robot, which }: { robot: string, which: number }) =
     if (!robotData) return null
 
     const Camera_Handle = () => {
-
         let topic
 
-        if( which === 1 ){ topic = useStore(ROStore, (s) => s.robots[robot].topic_camera_link) }
-        else{ topic = useStore(ROStore, (s) => s.robots[robot].topic_camera_user) }
+        if( which === 1 ){ topic = robotData.topic_camera_link }
+        else{ topic = robotData.topic_camera_user }
 
         topic = convert(topic)
 
         return(
             <>
-                <img src={ convert(topic) }
+                <img src={ topic }
                     onError={() => {
                         if(cameraLoadedRef.current.main !== false){
                             cameraLoadedRef.current.main = false;}

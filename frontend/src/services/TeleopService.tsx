@@ -5,7 +5,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { LogAtom, SpeedLimitAtom, ShowTeleopAtom } from '../contexts/Molecule';
 import '../Components/Teleop.css';
 
-export const Teleoperation = () => {
+export const Teleoperation = ({ robot }: { robot: string }) => {
     const baseRef = useRef<HTMLDivElement>(null);
     const handleRef = useRef<HTMLDivElement>(null);
     const valueRef = useRef({ x: 0, y: 0 });
@@ -21,6 +21,7 @@ export const Teleoperation = () => {
     const [angular, setangular] = useState(0);
     const keysRef = useRef<Set<string>>(new Set());
 
+    const topic_cmd_vel = useStore(ROStore, (s) => s.robots[robot].topic_cmd_vel)
     const ros = useStore(ROStore, (s) => s.ros)
     const isConnected = useStore(ROStore, (s) => s.isConnected)
     const MaxSpeed = useAtomValue(SpeedLimitAtom)
@@ -130,11 +131,11 @@ export const Teleoperation = () => {
       window.addEventListener('keyup', HandleKeyUp);
 
       const PeriodicPublisher = setInterval(() => {
-        let velocity = { linear: 0, angular: 0};
+        const velocity = { linear: 0, angular: 0};
         const keys = keysRef.current;
 
         if(keys.has(' ')){ 
-          ros.stopRobot(); 
+          ros.stopRobot(topic_cmd_vel); 
         }
         else if(valueRef.current.x !== 0 || valueRef.current.y !== 0){
           velocity.linear = valueRef.current.y * MaxSpeed.linear;
@@ -155,7 +156,7 @@ export const Teleoperation = () => {
         }
 
         if(publishRef.current.n < publishRef.current.max){
-          ros.publishVelocity(velocity.linear, velocity.angular);
+          ros.publishVelocity(topic_cmd_vel, velocity.linear, velocity.angular);
           lastPublishRef.current = {linear: velocity.linear, angular: velocity.angular};
         }
 
@@ -166,10 +167,10 @@ export const Teleoperation = () => {
       return () => {
         window.removeEventListener('keydown', HandleKeyDown);
         window.removeEventListener('keyup', HandleKeyUp);
-        ros.stopRobot();
+        ros.stopRobot(topic_cmd_vel);
         clearInterval(PeriodicPublisher);
       };
-    },[isConnected, setLogData, MaxSpeed, ros, setStartTeleop]);
+    },[isConnected, setLogData, MaxSpeed, ros, setStartTeleop, topic_cmd_vel]);
 
 
     return (

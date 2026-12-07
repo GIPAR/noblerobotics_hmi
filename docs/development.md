@@ -4,13 +4,18 @@
 
 ### Development
 
-1. Correção de Bugs com conexão entre host e Docker, problema de Shared Memory
+1. Modificado Teleop, Battery e ROS2 para múltiplos robôs
+Changes: Battery.tsx, TeleopService.tsx, ROS2Service.ts
+
+2. Correções em SwitchCode.tsx e Store.tsx
+Changes: SwitchCode.tsx, Store.tsx
+
+3. Múltiplos Robôs
+Changes: Configuration.tsx, Configuration.css ; Dashboard.tsx, Dashboard.css
 
 Planejamento:
 
---- Cada seção tão somente segura um tópico apenas, o tópico será salvo em uma lista
-
---- Cada seção irá salvar qual o tópico especifico de um robô configurado anteriormente específico
+--- Verificar a Escolha do Robô da Carga
 
 ## Planos Atuais
 

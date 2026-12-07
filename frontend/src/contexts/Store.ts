@@ -86,45 +86,33 @@ export const ROStore = create<ROSProps>()((set, get) => ({
 
   addrobot: (id) => set((s) => ({ robots: { ...s.robots, [id]: { ...defaultrobotData } } })),
   removerobot: (id) => { const rest = { ...get().robots }; delete rest[id]; set({ robots: rest }) },
-  updaterobots: ( newData, id ) => { const robots = { ...get().robots }; set({ ...robots, [id]: newData }) },
-
-  
+  updaterobots: ( newData, id ) => { set((s) => ({ robots: { ...s.robots, [id]: { ...newData } } }) )},
 
   computeTopics: () => {
-    const { robotData } = get()
+    const { currentrobot } = get()
 
-    if( robotData.prefix.startsWith('/') || robotData.prefix === '' ){
-      set({ robotData: { ...robotData,
-        topic_cmd_vel: `/${robotData.project}${robotData.prefix}/cmd_vel`, 
-        topic_camera_link: `/${robotData.project}${robotData.prefix}/camera_link/image`,
-        topic_camera_user: `/${robotData.project}${robotData.prefix}/camera_user`,
-        topic_map: `/${robotData.project}${robotData.prefix}/map`,
-        topic_pose: `/${robotData.project}${robotData.prefix}/pose`,
-        topic_goal_pose: `/${robotData.project}${robotData.prefix}/goal_pose`,
-        topic_battery: `/${robotData.project}${robotData.prefix}/battery_status`,
+    set((s) => ({ 
+      robots: { 
+        ...s.robots,
+        [currentrobot]: {
+          ...s.robots[currentrobot],
+          topic_cmd_vel: `/${s.robots[currentrobot].project}/${s.robots[currentrobot].prefix}/cmd_vel`, 
+          topic_camera_link: `/${s.robots[currentrobot].project}/${s.robots[currentrobot].prefix}/camera_link/image`,
+          topic_camera_user: `/${s.robots[currentrobot].project}/${s.robots[currentrobot].prefix}/camera_user`,
+          topic_map: `/${s.robots[currentrobot].project}/${s.robots[currentrobot].prefix}/map`,
+          topic_pose: `/${s.robots[currentrobot].project}/${s.robots[currentrobot].prefix}/pose`,
+          topic_goal_pose: `/${s.robots[currentrobot].project}/${s.robots[currentrobot].prefix}/goal_pose`,
+          topic_battery: `/${s.robots[currentrobot].project}/${s.robots[currentrobot].prefix}/battery_status`,
 
-        frame_map: `${robotData.project}${robotData.prefix}/map`,
-      } })
-    }
-    else{
-      set({ robotData: { ...robotData,
-        topic_cmd_vel: `/${robotData.project}/${robotData.prefix}/cmd_vel`,
-        topic_camera_link: `/${robotData.project}/${robotData.prefix}/camera_link/image`,
-        topic_camera_user: `/${robotData.project}/${robotData.prefix}/camera_user`,
-        topic_map: `/${robotData.project}/${robotData.prefix}/map`,
-        topic_pose: `/${robotData.project}/${robotData.prefix}/pose`,
-        topic_goal_pose: `/${robotData.project}/${robotData.prefix}/goal_pose`,
-        topic_battery: `/${robotData.project}/${robotData.prefix}/battery_status`,
-
-        frame_map: `${robotData.project}/${robotData.prefix}/map`,
-      } })
-    }
+          frame_map: `${s.robots[currentrobot].project}/${s.robots[currentrobot].prefix}/map`,
+        }
+       }
+    }))
   },
 
   ConvertTopic: (topic) => {
     const hostIP = get().ros.hostIP
     const camUrl = window.location.protocol === 'https:' ? `https://${window.location.host}/stream?topic=${topic}&type=mjpeg` : `http://${hostIP}:8080/stream?topic=${topic}&type=mjpeg`;
-    // first: `${camUrl}/stream?topic=${topic}&type=mjpeg`
     return camUrl;
   },
 }))

@@ -61,7 +61,7 @@ export class ROS2Service {
   disconnect = () => {
     console.log(this.ws)
     if (this.ws) {
-      this.stopRobot(); // Stop robot before disconnecting
+      // this.stopRobot(); // Stop robot before disconnecting
       this.unexpectedDisconnect = false;
       this.ws.close();        // Close the WebSocket connection
       this.ws = null;         // Clear our reference
@@ -174,7 +174,7 @@ export class ROS2Service {
     };
     this.ws.send(JSON.stringify(publishMessage));
   }
-  publishVelocity = (linear: number, angular: number) => {
+  publishVelocity = (topic: string, linear: number, angular: number) => {
     const velocityMessage = {
       linear: {
         x: linear, // Rotation speed (left/right) -> Coloque "linear" para a cadeira física
@@ -187,11 +187,11 @@ export class ROS2Service {
         z: angular // Forward/backward speed -> Coloque "angular" para a cadeira física
       }
     };
-    this.publish(ROStore.getState().robotData.topic_cmd_vel, 'geometry_msgs/Twist', velocityMessage);
+    this.publish(topic, 'geometry_msgs/Twist', velocityMessage);
     // console.log(`🚀 Velocidade Enviada: linear=${linear}, angular=${angular}`);
   }
-  stopRobot = () => {
-    this.publishVelocity(0, 0);
+  stopRobot = ( topic: string ) => {
+    this.publishVelocity(topic, 0, 0);
     console.log('Publicado comando de parar ao Robô.');
   }
 
