@@ -4,19 +4,6 @@
 
 ### Development
 
-1. Modificado Teleop, Battery e ROS2 para múltiplos robôs
-Changes: Battery.tsx, TeleopService.tsx, ROS2Service.ts
-
-2. Correções em SwitchCode.tsx e Store.tsx
-Changes: SwitchCode.tsx, Store.tsx
-
-3. Múltiplos Robôs
-Changes: Configuration.tsx, Configuration.css ; Dashboard.tsx, Dashboard.css
-
-Planejamento:
-
---- Verificar a Escolha do Robô da Carga
-
 ## Planos Atuais
 
 * Adição de Funcionalidades:

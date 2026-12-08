@@ -300,8 +300,8 @@ export const Intro = () => {
                 <div className='Intro-configbox-textwrapper'>
                   <p> <span> <strong> ➖ Mostrar Estado da Bateria: </strong></span></p>
 
-                  <div className={`Intro-configbox-slider ${ShowBattery ? 'active' : null }`} onClick={() => setShowBattery(!ShowBattery)}>
-                    <div className={`Intro-configbox-slider-dot ${ShowBattery ? 'active' : null }`}></div>
+                  <div className={`Intro-configbox-slider ${ShowBattery.active ? 'active' : null }`} onClick={() => setShowBattery({ ...ShowBattery, active: !ShowBattery.active }) }>
+                    <div className={`Intro-configbox-slider-dot ${ShowBattery.active ? 'active' : null }`}></div>
                   </div>
                 </div>
 

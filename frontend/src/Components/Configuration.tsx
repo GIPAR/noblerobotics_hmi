@@ -4,7 +4,7 @@ import './Configuration.css'
 import { useStore } from 'zustand'
 import { GlobalStore, ROStore } from '../contexts/Store'
 import { useAtom, useSetAtom } from 'jotai'
-import { TeleopSection, LogAtom, ShowMenuAtom, ShowTeleopAtom, ThemeAtom, ShowAssistantAtom, ShowBatteryAtom, SectionsAtom, currentSectionAtom, RobotsAtom } from '../contexts/Molecule'
+import { TeleopSection, LogAtom, ShowMenuAtom, ShowTeleopAtom, ThemeAtom, ShowAssistantAtom, ShowBatteryAtom, SectionsAtom, currentSectionAtom, RobotsAtom, ShowRosapiAtom, ShowMapAtom, ConfigOptionAtom } from '../contexts/Molecule'
 
 export const ConfigurationMenu = () => {
     const ros = useStore(ROStore, (s) => s.ros)
@@ -19,6 +19,8 @@ export const ConfigurationMenu = () => {
     const [Theme, setTheme] = useAtom(ThemeAtom)
     const [ShowAssistant, setShowAssistant] = useAtom(ShowAssistantAtom)
     const [ShowBattery, setShowBattery] = useAtom(ShowBatteryAtom)
+    const [ShowRosapi, setShowRosapi] = useAtom(ShowRosapiAtom)
+    const [ShowMap, setShowMap] = useAtom(ShowMapAtom)
     const setSections = useSetAtom(SectionsAtom)
     const setLogData = useSetAtom(LogAtom)
 
@@ -31,7 +33,7 @@ export const ConfigurationMenu = () => {
     const updaterobots = useStore(ROStore, (state) => state.updaterobots)
     const removerobot = useStore(ROStore, (state) => state.removerobot)
 
-    const [ConfigOption, setConfigOption] = useState(1)
+    const [ConfigOption, setConfigOption] = useAtom(ConfigOptionAtom)
     const [AltSections, setAltSections] = useState<string>("")
     const [AltnewRobot, setAltnewRobot] = useState<string>("")
 
@@ -166,7 +168,6 @@ export const ConfigurationMenu = () => {
                   setRobots({ ...sRobot, [currentSection]: {robot: currentRobot, which: 3} })
                   // setLogData({msg: `Mapa Selecionado!`, id: Date.now(), error: false})
                 }}>
-                
               </div>
               <div className='configuration-box-text'> Visualização do Mapa </div>
             </div>
@@ -177,7 +178,6 @@ export const ConfigurationMenu = () => {
                   setRobots({ ...sRobot, [currentSection]: {robot: currentRobot, which: 4} })
                   if( TeleopKey === currentSection ){ setStartTeleop(false); }
                 }}>
-                
               </div>
               <div className='configuration-box-text'> Ativar Menu rosapi </div>
             </div>
@@ -204,8 +204,23 @@ export const ConfigurationMenu = () => {
               <div className={`configuration-box-button ${ShowBattery.key === currentRobot && ShowBattery.active === true ? 'active' : ''}`} 
                 onClick={() => {
                   setShowBattery({ active: !ShowBattery.active, key: currentRobot })
-                }}> </div>
+                }}> 
+              </div>
               <div className='configuration-box-text'> {ShowBattery.key === currentRobot && ShowBattery.active === true ? 'Visualização da Bateria' : 'Visualização da Bateria'} </div>
+            </div>
+
+            <div className='configuration-box'>
+              <div className={`configuration-box-button ${ShowMap.active === true ? 'active' : ''}`} 
+                onClick={() => { setShowMap({ active: !ShowMap.active, key: currentRobot }) }}> 
+              </div>
+              <div className='configuration-box-text'> {ShowMap.active ===  true ? 'Desativar Mapa Lateral' : 'Ativar Mapa Lateral'} </div>
+            </div>
+
+            <div className='configuration-box'>
+              <div className={`configuration-box-button ${ShowRosapi === true ? 'active' : ''}`} 
+                onClick={() => { setShowRosapi(!ShowRosapi) }}> 
+              </div>
+              <div className='configuration-box-text'> {ShowRosapi ===  true ? 'Desativar rosapi Lateral' : 'Menu rosapi Lateral'} </div>
             </div>
 
             </>

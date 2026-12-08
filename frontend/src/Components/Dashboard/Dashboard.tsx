@@ -2,7 +2,7 @@ import { SwitchCode } from './SwitchCode';
 import { useStore } from 'zustand';
 import { GlobalStore, ROStore } from '../../contexts/Store';
 import { useAtom, useSetAtom } from 'jotai'
-import { DashboardAtom, BatteryAtom, ShowTeleopAtom, ShowRosapiAtom, ShowMapAtom, ShowBatteryAtom, SectionsAtom, RobotsAtom, currentSectionAtom, TeleopSection } from '../../contexts/Molecule';
+import { DashboardAtom, BatteryAtom, ShowTeleopAtom, ShowRosapiAtom, ShowMapAtom, ShowBatteryAtom, SectionsAtom, RobotsAtom, currentSectionAtom, TeleopSection, ConfigOptionAtom, ShowMenuAtom } from '../../contexts/Molecule';
 import { useState, useEffect, useRef } from 'react';
 import { Teleoperation } from '../../services/TeleopService';
 import { BatteryView } from '../Battery';
@@ -23,6 +23,8 @@ export const Dashboard = () => {
     const [ShowBattery] = useAtom(ShowBatteryAtom)
     const [Selection, setSelection] = useAtom(DashboardAtom)
     const setcurrentSection = useSetAtom(currentSectionAtom)
+    const setShowMenu = useSetAtom(ShowMenuAtom)
+    const setConfigOption = useSetAtom(ConfigOptionAtom)
 
     const [sRobot] = useAtom(RobotsAtom)
     const keys = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"] as const;
@@ -67,7 +69,12 @@ export const Dashboard = () => {
                         {sRobot[key].robot === "" ? null : <SwitchCode robot={sRobot[key].robot} which={sRobot[key].which} /> }
 
                         <div className='Dashboard-icon configuration'
-                            onClick={() => { setcurrentSection(key); setkeysConf({ ...keysConf, [key]: !keysConf[key] }) }}>
+                            onClick={() => { 
+                                setcurrentSection(key);
+                                setkeysConf({ ...keysConf, [key]: !keysConf[key] });
+                                setConfigOption(2);
+                                setShowMenu(true);
+                            }}>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="#15c8ce9d" viewBox="0 0 256 256"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"></path></svg>
                         </div>
 
@@ -91,13 +98,13 @@ export const Dashboard = () => {
                     {ShowBattery.active === true ? <BatteryView/> : <h3> {isConnected ? (<span style={{ color: 'rgb(20, 202, 102)' }}>Bridge: Conectada</span>): (<span style={{ color: 'rgb(85, 190, 168)' }}>Bridge: Desconectada</span>)}</h3>}
                 </div>
                 
-                {ShowRosapi === true ? <div className='Dashboard-side-container'> <SwitchCode robot={""} which={3}/> </div> : null}
-
-                {ShowMap === true && userConfig.isAdmin === true ?
-                <div className='Dashboard-side-container'>
-                    <SwitchCode robot={""} which={4}/>
+                {ShowMap.active === true && userConfig.isAdmin === true ?
+                <div className='Dashboard-side-container map'>
+                    <SwitchCode robot={ShowMap.key} which={3}/>
                 </div>
                 : null}
+
+                {ShowRosapi === true ? <div className='Dashboard-side-container rosapi'> <SwitchCode robot={"default"} which={4}/> </div> : null}
             </div>
 
         </div>

@@ -7,7 +7,9 @@ export const ShowRosapiAtom = atom(false)
 
 export const ShowTeleopAtom = atom(false)
 
-export const ShowMapAtom = atom(true)
+export const ShowMapAtom = atom({ active: false, key: "default" })
+
+// export const ShowCameraAtom = atom({ active: true, key: "default" })
 
 export const ShowBatteryAtom = atom({ active: false, key: "default" })
 
@@ -23,6 +25,8 @@ export const RobotsAtom = atom({ first: {robot: "default", which: 1}, second: {r
 export const SectionsAtom = atom(1)
 
 export const currentSectionAtom = atom("first")
+
+export const ConfigOptionAtom = atom(1)
 
 export const ThemeAtom = atom('light')
 

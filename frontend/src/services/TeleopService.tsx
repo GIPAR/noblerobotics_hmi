@@ -176,9 +176,10 @@ export const Teleoperation = ({ robot }: { robot: string }) => {
     return (
       <div className='Teleop'>
         <div className='Control'>
-          <div className='Control-info'> L: {linear} | A: {angular} </div>
-          <div className='Control-tutorial'> Use 'w, a, s, d' para mover </div>
-          <div className='Control-tutorial'> Pressione 'Espaço' para parar </div>
+          <div className='Control-info'> L: {linear} </div>
+          <div className='Control-info'> A: {angular} </div>
+          <div className='Control-tutorial'> Mover: 'w, a, s, d' </div>
+          <div className='Control-tutorial'> Parar: 'Espaço' </div>
         </div>
 
         <div className={`Joystick-base`} ref={baseRef} 
