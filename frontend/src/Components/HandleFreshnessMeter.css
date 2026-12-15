@@ -1,0 +1,140 @@
+.handle-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--gipar-border-strong, #4f947e);
+  background: var(--gipar-surface, #edf7f2);
+  color: var(--gipar-ink, #143c31);
+  font: 12px/1.35 var(--gipar-font-ui, 'Trebuchet MS', sans-serif);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.handle-meter-compact {
+  padding: 6px 8px;
+  gap: 4px;
+}
+.handle-meter-fresh {
+  border-color: #177f63;
+}
+.handle-meter-aging {
+  border-color: #b4690e;
+  background: #fff8eb;
+  color: #5c3200;
+}
+.handle-meter-critical {
+  border-color: #a62238;
+  background: #fff0f3;
+  color: #6d1020;
+}
+.handle-meter-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.handle-meter-stage {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(23, 127, 99, 0.14);
+  font-weight: 600;
+}
+.handle-meter-aging .handle-meter-stage {
+  background: rgba(180, 105, 14, 0.16);
+}
+.handle-meter-critical .handle-meter-stage {
+  background: rgba(166, 34, 56, 0.16);
+}
+.handle-meter-views {
+  margin-left: auto;
+  font-weight: 700;
+}
+.handle-meter-segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+}
+.handle-segment {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(24, 72, 58, 0.18);
+}
+.handle-segment.filled {
+  background: #177f63;
+}
+.handle-meter-aging .handle-segment.filled {
+  background: #c67610;
+}
+.handle-meter-critical .handle-segment.filled {
+  background: #a62238;
+}
+.handle-meter-freshness {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.handle-meter-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(24, 72, 58, 0.15);
+  overflow: hidden;
+}
+.handle-meter-fill {
+  display: block;
+  height: 100%;
+  background: #177f63;
+  transition: width 0.3s linear;
+}
+.handle-meter-aging .handle-meter-fill {
+  background: #c67610;
+}
+.handle-meter-critical .handle-meter-fill {
+  background: #a62238;
+}
+.handle-meter-time {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.handle-meter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 11px;
+  opacity: 0.92;
+}
+.handle-meter-conflict {
+  font-weight: 700;
+}
+:root[data-theme='dark'] .handle-meter {
+  background: #142b24;
+  color: #e2f5ec;
+  border-color: #3a8f77;
+}
+:root[data-theme='dark'] .handle-meter-aging {
+  background: #332510;
+  color: #ffe3b0;
+  border-color: #d99b38;
+}
+:root[data-theme='dark'] .handle-meter-critical {
+  background: #3a141c;
+  color: #ffd5dc;
+  border-color: #e45c73;
+}
+:root[data-theme='dark'] .handle-segment {
+  background: rgba(226, 245, 236, 0.18);
+}
+:root[data-theme='dark'] .handle-segment.filled,
+:root[data-theme='dark'] .handle-meter-fill {
+  background: #2dd4a8;
+}
+:root[data-theme='dark'] .handle-meter-aging .handle-segment.filled,
+:root[data-theme='dark'] .handle-meter-aging .handle-meter-fill {
+  background: #f0b24a;
+}
+:root[data-theme='dark'] .handle-meter-critical .handle-segment.filled,
+:root[data-theme='dark'] .handle-meter-critical .handle-meter-fill {
+  background: #f46c83;
+}

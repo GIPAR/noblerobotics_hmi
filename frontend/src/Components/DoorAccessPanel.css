@@ -1,0 +1,228 @@
+.door-access-trigger {
+  font: 600 14px var(--gipar-font-ui, 'Trebuchet MS', sans-serif);
+  color: var(--gipar-ink, #18483a);
+  background: var(--gipar-surface-elevated, #f7fcf9);
+  border: 1px solid var(--gipar-border-strong, #547f70);
+  border-radius: 5px;
+  padding: 8px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  margin: 8px 10px 4px;
+}
+.door-access-trigger:hover:not(:disabled) {
+  background: var(--gipar-surface-alt, #dcf2e8);
+}
+.door-access-dialog {
+  box-sizing: border-box;
+  width: min(520px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  inset: 0;
+  margin: auto;
+  padding: 20px;
+  color: var(--gipar-ink, #18483a);
+  background: var(--gipar-surface, #edf7f2);
+  border: 1px solid var(--gipar-border-strong, #547f70);
+  border-radius: 8px;
+  box-shadow: 0 12px 36px #102e2940;
+  font: 15px/1.5 var(--gipar-font-ui, 'Trebuchet MS', sans-serif);
+  text-align: left;
+}
+.door-access-dialog::backdrop {
+  background: #102e29b8;
+}
+.door-access-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.door-access-dialog h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.door-access-dialog label {
+  display: block;
+  font-weight: 600;
+  margin: 14px 0 4px;
+}
+.door-access-dialog select,
+.door-access-dialog input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--gipar-ink, #18483a);
+  background: var(--gipar-surface-elevated, #f7fcf9);
+  border: 1px solid var(--gipar-border-strong, #547f70);
+  border-radius: 4px;
+  font: inherit;
+}
+.door-access-dialog button {
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  color: var(--gipar-ink, #18483a);
+  background: var(--gipar-surface-elevated, #f7fcf9);
+  border: 1px solid var(--gipar-border-strong, #547f70);
+  border-radius: 4px;
+  font: 600 14px var(--gipar-font-ui, 'Trebuchet MS', sans-serif);
+  cursor: pointer;
+}
+.door-access-dialog header button {
+  margin: 0;
+}
+.door-access-dialog button:disabled,
+.door-access-dialog input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.door-access-dialog :focus-visible,
+.door-access-trigger:focus-visible {
+  outline: 3px solid var(--gipar-focus, #177f63);
+  outline-offset: 2px;
+}
+.door-access-dialog summary {
+  cursor: pointer;
+  margin-top: 18px;
+  font-weight: 600;
+}
+.door-access-stale {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #fff4dd;
+  color: #5c3300;
+  border: 1px solid #c68618;
+  font-size: 13px;
+}
+.door-access-portal-card {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(23, 127, 99, 0.1);
+  border: 1px solid var(--gipar-border-strong, #547f70);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.door-access-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6b3b00;
+}
+.door-access-capture {
+  position: relative;
+  margin: 12px 0;
+  background: #18483a;
+}
+.door-access-capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.door-access-capture svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.door-access-capture rect {
+  fill: none;
+  stroke: #ffc562;
+  stroke-width: 0.006;
+  stroke-dasharray: 0.02 0.01;
+}
+.door-access-status {
+  margin-top: 12px;
+  font-weight: 600;
+}
+.door-access-dialog section.door-access-op {
+  border-top: 1px solid var(--gipar-border-strong, #547f70);
+  margin-top: 14px;
+  padding-top: 10px;
+}
+.door-access-op-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.door-op-badge {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #d5f3e6;
+  color: #0e4a38;
+}
+.door-op-opening {
+  background: #fde8c2;
+  color: #5c3300;
+}
+.door-op-interrupted,
+.door-op-canceled {
+  background: #f9d2d9;
+  color: #701022;
+}
+.door-op-progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(24, 72, 58, 0.16);
+  overflow: hidden;
+  margin: 6px 0;
+}
+.door-op-progress > span {
+  display: block;
+  height: 100%;
+  background: #177f63;
+  transition: width 0.25s ease-out;
+}
+:root[data-theme='dark'] .door-access-trigger {
+  background: #1a382f;
+  color: #e2f5ec;
+  border-color: #46907a;
+}
+:root[data-theme='dark'] .door-access-dialog {
+  background: #11261f;
+  color: #e2f5ec;
+  border-color: #3f8470;
+}
+:root[data-theme='dark'] .door-access-dialog select,
+:root[data-theme='dark'] .door-access-dialog input,
+:root[data-theme='dark'] .door-access-dialog button {
+  background: #19372e;
+  color: #e2f5ec;
+  border-color: #4f9b85;
+}
+:root[data-theme='dark'] .door-access-stale {
+  background: #3a2a10;
+  color: #ffe2ad;
+  border-color: #d69833;
+}
+:root[data-theme='dark'] .door-access-hint {
+  color: #ffd996;
+}
+:root[data-theme='dark'] .door-op-badge {
+  background: #1b4d3e;
+  color: #a9f5db;
+}
+:root[data-theme='dark'] .door-op-opening {
+  background: #523910;
+  color: #ffe0a3;
+}
+:root[data-theme='dark'] .door-op-interrupted,
+:root[data-theme='dark'] .door-op-canceled {
+  background: #611828;
+  color: #ffd4dd;
+}
+:root[data-theme='dark'] .door-op-progress > span {
+  background: #2dd4a8;
+}
