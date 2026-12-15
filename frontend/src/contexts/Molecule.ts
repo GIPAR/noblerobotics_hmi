@@ -3,17 +3,13 @@ import { atom } from 'jotai'
 // Átomos de Ativação;
 export const ShowMenuAtom = atom(false)
 
-export const ShowRosapiAtom = atom(false)
+// export const ShowRosapiAtom = atom(false)
 
 export const ShowTeleopAtom = atom(false)
 
-export const ShowMapAtom = atom({ active: false, key: "default" })
-
-// export const ShowCameraAtom = atom({ active: true, key: "default" })
-
 export const ShowBatteryAtom = atom({ active: false, key: "default" })
 
-export const ShowAssistantAtom = atom(false)
+export const ShowAssistantAtom = atom(true)
 
 // Átomos de Configurações;
 export const DashboardAtom = atom({ main: 1, firstside: 2 })

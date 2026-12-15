@@ -2,10 +2,11 @@ import { SwitchCode } from './SwitchCode';
 import { useStore } from 'zustand';
 import { GlobalStore, ROStore } from '../../contexts/Store';
 import { useAtom, useSetAtom } from 'jotai'
-import { DashboardAtom, BatteryAtom, ShowTeleopAtom, ShowRosapiAtom, ShowMapAtom, ShowBatteryAtom, SectionsAtom, RobotsAtom, currentSectionAtom, TeleopSection, ConfigOptionAtom, ShowMenuAtom } from '../../contexts/Molecule';
+import { DashboardAtom, BatteryAtom, ShowAssistantAtom, ShowTeleopAtom, ShowBatteryAtom, SectionsAtom, RobotsAtom, currentSectionAtom, TeleopSection, ConfigOptionAtom, ShowMenuAtom } from '../../contexts/Molecule';
 import { useState, useEffect, useRef } from 'react';
 import { Teleoperation } from '../../services/TeleopService';
 import { BatteryView } from '../Battery';
+import Chat from "../Chat";
 import './Dashboard.css'
 
 export const Dashboard = () => {
@@ -17,10 +18,10 @@ export const Dashboard = () => {
     const [Sections] = useAtom(SectionsAtom)
     const [StartTeleop] = useAtom(ShowTeleopAtom)
     const [TeleopKey] = useAtom(TeleopSection)
-    const [ShowRosapi] = useAtom(ShowRosapiAtom)
-    const [ShowMap] = useAtom(ShowMapAtom)
+
     const [isExpanded] = useAtom(BatteryAtom)
     const [ShowBattery] = useAtom(ShowBatteryAtom)
+    const [ShowAssistant] = useAtom(ShowAssistantAtom)
     const [Selection, setSelection] = useAtom(DashboardAtom)
     const setcurrentSection = useSetAtom(currentSectionAtom)
     const setShowMenu = useSetAtom(ShowMenuAtom)
@@ -79,6 +80,8 @@ export const Dashboard = () => {
                         </div>
 
                         {StartTeleop && TeleopKey === key ? <Teleoperation robot={sRobot[key].robot} /> : null}
+
+                        {/* {ShowBattery.active && ShowBattery.key === key ? <BatteryView/> : null} */}
                     </div>
                 ))}
 
@@ -94,17 +97,15 @@ export const Dashboard = () => {
             </div>
 
             <div className='Dashboard-side'>
-                <div className={`Dashboard-side-status ${isExpanded ? 'Increase' : null}`}>
-                    {ShowBattery.active === true ? <BatteryView/> : <h3> {isConnected ? (<span style={{ color: 'rgb(20, 202, 102)' }}>Bridge: Conectada</span>): (<span style={{ color: 'rgb(85, 190, 168)' }}>Bridge: Desconectada</span>)}</h3>}
-                </div>
-                
-                {ShowMap.active === true && userConfig.isAdmin === true ?
-                <div className='Dashboard-side-container map'>
-                    <SwitchCode robot={ShowMap.key} which={3}/>
-                </div>
-                : null}
-
-                {ShowRosapi === true ? <div className='Dashboard-side-container rosapi'> <SwitchCode robot={"default"} which={4}/> </div> : null}
+                {ShowAssistant ? 
+                    <Chat /> 
+                    : 
+                    <>
+                    <div className={`Dashboard-side-status ${isExpanded ? 'Increase' : null}`}>
+                        {ShowBattery.active === true ? <BatteryView/> : <h3> {isConnected ? (<span style={{ color: 'rgb(20, 202, 102)' }}>Bridge: Conectada</span>): (<span style={{ color: 'rgb(85, 190, 168)' }}>Bridge: Desconectada</span>)}</h3>}
+                    </div>
+                    </>
+                }
             </div>
 
         </div>

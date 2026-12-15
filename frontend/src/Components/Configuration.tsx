@@ -4,7 +4,7 @@ import './Configuration.css'
 import { useStore } from 'zustand'
 import { GlobalStore, ROStore } from '../contexts/Store'
 import { useAtom, useSetAtom } from 'jotai'
-import { TeleopSection, LogAtom, ShowMenuAtom, ShowTeleopAtom, ThemeAtom, ShowAssistantAtom, ShowBatteryAtom, SectionsAtom, currentSectionAtom, RobotsAtom, ShowRosapiAtom, ShowMapAtom, ConfigOptionAtom } from '../contexts/Molecule'
+import { TeleopSection, LogAtom, ShowMenuAtom, ShowTeleopAtom, ThemeAtom, ShowAssistantAtom, ShowBatteryAtom, SectionsAtom, currentSectionAtom, RobotsAtom, ConfigOptionAtom } from '../contexts/Molecule'
 
 export const ConfigurationMenu = () => {
     const ros = useStore(ROStore, (s) => s.ros)
@@ -19,8 +19,6 @@ export const ConfigurationMenu = () => {
     const [Theme, setTheme] = useAtom(ThemeAtom)
     const [ShowAssistant, setShowAssistant] = useAtom(ShowAssistantAtom)
     const [ShowBattery, setShowBattery] = useAtom(ShowBatteryAtom)
-    const [ShowRosapi, setShowRosapi] = useAtom(ShowRosapiAtom)
-    const [ShowMap, setShowMap] = useAtom(ShowMapAtom)
     const setSections = useSetAtom(SectionsAtom)
     const setLogData = useSetAtom(LogAtom)
 
@@ -207,20 +205,6 @@ export const ConfigurationMenu = () => {
                 }}> 
               </div>
               <div className='configuration-box-text'> {ShowBattery.key === currentRobot && ShowBattery.active === true ? 'Visualização da Bateria' : 'Visualização da Bateria'} </div>
-            </div>
-
-            <div className='configuration-box'>
-              <div className={`configuration-box-button ${ShowMap.active === true ? 'active' : ''}`} 
-                onClick={() => { setShowMap({ active: !ShowMap.active, key: currentRobot }) }}> 
-              </div>
-              <div className='configuration-box-text'> {ShowMap.active ===  true ? 'Desativar Mapa Lateral' : 'Ativar Mapa Lateral'} </div>
-            </div>
-
-            <div className='configuration-box'>
-              <div className={`configuration-box-button ${ShowRosapi === true ? 'active' : ''}`} 
-                onClick={() => { setShowRosapi(!ShowRosapi) }}> 
-              </div>
-              <div className='configuration-box-text'> {ShowRosapi ===  true ? 'Desativar rosapi Lateral' : 'Menu rosapi Lateral'} </div>
             </div>
 
             </>

@@ -1,4 +1,3 @@
-import Chat from "./Components/Chat";
 import { useEffect, useRef } from 'react'
 import { Intro } from './Components/Intro';
 import { ConfigurationMenu } from './Components/Configuration';
@@ -9,7 +8,7 @@ import './App.css';
 import { useStore } from 'zustand'
 import { GlobalStore, ROStore } from './contexts/Store'
 import { useAtom } from 'jotai';
-import { ThemeAtom, ShowAssistantAtom } from './contexts/Molecule';
+import { ThemeAtom } from './contexts/Molecule';
 
 function App() {
   const connectionAttemptedRef = useRef(false);
@@ -17,7 +16,6 @@ function App() {
   const isConnected = useStore(ROStore, (s) => s.isConnected)
   const ros = useStore(ROStore, (s) => s.ros)
   const [Theme] = useAtom(ThemeAtom)
-  const [ShowAssistant] = useAtom(ShowAssistantAtom)
 
   useEffect(() => {
     if (!connectionAttemptedRef.current) {
@@ -44,8 +42,6 @@ function App() {
     <div className={`App ${Theme}`}>
       <main>
         <MessageLog/>
-
-        {ShowAssistant ? <Chat /> : null}
 
         <div className='App-header'> <h1>
           noblerobotics_hmi

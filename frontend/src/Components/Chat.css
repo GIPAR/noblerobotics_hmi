@@ -1,16 +1,13 @@
 .chat {
-  position: absolute;
-  --box-width: 15vw;
-  width: var(--box-width);
-  left: calc(var(--box-width) * 2 / 3 );
-  bottom: 50%;
-  transform: translate(-50%, 50%);
+  position: relative;
+  width: 100%;  
+  height: 100%;
   z-index: 9999;
-  background: #eeeeeee0;
+  background: #7dffaf04;
 
-  border: 2px solid #00d68f;
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  border: 1px solid #00d68f88;
+  /* border-radius: 0.5rem; */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   pointer-events: auto;
   font-family: Georgia, 'Times New Roman', Times, serif;
 }
@@ -82,33 +79,4 @@
 }
 .chat-box-icon.microfone {
   right: calc(var(--options-height) * 1.3)
-}
-
-.llm-assistant-button {
-  width: 100%;
-  padding: 8px;
-  border: none;
-  border-radius: 8px;
-  background: #00d68f;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.llm-assistant-button:hover {
-  opacity: 0.85;
-}
-
-.llm-assistant-answer {
-  margin-top: 10px;
-  max-height: 230px;
-  overflow-y: auto;
-  font-size: 14px;
-  line-height: 1.4;
-  white-space: pre-wrap;
-}
-
-.llm-assistant-loading {
-  color: #008c7a;
-  font-weight: bold;
 }
