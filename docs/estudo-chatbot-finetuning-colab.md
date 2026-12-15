@@ -5,7 +5,7 @@
 **Academic Title (EN):** *Natural Language Understanding Re-Engineering, Grounded Spatial Working Memory, and Supervised + Preference Fine-Tuning (SFT+DPO) of Small Language Models for Safe Bilingual Control of the NobleNARA Autonomous Smart Wheelchair*
 
 - **Projeto / Laboratório:** NobleNARA-HMI — Iniciação Científica PIBIC (GIPAR)
-- **Branch de Engenharia:** `AULO-LLM` (`/home/aulo/Projetos/noblerobotics_hmi`, estudo inicial de **04/12/2026** atualizado com **adendo empírico pós-treino verificado em 05/12/2026**)
+- **Branch de Engenharia:** `AULO-LLM` (`noblerobotics_hmi`, estudo inicial de **04/12/2026** atualizado com **adendo empírico pós-treino verificado em 05/12/2026**)
 - **Artefatos Associados no Repositório:**
   - Notebook Colab Ultra: [`tools/finetune/NARA_Pilot_Colab_Ultra_FineTuning.ipynb`](../tools/finetune/NARA_Pilot_Colab_Ultra_FineTuning.ipynb)
   - Contrato Canônico e Validador Pydantic Strict: [`tools/finetune/schema_contract.py`](../tools/finetune/schema_contract.py)

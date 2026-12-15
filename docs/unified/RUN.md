@@ -10,7 +10,7 @@ docker build -f nara-sim/docker/Dockerfile.unified -t nara-hmi:jazzy .
 bash nara-sim/tools/start_research_stack.sh
 ```
 
-Para reutilizar os mapas anteriores, defina `NARA_MAPS_HOST=/home/aulo/Projetos/noblenara/nara-sim/evidence/maps` antes do último comando. Essa pasta contém dados experimentais; não é uma dependência de código. Sem essa variável, a pasta de dados é criada dentro deste repositório.
+Para reutilizar os mapas anteriores, defina `NARA_MAPS_HOST=<path-to-existing-maps>` antes do último comando. Essa pasta contém dados experimentais; não é uma dependência de código. Sem essa variável, a pasta de dados é criada dentro deste repositório.
 
 Com Gazebo e Nav2 já rodando, `bash run_unified.sh` substitui apenas gateway e segurança. O antigo `nara_agent_app` é parado antes de criar o novo escritor final. A HMI de produção fica em `http://localhost:8000`, o grafo em `/langgraph`. Desenvolvimento: `npm run dev --prefix frontend`, com proxy HTTP/WebSocket no Vite para a mesma API.
 

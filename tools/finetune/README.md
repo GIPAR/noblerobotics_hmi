@@ -24,7 +24,7 @@ Este diretório reúne o contrato canônico de prompt/ferramentas, o gerador det
 
 ## 2. Geração e Verificação Local do Dataset
 
-Na raiz do repositório (`/home/aulo/Projetos/noblerobotics_hmi`):
+Na raiz do repositório:
 
 ```bash
 python3 tools/finetune/build_nara_dataset.py --seed 20261204 --out-dir data/finetune

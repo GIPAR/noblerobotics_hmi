@@ -1,7 +1,7 @@
 # Montagem das câmeras: referência original
 
 Consulta somente por `git show`, em 07/10/2026, no repositório protegido
-`/home/aulo/Projetos/noblenara`, `origin/development` commit
+`GIPAR/noblenara`, `origin/development` commit
 `924fc5f166918d0a89cd6fa48887f9d86dc6c598`. Nenhum arquivo ou branch dessa
 referência foi alterado.
 

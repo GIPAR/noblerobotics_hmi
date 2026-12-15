@@ -12,7 +12,8 @@ binaries (pure Python stdlib, read-only):
 2. Every G4 deliverable distinguishes **measured results** (with concrete
    numeric metrics) from **explicit limitations / threats to validity**, and
    avoids unqualified historical overclaims.
-3. Obsidian project folder ``/home/aulo/ObsidianVault/Projetos-IA/NobleNARA-HMI/``
+3. Obsidian project folder (configured via ``NARA_OBSIDIAN_VAULT`` or defaulting to
+   ``~/ObsidianVault/Projetos-IA/NobleNARA-HMI/``)
    has **ZERO orphan notes** and **ZERO broken wikilinks** (including heading
    anchors when specified), and links all 3 Obsidian G4 deliverables from the
    project MOC ``README.md``.
@@ -24,13 +25,19 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import unicodedata
 from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_VAULT_PROJECT_DIR = Path('/home/aulo/ObsidianVault/Projetos-IA/NobleNARA-HMI')
+DEFAULT_VAULT_PROJECT_DIR = Path(
+    os.environ.get(
+        'NARA_OBSIDIAN_VAULT',
+        str(Path.home() / 'ObsidianVault' / 'Projetos-IA' / 'NobleNARA-HMI'),
+    )
+)
 
 REQUIRED_VAULT_DOCS = (
     'Artigo-PIBIC-NobleNARA.md',

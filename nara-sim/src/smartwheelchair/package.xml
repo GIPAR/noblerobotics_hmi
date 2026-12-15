@@ -2,10 +2,10 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>smartwheelchair</name>
-  <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="noblenara@todo.todo">noblenara</maintainer>
-  <license>TODO: License declaration</license>
+  <version>0.1.0</version>
+  <description>ROS 2 Jazzy and Gazebo Harmonic simulation, perception, navigation, and safety package for the NobleNARA assistive wheelchair.</description>
+  <maintainer email="gipar@users.noreply.github.com">GIPAR Robotics Lab</maintainer>
+  <license>GPL-3.0-only</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>rclcpp</depend>
   <depend>rclpy</depend>

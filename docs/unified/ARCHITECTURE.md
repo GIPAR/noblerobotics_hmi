@@ -1,6 +1,6 @@
 # NobleNARA unificada — AULO-LLM
 
-Referência de requisitos: `/home/aulo/Downloads/arquitetura.pdf` (exportação contendo as páginas numeradas 20–32). A versão recebida tem 13 páginas; afirmações do NotebookLM foram verificadas no código, não tomadas como resultados experimentais.
+Referência de requisitos: documento interno de requisitos `arquitetura.pdf` (exportação contendo as páginas numeradas 20–32). A versão recebida tem 13 páginas; afirmações do NotebookLM foram verificadas no código, não tomadas como resultados experimentais.
 
 ```mermaid
 flowchart TB

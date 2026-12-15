@@ -213,7 +213,7 @@ Você pode exercitar hoje, sem hardware físico, toda a experiência de seguran�
 
 1. **Suba a pilha de simulação das 6 salas** (Gazebo + Nav2 + RTAB-Map) na branch `AULO-LLM`:
    ```bash
-   cd /home/aulo/Projetos/noblerobotics_hmi
+   cd <path-to-noblerobotics_hmi>
    npm run build --prefix frontend
    bash nara-sim/tools/start_research_stack.sh
    ```
@@ -304,4 +304,4 @@ Antes de remover `--shadow` na cadeira física, aplique os patches upstream sobr
 - **Segurança, Grounding e Portas MQTT:** [`core/safety_bridge.py`](../core/safety_bridge.py), [`core/nara_pilot_contract.py`](../core/nara_pilot_contract.py), [`backend/agent/graph.py`](../backend/agent/graph.py), [`backend/mqtt_doors.py`](../backend/mqtt_doors.py)
 - **Patches Upstream e Protocolo de Bancada:** [`docs/real-chair-patches/README.md`](real-chair-patches/README.md), [`docs/real-chair-patches/CHECKLIST-BANCADA-OTTOBOCK-B400.md`](real-chair-patches/CHECKLIST-BANCADA-OTTOBOCK-B400.md)
 - **Relatório Científico IC (Gate G4):** [`docs/relatorio-ic-g4-2026-12.md`](relatorio-ic-g4-2026-12.md)
-- **Nota Espelho no Cofre Obsidian:** `/home/aulo/ObsidianVault/Projetos-IA/NobleNARA-HMI/Arquitetura-Sim-para-Cadeira-Real.md`
+- **Nota Espelho no Cofre Obsidian:** `~/ObsidianVault/Projetos-IA/NobleNARA-HMI/Arquitetura-Sim-para-Cadeira-Real.md`
