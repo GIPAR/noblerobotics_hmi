@@ -13,6 +13,11 @@ Este repositório contém a **HMI (Interface Humano-Computador)** e o sistema de
 3. **Segurança e Simulação:**
    - A cadeira é simulada em **Gazebo Sim 8 (Harmonic)** com **ROS 2 Jazzy**.
    - O SLAM geométrico e o Nav2 gerenciam segurança contra colisões; o VLM/LLM gerencia a **compreensão semântica** e intenção do usuário.
+4. **Generalização para ambientes desconhecidos:**
+   - A mesma lógica de percepção, diálogo, memória e navegação deve operar na simulação e na cadeira real, usando sensores calibrados e interfaces configuráveis.
+   - Cenários, nomes, coordenadas, cores de batentes e inventários do Gazebo são dados de teste; não são conhecimento disponível para decidir ações ou identificar ambientes.
+   - Heurísticas específicas de cenário ficam em adaptadores de teste explicitamente configurados e identificados na telemetria. Detectores e modelos devem ser substituíveis; comandos referenciam observações e IDs localizados.
+   - Validação exige variação de aparência, disposição, oclusão e tipos de porta. Sucesso em um cenário não comprova funcionamento universal; incerteza ou geometria insuficiente exige nova observação ou esclarecimento.
 
 ---
 
