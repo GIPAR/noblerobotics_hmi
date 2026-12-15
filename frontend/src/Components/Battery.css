@@ -12,6 +12,11 @@
 .Battery-details dl{margin:8px 0 0}
 .Battery-details dl>div{display:flex;justify-content:space-between;gap:12px;margin-top:4px}
 .Battery-details dd{margin:0;font-variant-numeric:tabular-nums}
-.Battery-warning{color:#8c350c;background:#fff4e6}
+.Battery-warning{color:#7c2d06;background:#fff4e6}
 .Battery-warning .Battery-summary:hover{background:#ffe8cc}
+:root[data-theme='dark'] .Battery{color:#e2f5ec;background:#163028}
+:root[data-theme='dark'] .Battery-summary:hover{background:#1f4338}
+:root[data-theme='dark'] .Battery-details p{color:#b6d9ca}
+:root[data-theme='dark'] .Battery-warning{color:#ffe0b2;background:#3a240e}
+:root[data-theme='dark'] .Battery-warning .Battery-summary:hover{background:#4d3012}
 @media(prefers-reduced-motion:reduce){.Battery-chevron{transition:none}}

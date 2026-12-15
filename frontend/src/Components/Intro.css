@@ -72,8 +72,8 @@ main {
   align-items: center;
   justify-content: center;
   gap: 2vh;
-  --anim-duration: 3s;
-  --anim-delay: 4.5s;
+  --anim-duration: 0.9s;
+  --anim-delay: 0.4s;
   animation: invisibleEffect var(--anim-duration) ease-in-out both var(--anim-delay);
   container-type: size;
 }
@@ -91,11 +91,27 @@ main {
   height: 5vh;
   transform: translate(-100%, 0%);
 }
-.Intro-login-label h6 {
-  color: rgb(47, 211, 211); 
-  font-size: clamp(0.4rem, 4cqi + 4cqh, 1.6rem);
+.Intro-login-label h6,
+.Intro-login-label span {
+  color: rgb(118, 244, 244);
+  font-size: clamp(0.8rem, 4cqi + 4cqh, 1.4rem);
   font-weight: bold;
   text-align: center;
+}
+.Intro-face-status {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(8, 24, 20, 0.85);
+  border: 1px solid rgba(56, 232, 168, 0.7);
+  color: #a9fce0;
+  padding: 10px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  z-index: 999;
 }
 .Intro-image{
   position: absolute;
@@ -142,6 +158,11 @@ main {
 .Intro-login-bar::placeholder {
   color: #fbfffb;
 }
+.Intro-login-bar:focus-visible {
+  outline: 3px solid #38d9a9;
+  outline-offset: 2px;
+  border-color: #6ffcb4;
+}
 
 .Intro-login-button {
   position: absolute;
@@ -149,20 +170,30 @@ main {
   left: 50%;
   transform: translate(-50%, +100%);
   margin: 0 auto;
-  padding: 0rem 1rem;
+  min-height: 44px;
+  padding: 0.5rem 1.4rem;
   border-radius: 0.6rem;
-  border: 1px solid #1ff82a1a;
-
-  transition: 0.5s;
-  font-size: clamp(0.4rem, 3cqi + 3cqh, 1.4rem);
-  color: #1ff82a;
+  border: 1px solid #35e88b;
+  background: rgba(12, 46, 36, 0.85);
+  font-family: inherit;
+  transition: 0.35s;
+  font-size: clamp(0.95rem, 3cqi + 3cqh, 1.35rem);
+  font-weight: 700;
+  color: #8affc2;
+  cursor: pointer;
 }
 .Intro-login-button:hover {
-  border-color: #054d08;
-  text-shadow: 0 0 6px rgba(31, 248, 42, 0.8);
-  box-shadow: 0 0 4px rgba(31, 248, 42, 0.4), inset 0 0 8px rgba(31, 248, 42, 0.2);
-  transform: translate(-50%, +100%) scale(1.06);
+  border-color: #6ffcb4;
+  text-shadow: 0 0 6px rgba(31, 248, 42, 0.7);
+  box-shadow: 0 0 6px rgba(31, 248, 42, 0.4), inset 0 0 8px rgba(31, 248, 42, 0.2);
+  transform: translate(-50%, +100%) scale(1.04);
   cursor: pointer;
+}
+.Intro-login-button:focus-visible,
+.Intro-backbutton:focus-visible,
+.Intro-configbox-slider:focus-visible {
+  outline: 3px solid #38d9a9;
+  outline-offset: 3px;
 }
 
 /* --- Botão de Retorno Geral --- */
@@ -171,13 +202,18 @@ main {
   top: 5%;
   left: 5%;
   transform: translate(-50%, 0%);
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  
+  justify-content: center;
+  background: transparent;
+  border: 0;
   --backbutton-color: 15, 230, 255;
   color: white;
-  font-size: clamp(0.4rem, 3cqi + 3cqb, 4rem);
-  transition: 0.4s;
+  font-size: clamp(1.2rem, 3cqi + 3cqb, 3.2rem);
+  transition: 0.35s;
+  cursor: pointer;
 }
 .Intro-backbutton:hover {
   text-shadow: 0 0 5px rgba(var(--backbutton-color), 0.8);
@@ -342,5 +378,25 @@ main {
   }
   100% {
     left: 55%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Intro.start::before,
+  .Intro.disappear,
+  .Intro-title,
+  .Intro-title h1,
+  .Intro-login,
+  .Intro-configbox-slider-dot.active {
+    animation: none !important;
+    transition: none !important;
+  }
+  .Intro-title {
+    top: 5%;
+    left: 50%;
+  }
+  .Intro-login {
+    opacity: 1;
+    filter: none;
   }
 }

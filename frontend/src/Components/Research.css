@@ -5,6 +5,12 @@
 .graph-row.active-row{background:rgba(107,222,171,.14);box-shadow:inset 4px 0 #f0c94f}
 .graph-node.active-now{position:relative;background:#fff0ad;border-color:#c28d16;color:#3e3110;box-shadow:0 0 0 3px rgba(240,201,79,.25),0 0 16px rgba(240,201,79,.45);animation:graphPulse 1.2s ease-in-out infinite}
 .graph-node.active-now::after{content:'●';position:absolute;right:10px;top:8px;color:#b27600;font-size:12px}
+.graph-node.just-completed{background:#c1e9d9;border-color:#186549}
+.graph-node strong{overflow-wrap:anywhere}
+.graph-page .graph-connection{font-size:14px}
+.graph-page button{min-height:44px}
+.graph-workspace aside{min-width:0}
+@media(prefers-reduced-motion:reduce){.graph-node.active-now{animation:none}}
 @keyframes graphPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
 
 .map-fit{right:78px}.map-places details{margin-top:12px}.map-places{max-height:70%;overflow:auto}

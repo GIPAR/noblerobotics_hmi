@@ -1,35 +1,58 @@
-.rosapi{
-    width: 100%;
-    height: 20vh;
-    border: 1px solid rgb(5, 255, 159);
-    overflow: scroll;
-    position: relative;
+.rosapi {
+  width: 100%;
+  height: 22vh;
+  border: 1px solid var(--gipar-border-strong, #487b6a);
+  border-radius: 4px;
+  background: var(--gipar-surface-elevated, #ffffff);
+  overflow: auto;
+  position: relative;
 }
 
-.rosapi-options{
-    width: 100%;
-    height: 50px;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
+.rosapi-options {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: stretch;
 }
-.rosapi-options-button{
-    width: calc(100%/3);
-    height: 100%;
-    border: 1px solid rgb(5, 255, 159);
-    font-size: 0.8rem;
-    font-weight: bold;
-    color: rgb(5, 197, 123);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
+.rosapi-options-button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--gipar-border, #8eb6a8);
+  background: var(--gipar-surface, #edf7f2);
+  font: 700 0.85rem var(--gipar-font-ui, 'Trebuchet MS', sans-serif);
+  color: #125946;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
 }
-.rosapi-data{
-    width: 100%;
-    height: auto;
-    overflow-x: scroll;
-    color: rgb(24, 129, 112);
-    
+.rosapi-options-button:hover {
+  background: var(--gipar-surface-alt, #dcf2e8);
+}
+.rosapi-options-button:focus-visible {
+  outline: 3px solid var(--gipar-focus, #177f63);
+  outline-offset: -3px;
+}
+.rosapi-data {
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  overflow-x: auto;
+  color: #134a3c;
+  font-size: 12px;
+  text-align: left;
+}
+:root[data-theme='dark'] .rosapi {
+  background: #10241e;
+  border-color: #367864;
+}
+:root[data-theme='dark'] .rosapi-options-button {
+  background: #17332b;
+  color: #79f0cb;
+  border-color: #2f6957;
+}
+:root[data-theme='dark'] .rosapi-data {
+  color: #d6f4e8;
 }

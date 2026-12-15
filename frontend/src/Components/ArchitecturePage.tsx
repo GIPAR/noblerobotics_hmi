@@ -10,7 +10,7 @@ const timeline=[
  ['Conectar','Store.ts → ROS2Service.ts','O perfil escolhido configura as assinaturas e publicações ROS.'],
  ['Observar','Dashboard.tsx → SwitchCode.tsx → Map.tsx','Câmeras e mapa observado chegam dos sensores; nenhuma cena do Gazebo é usada como mapa.'],
  ['Comandar','TeleopService.tsx / Map.tsx → ROS2Service.ts','WASD publica movimento. O clique no mapa envia um destino ao transporte configurado.'],
- ['Executar e acompanhar','Gateway ROS / ROSBridge → Nav2 / segurança','O controle local executa a tarefa. As leituras voltam à interface. A IA de controle está desativada nesta fase.'],
+ ['Executar e acompanhar','Gateway ROS / ROSBridge → Nav2 / segurança','O controle local e a ponte de segurança (30 Hz) executam e vetam o movimento de forma estritamente independente do LLM/VLM.'],
 ];
 export function ArchitecturePage({onBack}:{onBack:()=>void}){
  const [data,setData]=useState<CodeMap>(),[error,setError]=useState(''),[query,setQuery]=useState(''),[focus,setFocus]=useState<Block>();

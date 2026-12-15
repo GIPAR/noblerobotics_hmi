@@ -1,8 +1,16 @@
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
 import { useAtom, useSetAtom } from 'jotai';
-import { ROStore } from '../contexts/Store';
+import { ChatStore, ROStore } from '../contexts/Store';
 import { BatteryAtom, LogAtom } from '../contexts/Molecule';
+import {
+    BATTERY_STATUS_CANONICAL,
+    formatBatteryStatus,
+    getUiMessages,
+    resolveBatteryStatusKey,
+    resolveUiLang,
+    useUiLanguage,
+} from '../i18n/messages';
 import './Battery.css';
 
 type BatteryMessage = {
@@ -19,10 +27,11 @@ export const BatteryView = () => {
     const setBattery = useStore(ROStore, s => s.setbatteryData);
     const setLog = useSetAtom(LogAtom);
     const [expanded, setExpanded] = useAtom(BatteryAtom);
+    const { lang, messages: ui } = useUiLanguage();
 
     useEffect(() => {
         // A new connection/profile must not display readings from another robot.
-        setBattery({voltage: null, percentage: null, status: 'Sem dados'});
+        setBattery({voltage: null, percentage: null, status: BATTERY_STATUS_CANONICAL.no_data});
         setExpanded(false);
         if (!isConnected || !topic) return;
         let active = true;
@@ -32,23 +41,34 @@ export const BatteryView = () => {
             const percentage = Number.isFinite(sample.percentage) && sample.percentage >= 0 && sample.percentage <= 1
                 ? Math.round(sample.percentage * 100) : null;
             const voltage = Number.isFinite(sample.voltage) && sample.voltage > 0 ? sample.voltage : null;
-            const status = sample.power_supply_status === 1 ? 'Carregando' : percentage === null ? 'Sem dados'
-                : percentage >= 70 ? 'Carregada' : percentage >= 30 ? 'Boa' : percentage >= 15 ? 'Fraca' : 'Depletada';
+            const status = BATTERY_STATUS_CANONICAL[
+                sample.power_supply_status === 1 ? 'charging' : resolveBatteryStatusKey(null, percentage)
+            ];
             setBattery({percentage, voltage, status});
         });
         return () => { active = false; subscription.unsubscribe(); };
     }, [isConnected, topic, ros, setBattery, setExpanded]);
 
+    const statusKey = resolveBatteryStatusKey(battery.status, battery.percentage);
+
     useEffect(() => {
         if (!isConnected) return;
-        if (battery.status === 'Fraca') setLog({msg: 'Bateria fraca, carregamento necessário!', id: Date.now(), error: true});
-        if (battery.status === 'Depletada') setLog({msg: 'Bateria em estado crítico, carregue imediatamente!', id: Date.now(), error: true});
-    }, [isConnected, battery.status, setLog]);
+        // Resolve the language at alert time so the log follows the active UI language.
+        const alertUi = getUiMessages(resolveUiLang(ChatStore.getState().languageMode));
+        if (statusKey === 'low') setLog({msg: alertUi.batteryLowAlert, id: Date.now(), error: true});
+        if (statusKey === 'critical') setLog({msg: alertUi.batteryCriticalAlert, id: Date.now(), error: true});
+    }, [isConnected, statusKey, setLog]);
 
-    const warning = isConnected && (battery.status === 'Fraca' || battery.status === 'Depletada');
-    const value = !isConnected ? 'Sem conexão' : battery.percentage === null ? battery.status : `${battery.percentage}%`;
+    const hasReading = battery.percentage !== null || battery.voltage !== null;
+    const statusLabel = formatBatteryStatus(battery.status, battery.percentage, lang);
+    const warning = isConnected && hasReading && (statusKey === 'low' || statusKey === 'critical');
+    const value = !isConnected
+        ? ui.batteryDisconnected
+        : battery.percentage === null
+            ? (hasReading ? statusLabel : ui.batteryNoData)
+            : `${battery.percentage}%`;
     return (
-        <section className={`Battery${warning ? ' Battery-warning' : ''}`} aria-label="Bateria do robô">
+        <section className={`Battery${warning ? ' Battery-warning' : ''}`} aria-label={ui.batteryRegionAria}>
             <button className="Battery-summary" type="button" aria-expanded={expanded}
                 onClick={() => setExpanded(value => !value)}>
                 <svg className="Battery-symbol" viewBox="0 0 28 20" fill="none" aria-hidden="true">
@@ -56,18 +76,17 @@ export const BatteryView = () => {
                     <path d="M26 7v6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
                     {isConnected && battery.percentage !== null && <rect x="4" y="6" width={16 * battery.percentage / 100} height="8" rx="1" fill="currentColor"/>}
                 </svg>
-                <span className="Battery-label">Bateria</span>
+                <span className="Battery-label">{ui.batteryLabel}</span>
                 <span className="Battery-value">{value}</span>
                 <svg className={`Battery-chevron${expanded ? ' expanded' : ''}`} viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="m5 8 5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
             </button>
             {expanded && <div className="Battery-details">
-                <p>{!isConnected ? 'Conecte o robô para receber a leitura da bateria.' : battery.percentage === null && battery.voltage === null
-                    ? 'Aguardando a leitura da bateria.' : battery.status}</p>
-                {isConnected && (battery.percentage !== null || battery.voltage !== null) && <dl>
-                    <div><dt>Tensão</dt><dd>{battery.voltage === null ? 'Não informada' : `${battery.voltage.toFixed(2)} V`}</dd></div>
-                    <div><dt>Carga</dt><dd>{battery.percentage === null ? 'Não informada' : `${battery.percentage}%`}</dd></div>
+                <p>{!isConnected ? ui.batteryConnectHint : !hasReading ? ui.batteryWaiting : statusLabel}</p>
+                {isConnected && hasReading && <dl>
+                    <div><dt>{ui.batteryVoltage}</dt><dd>{battery.voltage === null ? ui.batteryNotReported : `${battery.voltage.toFixed(2)} V`}</dd></div>
+                    <div><dt>{ui.batteryCharge}</dt><dd>{battery.percentage === null ? ui.batteryNotReported : `${battery.percentage}%`}</dd></div>
                 </dl>}
             </div>}
         </section>

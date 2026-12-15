@@ -1,8 +1,142 @@
-.robot-selection{position:fixed;inset:0;overflow:hidden;background:#eef1f5}
-.robot-selection>iframe{display:block;border:0;width:100%;height:100%;background:#eef1f5}
-.robot-selection>p[role=alert]{position:absolute;inset:20px 20px auto;padding:16px;background:#fff;color:#c0341a}
+.robot-selection {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #eef1f5;
+}
+.robot-selection > iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  background: #eef1f5;
+}
+.robot-selection > p[role='alert'] {
+  position: absolute;
+  inset: 20px 20px auto;
+  padding: 16px;
+  background: #fff;
+  color: #a62238;
+}
 /* Operation styling is independent of the approved HTML selection scene. */
-.operation-bar button{font:inherit;min-height:44px;border-radius:6px;border:1px solid #547f70;background:#f7fcf9;color:#18483a;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.operation-bar button:hover{background:#e0f4eb}.operation-bar button:disabled{opacity:.48;cursor:default}.operation-bar :focus-visible{outline:3px solid #177f63;outline-offset:4px}
-.operation-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 5%;background:#edf7f2;border-bottom:1px solid #b8d5c8}.operation-bar nav{display:flex;gap:8px;flex-wrap:wrap}.operation-bar .stop-button{background:#a62238;color:#fff;border-color:#a62238}.operation-bar .operation-title{text-align:left}.operation-title strong{display:block}.operation-title small{color:#365e50}
-@media(max-width:650px){.operation-bar{align-items:flex-start;flex-direction:column;padding:12px 16px}}
+.operation-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 5%;
+  background: var(--gipar-surface, #edf7f2);
+  color: var(--gipar-ink, #124034);
+  border-bottom: 1px solid var(--gipar-border, #b8d5c8);
+}
+.operation-bar nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.operation-bar button,
+.operation-bar .operation-link {
+  position: relative;
+  font: 600 14px var(--gipar-font-ui, 'Trebuchet MS', sans-serif);
+  min-height: 44px;
+  border-radius: 6px;
+  border: 1px solid var(--gipar-border-strong, #547f70);
+  background: var(--gipar-surface-elevated, #f7fcf9);
+  color: var(--gipar-ink, #124034);
+  padding: 9px 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.operation-bar button:hover:not(:disabled),
+.operation-bar .operation-link:hover {
+  background: var(--gipar-surface-alt, #dcf2e8);
+}
+.operation-bar button[aria-pressed='true'] {
+  background: var(--gipar-accent-strong, #124f3e);
+  color: var(--gipar-on-accent, #ffffff);
+  border-color: var(--gipar-accent-strong, #124f3e);
+}
+.operation-bar button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.operation-bar :focus-visible {
+  outline: 3px solid var(--gipar-focus, #177f63);
+  outline-offset: 3px;
+}
+.operation-bar .unread-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c82a45;
+  border: 1.5px solid #ffffff;
+}
+.operation-bar .stop-button {
+  min-height: 48px;
+  min-width: 92px;
+  margin-left: 6px;
+  padding: 10px 18px;
+  background: #a62238;
+  color: #ffffff;
+  border: 2px solid #7d1527;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.operation-bar .stop-button:hover:not(:disabled) {
+  background: #87192b;
+}
+.operation-bar .operation-title {
+  text-align: left;
+}
+.operation-title strong {
+  display: block;
+  font-size: 16px;
+}
+.operation-title small {
+  color: var(--gipar-ink-muted, #2d5c4e);
+  font-size: 13px;
+}
+
+:root[data-theme='dark'] .operation-bar {
+  background: #122620;
+  color: #e2f5ec;
+  border-bottom-color: #2f6957;
+}
+:root[data-theme='dark'] .operation-bar button,
+:root[data-theme='dark'] .operation-bar .operation-link {
+  background: #1a382f;
+  color: #e2f5ec;
+  border-color: #46907a;
+}
+:root[data-theme='dark'] .operation-bar button:hover:not(:disabled),
+:root[data-theme='dark'] .operation-bar .operation-link:hover {
+  background: #224a3e;
+}
+:root[data-theme='dark'] .operation-bar button[aria-pressed='true'] {
+  background: #2dd4a8;
+  color: #09211a;
+  border-color: #2dd4a8;
+}
+:root[data-theme='dark'] .operation-bar .stop-button {
+  background: #c82a45;
+  color: #ffffff;
+  border-color: #ff8599;
+}
+:root[data-theme='dark'] .operation-bar .stop-button:hover:not(:disabled) {
+  background: #a62238;
+}
+@media (max-width: 650px) {
+  .operation-bar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 12px 16px;
+  }
+  .operation-bar .stop-button {
+    margin-left: 0;
+  }
+}
