@@ -1,6 +1,13 @@
 <?xml version="1.0" ?>
 <robot name="NARA" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
+<xacro:arg name="occupant" default="false"/>
+<xacro:arg name="assistance_arm" default="false"/>
+<xacro:arg name="assistance_gripper" default="false"/>
+<xacro:arg name="assistance_depth_camera" default="false"/>
+<xacro:arg name="under_table_depth_camera" default="false"/>
+<xacro:arg name="camera_height" default="1.34"/>
+<xacro:arg name="camera_pitch" default="0.0"/>
 <xacro:arg name="camera_type" default="rgbd_camera"/>
 <xacro:arg name="camera_rate" default="15"/>
 <xacro:arg name="robot_name" default="alfa"/>
@@ -229,4 +236,74 @@
   <axis xyz="0.0 0.0 1.0"/>
 </joint>
 
+
+<xacro:include filename="$(find smartwheelchair)/urdf/seated_occupant.xacro"/>
+<xacro:if value="$(arg occupant)"><xacro:nara_seated_occupant parent="base_link" articulated="$(arg assistance_arm)" gripper="$(arg assistance_gripper)"/></xacro:if>
+<xacro:if value="$(arg assistance_depth_camera)">
+  <!-- Study sensor looking across the right work envelope from the front.
+       It supplies a second physical view, independent of the ZED pose. -->
+  <link name="assistance_depth_link"/>
+  <joint name="assistance_depth_joint" type="fixed">
+    <parent link="base_link"/><child link="assistance_depth_link"/>
+    <origin xyz="$(optenv NARA_ASSISTANCE_DEPTH_XYZ 0.47 -0.29 1.62)"
+            rpy="$(optenv NARA_ASSISTANCE_DEPTH_RPY 0 0.72 -2.58)"/>
+  </joint>
+  <link name="assistance_depth_optical_link"/>
+  <joint name="assistance_depth_optical_joint" type="fixed">
+    <parent link="assistance_depth_link"/><child link="assistance_depth_optical_link"/>
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 -1.57079632679"/>
+  </joint>
+  <gazebo reference="assistance_depth_link">
+    <sensor type="rgbd_camera" name="assistance_depth">
+      <gz_frame_id>noblenara/$(arg robot_name)/assistance_depth_optical_link</gz_frame_id>
+      <topic>/noblenara/$(arg robot_name)/assistance_depth</topic>
+      <update_rate>8</update_rate><always_on>true</always_on>
+      <camera>
+        <horizontal_fov>$(optenv NARA_ASSISTANCE_DEPTH_FOV 1.3)</horizontal_fov>
+        <image><width>480</width><height>360</height><format>R8G8B8</format></image>
+        <clip><near>0.15</near><far>12.0</far></clip>
+        <depth_camera><clip><near>0.15</near><far>12.0</far></clip></depth_camera>
+      </camera>
+    </sensor>
+  </gazebo>
+</xacro:if>
+<xacro:if value="$(arg under_table_depth_camera)">
+  <!-- Optional low forward RGB-D sensor mounted inside the chassis footprint
+       (base_link x=0.35 -> robot_footprint x=0.60395, z=0.43 m midpoint of knee band). -->
+  <link name="knee_depth_link"/>
+  <joint name="knee_depth_joint" type="fixed">
+    <parent link="base_link"/><child link="knee_depth_link"/>
+    <origin xyz="$(optenv NARA_KNEE_DEPTH_XYZ 0.35 0.0 0.43)"
+            rpy="$(optenv NARA_KNEE_DEPTH_RPY 0 0 0)"/>
+  </joint>
+  <link name="knee_depth_optical_link"/>
+  <joint name="knee_depth_optical_joint" type="fixed">
+    <parent link="knee_depth_link"/><child link="knee_depth_optical_link"/>
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 -1.57079632679"/>
+  </joint>
+  <gazebo reference="knee_depth_link">
+    <sensor type="rgbd_camera" name="knee_depth">
+      <gz_frame_id>noblenara/$(arg robot_name)/knee_depth_optical_link</gz_frame_id>
+      <topic>/noblenara/$(arg robot_name)/knee_depth</topic>
+      <update_rate>8</update_rate><always_on>true</always_on>
+      <camera>
+        <horizontal_fov>$(optenv NARA_KNEE_DEPTH_FOV 1.91986)</horizontal_fov>
+        <image><width>480</width><height>360</height><format>R8G8B8</format></image>
+        <clip><near>0.15</near><far>12.0</far></clip>
+        <depth_camera><clip><near>0.15</near><far>12.0</far></clip></depth_camera>
+      </camera>
+    </sensor>
+  </gazebo>
+</xacro:if>
+<!-- Optional physical mounting study: retain original camera pose by default.
+     An occupied chair may need a higher mast; this changes TF/calibration, not
+     visibility masks, so the camera still observes actual scene occlusions. -->
+<xacro:if value="${float('$(arg camera_height)') &gt; 1.34}">
+  <link name="camera_extension_mast">
+    <inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.5"/><inertia ixx="0.005" ixy="0" ixz="0" iyy="0.005" iyz="0" izz="0.0001"/></inertial>
+    <visual><origin xyz="0 0 0"/><geometry><cylinder radius="0.012" length="${float('$(arg camera_height)')-1.34}"/></geometry><material name="silver"/></visual>
+    <collision><origin xyz="0 0 0"/><geometry><cylinder radius="0.012" length="${float('$(arg camera_height)')-1.34}"/></geometry></collision>
+  </link>
+  <joint name="camera_extension_mast_fixed" type="fixed"><parent link="base_link"/><child link="camera_extension_mast"/><origin xyz="-0.41 0 ${1.34+(float('$(arg camera_height)')-1.34)/2}"/></joint>
+</xacro:if>
 </robot>
