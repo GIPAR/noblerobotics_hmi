@@ -24,7 +24,7 @@ class DistanceExecutionTest(unittest.TestCase):
             worker=threading.Thread(target=interrupt);worker.start()
             self.assertTrue(acquired.wait(.5),'Collision computation held the emergency lock')
             worker.join();return False
-        with patch('nara_agent_node.swept_collision',side_effect=collision):
+        with patch('nara_safety.swept_collision',side_effect=collision):
             self.assertFalse(NaraRosNode.publish_twist(node,.25,0.,expected_epoch=1))
         node.cmd_pub.publish.assert_not_called()
 

@@ -14,13 +14,20 @@ from nara_simulation import SimulationReset
 from nara_rgbd_mapping import MappingService
 
 
+class _FreshScanTimes(dict):
+    """Simulate live 20 Hz LiDAR scans arriving during mocked reset runs."""
+    def values(self):
+        now = time.monotonic()
+        return [now for _ in self]
+
+
 class SimulationResetTest(unittest.TestCase):
     def service(self):
         node=SimpleNamespace(lock=threading.RLock(),robot_codename='alfa',reset_in_progress=False,
             stop_robot=Mock(),navigation=SimpleNamespace(active=False,clear_session=Mock()),
             mapping=SimpleNamespace(begin_reset=Mock(),end_reset=Mock()),
             trajectory_points=[1],semantic_landmarks=[2],current_x=0,current_y=0,current_yaw=0,
-            scan_times={'front':time.monotonic(),'rear':time.monotonic()})
+            scan_times=_FreshScanTimes({'front':time.monotonic(),'rear':time.monotonic()}))
         explorer=SimpleNamespace(cancel_event=threading.Event(),thread=None,clear_session=Mock())
         service=SimulationReset(node,explorer)
         service._verify_gazebo_origin=Mock()
@@ -100,3 +107,118 @@ class SimulationResetTest(unittest.TestCase):
         self.assertAlmostEqual(x,1.);self.assertAlmostEqual(y,0.)
         self.assertAlmostEqual(yaw,0.)
         self.assertEqual(relative_pose(*origin,origin),(0.,0.,0.))
+
+    def test_infers_active_world_name_from_runtime_sdf_when_env_unset(self):
+        service = self.service()
+        door_lab = str(Path(__file__).resolve().parents[1] / 'src/smartwheelchair/worlds/nara_door_lab.world')
+        with patch.dict('os.environ', {'NARA_RUNTIME_WORLD_FILE': door_lab}, clear=False) as env:
+            env.pop('NARA_GZ_WORLD', None)
+            self.assertEqual(service._world_name(), 'nara_door_lab')
+            with patch('nara_simulation.subprocess.run',
+                       return_value=SimpleNamespace(returncode=0, stdout='data: true', stderr='')) as run:
+                service._gazebo('set_pose', 'name: "x"', 'gz.msgs.Pose')
+                self.assertIn('/world/nara_door_lab/set_pose', run.call_args.args[0])
+                self.assertEqual(run.call_args.kwargs['env']['GZ_PARTITION'], 'nara')
+            env['NARA_GZ_WORLD'] = 'explicit_world'
+            self.assertEqual(service._world_name(), 'explicit_world')
+            env['NARA_GZ_WORLD'] = 'bad world!'
+            with self.assertRaises(ValueError):
+                service._world_name()
+
+    def test_verify_gazebo_origin_propagates_gz_partition_env(self):
+        service = self.service()
+        ok = SimpleNamespace(returncode=0, stdout='[0.01 -0.02 0.1]\n[0 0 0.01]')
+        with patch.dict('os.environ', {}, clear=False) as env:
+            env.pop('GZ_PARTITION', None)
+            with patch('nara_simulation.subprocess.run', return_value=ok) as run:
+                SimulationReset._verify_gazebo_origin(service)
+                self.assertEqual(run.call_args.kwargs['env']['GZ_PARTITION'], 'nara')
+            env['GZ_PARTITION'] = 'custom_partition'
+            with patch('nara_simulation.subprocess.run', return_value=ok) as run:
+                SimulationReset._verify_gazebo_origin(service)
+                self.assertEqual(run.call_args.kwargs['env']['GZ_PARTITION'], 'custom_partition')
+
+    def test_reset_resets_dynamic_doors_and_occupant_arm_with_world_agnostic_messages(self):
+        service = self.service()
+        service._archive = Mock(return_value='/archive')
+        service._call = Mock()
+        service._gazebo = Mock()
+        service._gazebo_topic = Mock()
+        door_lab = str(Path(__file__).resolve().parents[1] / 'src/smartwheelchair/worlds/nara_door_lab.world')
+        with patch.dict('os.environ', {'NARA_RUNTIME_WORLD_FILE': door_lab, 'NARA_ASSISTANCE_ARM': '1',
+                                       'NARA_ASSISTANCE_GRIPPER': '1'}, clear=False) as env:
+            env.pop('NARA_GZ_WORLD', None)
+            service._run()
+        self.assertEqual(service.snapshot()['status'], 'done')
+        self.assertNotIn('corredor', service.snapshot()['detail'].lower())
+        topic_calls = {call.args[0]: call.args[1] for call in service._gazebo_topic.call_args_list}
+        self.assertEqual(topic_calls.get('/nara_door_lab/laboratory_access/target'), 'data: 0.0')
+        for joint, expected in (
+            ('occupant_shoulder_yaw', 'data: 0.0'),
+            ('occupant_shoulder_pitch', 'data: -0.105'),
+            ('occupant_elbow', 'data: -1.75'),
+            ('occupant_wrist_pitch', 'data: 0.1'),
+            ('occupant_front_clamp', 'data: 0.0'),
+            ('occupant_back_clamp', 'data: 0.0'),
+        ):
+            self.assertEqual(topic_calls.get(f'/noblenara/alfa/occupant_arm/{joint}/target'), expected)
+        gz_ops = [(call.args[0], call.args[1]) for call in service._gazebo.call_args_list]
+        for passive in ('gallery_glass', 'classroom_swing'):
+            self.assertTrue(any(op == 'remove' and f'name: "{passive}"' in req for op, req in gz_ops))
+            self.assertTrue(any(op == 'create' and passive in req for op, req in gz_ops))
+
+    def test_reset_supports_slam_toolbox_backend_via_detection_and_fallback(self):
+        # Case A: service graph advertises slam_toolbox instead of rtabmap.
+        service = self.service()
+        service.node.get_service_names_and_types = Mock(return_value=[
+            ('/noblenara/alfa/slam_toolbox/reset', ['slam_toolbox/srv/Reset']),
+            ('/noblenara/alfa/slam_toolbox/pause_new_measurements', ['slam_toolbox/srv/Pause']),
+        ])
+        service._archive = Mock(return_value='/archive')
+        service._gazebo = Mock()
+        pause_states = iter([SimpleNamespace(status=False), SimpleNamespace(status=True), SimpleNamespace(status=False)])
+        calls = []
+
+        def fake_call(name, srv_type, request=None):
+            calls.append((name, request))
+            if name.endswith('/slam_toolbox/pause_new_measurements'):
+                return next(pause_states)
+            if name.endswith('/slam_toolbox/reset'):
+                return SimpleNamespace(result=0)
+            return SimpleNamespace(success=True, message='ok')
+
+        service._call = fake_call
+        with patch.dict('os.environ', {}, clear=False) as env:
+            env.pop('NARA_SLAM_BACKEND', None)
+            service._run()
+        self.assertEqual(service.snapshot()['status'], 'done')
+        self.assertEqual(service.snapshot()['slam_backend'], 'slam_toolbox')
+        reset_reqs = [req for name, req in calls if name.endswith('/slam_toolbox/reset')]
+        self.assertEqual(len(reset_reqs), 1)
+        self.assertTrue(reset_reqs[0].pause_new_measurements)
+        # First pause returned status=False (unpaused), so pause toggled twice before reset, plus once to resume.
+        pause_calls = [name for name, _ in calls if name.endswith('/slam_toolbox/pause_new_measurements')]
+        self.assertEqual(len(pause_calls), 3)
+
+        # Case B: rtabmap unavailable falls back cleanly to slam_toolbox.
+        fallback_service = self.service()
+        fallback_service._archive = Mock(return_value='/archive')
+        fallback_service._gazebo = Mock()
+        fb_calls = []
+
+        def fallback_call(name, srv_type, request=None):
+            fb_calls.append(name)
+            if 'rtabmap' in name:
+                raise RuntimeError('Serviço indisponível: ' + name)
+            if name.endswith('/slam_toolbox/pause_new_measurements'):
+                return SimpleNamespace(status=len([n for n in fb_calls if 'pause_new' in n]) == 1)
+            if name.endswith('/slam_toolbox/reset'):
+                return SimpleNamespace(result=0)
+            return SimpleNamespace(success=True, message='ok')
+
+        fallback_service._call = fallback_call
+        with patch.dict('os.environ', {}, clear=False) as env:
+            env.pop('NARA_SLAM_BACKEND', None)
+            fallback_service._run()
+        self.assertEqual(fallback_service.snapshot()['status'], 'done')
+        self.assertEqual(fallback_service.snapshot()['slam_backend'], 'slam_toolbox')

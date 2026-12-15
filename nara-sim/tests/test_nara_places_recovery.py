@@ -10,6 +10,22 @@ from unittest.mock import Mock,patch
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src/smartwheelchair/scripts'))
 from nara_map_store import MapStore
+
+
+def test_editing_source_world_does_not_change_pinned_runtime_map(tmp_path):
+    source=tmp_path/'source.world';source.write_text('world-v1')
+    root=tmp_path/'maps';root.mkdir();runtime=root/'runtime-world.sdf';runtime.write_text('world-v1')
+    store=MapStore(root,'map',source);identifier=store.manifest['map_id']
+    source.write_text('world-v2-not-loaded')
+    restored=MapStore(root,'map',source)
+    assert restored.manifest['map_id']==identifier
+    assert restored.world_hash==store.world_hash
+    assert (store.session_dir/'manifest.json').exists()
+    # Only the next actual simulated world changes the pinned file.
+    runtime.write_text('world-v2-loaded')
+    changed=MapStore(root,'map',source)
+    assert changed.manifest['map_id']!=identifier
+    assert (store.session_dir/'manifest.json').exists()
 from nara_semantic_memory import SemanticMemory,measured_passage
 from nara_recovery import scan_grid,feasible_candidates,RecoveryService
 from nara_rgbd_mapping import MappingService
@@ -166,7 +182,7 @@ class PlaceRecoveryTest(unittest.TestCase):
 
     def test_transient_tf_error_clears_on_exact_capture_success(self):
         m=MappingService.__new__(MappingService)
-        m.suspended=False;m.geometry_future=None;m.last_fuse=0;m.lock=threading.RLock()
+        m.suspended=False;m.geometry_future=None;m.last_registration=0;m.lock=threading.RLock()
         m.status={'detail':'old error'};m.fixed_frame='map';m.map=Mock();m.geometry_worker=Mock()
         from builtin_interfaces.msg import Time
         image=SimpleNamespace(header=SimpleNamespace(frame_id='camera_optical',stamp=Time(sec=1)),encoding='32FC1')
@@ -179,6 +195,44 @@ class PlaceRecoveryTest(unittest.TestCase):
         m._fuse_pending();self.assertEqual(m.status['sensor'],'ready');self.assertIsNone(m.status['sensor_error'])
         self.assertEqual(m.status['detail'],'RGB-D sincronizado com TF')
 
+    def test_registered_rgbd_updates_while_the_mesh_worker_is_busy(self):
+        from concurrent.futures import Future
+
+        mapping = MappingService.__new__(MappingService)
+        mapping.suspended = False
+        mapping.lock = threading.RLock()
+        mapping.status = {}
+        mapping.last_registration = 0.
+        mapping.map = Mock()
+        mapping.geometry_worker = Mock()
+        busy_geometry = Future()
+        mapping.geometry_future = busy_geometry
+        new_packet = (None, np.ones((2, 2)), np.eye(3), np.eye(4), 10., time.monotonic())
+        mapping.pending = (Mock(), Mock(), Mock(), new_packet[-1])
+        mapping.packet = None
+        mapping._register_rgbd = Mock(return_value=(new_packet, 'optical'))
+
+        mapping._fuse_pending()
+
+        self.assertIs(mapping.packet, new_packet)
+        self.assertIs(mapping.packet_source[0], new_packet)
+        self.assertEqual(mapping.packet_source[1], 'optical')
+        self.assertIsNone(mapping.pending)
+        self.assertIs(mapping.geometry_future, busy_geometry)
+        mapping.geometry_worker.submit.assert_not_called()
+        self.assertEqual(mapping.status['sensor'], 'ready')
+
+        busy_geometry.set_result(None)
+        mapping.last_registration = time.monotonic() - 1.
+        next_packet = (*new_packet[:4], 11., time.monotonic())
+        mapping.pending = (Mock(), Mock(), Mock(), next_packet[-1])
+        mapping._register_rgbd.return_value = (next_packet, 'optical')
+
+        mapping._fuse_pending()
+
+        self.assertIs(mapping.packet, next_packet)
+        mapping.geometry_worker.submit.assert_called_once_with(mapping._fuse_geometry, *next_packet[:5], mapping.map)
+
     def test_relocalization_requires_match_to_saved_slam_node(self):
         m=MappingService.__new__(MappingService);m.lock=threading.RLock()
         m.slam_reference_ids={1,2,3};m.persistence_status={'localization':'awaiting_slam_relocalization'}
@@ -186,5 +240,44 @@ class PlaceRecoveryTest(unittest.TestCase):
         self.assertEqual(m.persistence_status['localization'],'awaiting_slam_relocalization')
         m._on_slam_info(SimpleNamespace(loop_closure_id=2,proximity_detection_id=0))
         self.assertEqual(m.persistence_status['localization'],'slam_match_observed')
+
+    def test_gateway_restart_continuity_requires_same_localized_slam_publisher(self):
+        poses={str(i):{'x':float(i),'y':0.,'yaw':0.} for i in range(1,4)}
+        proof={'publisher_gid':bytes([1]*24).hex(),'stamp_s':100.,'localized':True,'poses':poses}
+        for changed,expected in [({},'slam_session_continued'),({'publisher_gid':'other'},'awaiting_slam_relocalization'),
+                                 ({'stamp_s':102.},'awaiting_slam_relocalization'),({'localized':False},'awaiting_slam_relocalization'),
+                                 ({'poses':{'1':poses['1']}},'awaiting_slam_relocalization')]:
+            m=MappingService.__new__(MappingService);m.lock=threading.RLock();m.fixed_frame='map'
+            m.persistence_status={'localization':'awaiting_slam_relocalization'}
+            m.slam_saved_continuity={**proof,**changed}
+            msg=SimpleNamespace(header=SimpleNamespace(frame_id='map',stamp=SimpleNamespace(sec=101,nanosec=0)),
+                poses_id=[1,2,3],poses=[SimpleNamespace(position=SimpleNamespace(x=float(i),y=0.),
+                    orientation=SimpleNamespace(x=0.,y=0.,z=0.,w=1.)) for i in range(1,4)])
+            m.node=SimpleNamespace(robot_codename='alfa',get_publishers_info_by_topic=lambda _: [SimpleNamespace(endpoint_gid=[1]*24)])
+            m._on_pose_graph(msg,{'source_timestamp':123,'publication_sequence_number':4})
+            self.assertEqual(m.persistence_status['localization'],expected)
+
+    def test_pose_graph_subscription_requests_ros_publisher_metadata(self):
+        from rclpy.subscription import Subscription
+        m=MappingService.__new__(MappingService);subscription=SimpleNamespace()
+        Subscription.callback.fset(subscription,m._on_pose_graph)
+        self.assertEqual(subscription._callback_type,Subscription.CallbackType.WithMessageInfo)
+
+    def test_complete_small_graph_can_continue_but_partial_unknown_or_changed_proof_cannot(self):
+        for count in (1,2):
+            for change,expected in [({},'slam_session_continued'),({'graph_nodes':3},'awaiting_slam_relocalization'),
+                    ({'publisher_gid':'other'},'awaiting_slam_relocalization'),({'localized':False},'awaiting_slam_relocalization'),
+                    ({'stamp_s':102.},'awaiting_slam_relocalization')]:
+                m=MappingService.__new__(MappingService);m.lock=threading.RLock();m.fixed_frame='map'
+                m.persistence_status={'localization':'awaiting_slam_relocalization'}
+                poses={str(i):{'x':float(i),'y':0.,'yaw':0.} for i in range(1,count+1)}
+                m.slam_saved_continuity={'publisher_gid':bytes([1]*24).hex(),'stamp_s':100.,'localized':True,
+                    'graph_nodes':count,'poses':poses,**change}
+                msg=SimpleNamespace(header=SimpleNamespace(frame_id='map',stamp=SimpleNamespace(sec=101,nanosec=0)),
+                    poses_id=list(range(1,count+1)),poses=[SimpleNamespace(position=SimpleNamespace(x=float(i),y=0.),
+                    orientation=SimpleNamespace(x=0.,y=0.,z=0.,w=1.)) for i in range(1,count+1)])
+                m.node=SimpleNamespace(robot_codename='alfa',get_publishers_info_by_topic=lambda _: [SimpleNamespace(endpoint_gid=[1]*24)])
+                m._on_pose_graph(msg,{'source_timestamp':123})
+                self.assertEqual(m.persistence_status['localization'],expected,(count,change))
 
 if __name__=='__main__':unittest.main()

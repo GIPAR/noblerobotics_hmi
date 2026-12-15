@@ -10,5 +10,5 @@ class MotionUnitsTest(unittest.TestCase):
 
     def test_unknown_units_and_multiple_instructions_never_default_to_one(self):
         for text in ['ande 5','ande 5 segundos','ande 40 metros','ande -5 metros',
-                     'ande 5 metros e volte 2 metros','ande 0 metros','ande onze metros']:
+                     'ande 5 metros e volte 2 metros','ande 0 metros','ande quarenta metros']:
             with self.subTest(text=text),self.assertRaises(ValueError):linear_distance(text)
