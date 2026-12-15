@@ -770,10 +770,11 @@ class SafetyNavigationBridge(Node):
                     self.latch_reason = 'estop'
                     self.safe_time = 0.0
                     self.motion_requested_since = None
-            if enabled and not self.estop:
-                # Fresh authorized lease ends any active continuous lease outage
-                # window (while watchdog_paused still enforces the 0.5 s
-                # recovering_link stability hold before resuming motion).
+            if enabled and not self.estop and not getattr(self, 'watchdog_paused', False):
+                # Clear stale watchdog window only when not mid-recovery; while
+                # watchdog_paused is active, watchdog_since stays anchored until
+                # 0.5 s of continuous healthy ticks completes recovering_link,
+                # ensuring flapping lease outages >= 1.5 s still hard-latch.
                 self.watchdog_since = None
             self.lease = now
 
