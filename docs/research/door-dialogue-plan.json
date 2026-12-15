@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "objective": "Implement grounded clarification dialogue for a local ROS 2 wheelchair assistant: vague doorway requests must ask which observed door, then resolve a short reply in the same conversation without guessing, with low compute and deterministic navigation safety. Revisit prior partial ProjectZero job nara-cognitive-grounding-20261106 only as historical evidence; focus on the missing dialogue mechanisms.",
+  "stages": [
+    {
+      "id": "spatial_dialogue",
+      "depends_on": [],
+      "objective": "Research robot human dialogue referring-expression grounding, situated disambiguation, clarification question generation, dialogue state slot filling, multi-turn tool calling, human robot interaction doorway navigation. Search alternative English/Portuguese terms. Seek 10-15 relevant assessed implementations and authored guidance where available, without padding; prioritize RAI, situated dialogue or robotics repositories with actual ambiguity-handling code, candidate object sets, retained intent, cancellation and stale-world checks. Inspect behavior-bearing files at immutable SHA and report limits/licenses, distinguish papers/README from code."
+    },
+    {
+      "id": "local_efficiency",
+      "depends_on": [],
+      "objective": "Research efficient local tool-calling with compact observed-scene context, bounded conversation history, prompt caching Ollama/llama.cpp, small models and deterministic candidate filtering for ROS assistants. Seek relevant assessed code and authored guidance 10-15 each only if useful; exclude new paid APIs. Review latency evidence separately from claims and account for model cold start, competing VLM workload, per-session serialization and immediate stop. Produce practical changes for existing Python FastAPI LangGraph Ollama Qwen2.5:3b; do not require a full framework rewrite or agent swarm."
+    }
+  ]
+}

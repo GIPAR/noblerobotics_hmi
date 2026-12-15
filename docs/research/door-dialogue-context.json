@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project": "NobleNARA-HMI",
+  "revision": "AULO-LLM ffd33e7 + reviewed working tree 2026-11-06",
+  "capabilities": [
+    {
+      "id": "native_tools",
+      "stage_ids": [
+        "spatial_dialogue",
+        "local_efficiency"
+      ],
+      "state": "implemented",
+      "description": "Qwen2.5:3b Ollama native tools -> Pydantic RobotAction. Stop bypasses inference; read-only questions allowed during one motion mission. 16 phrase refinement corpus median367ms max6914ms (not holdout).",
+      "evidence": [
+        "backend/agent/intent.py",
+        "backend/agent/graph.py",
+        "nara-sim/evidence/natural-intents-native-final.json"
+      ]
+    },
+    {
+      "id": "observed_doors",
+      "stage_ids": [
+        "spatial_dialogue"
+      ],
+      "state": "implemented",
+      "description": "YOLO/calibrated visual proposals plus RGB-D TF portal geometry, stable IDs, recent confirmation, bearing/distance. cross_door resolves observed ID to footprint-checked Nav2 approach/exit. No persistent dialogue or ambiguity resolver yet.",
+      "evidence": [
+        "backend/agent/context.py:visible_portals",
+        "backend/agent/graph.py:node_cross_door"
+      ]
+    },
+    {
+      "id": "clarification",
+      "stage_ids": [
+        "spatial_dialogue",
+        "local_efficiency"
+      ],
+      "state": "missing",
+      "description": "Need scoped bounded pending intent and candidate memory, clarify ambiguous door request, accept left/right/ordinal follow-up, invalidate after stop/reset/scene drift; no giant phrase catalogue.",
+      "evidence": []
+    }
+  ],
+  "constraints": [
+    {
+      "id": "stack",
+      "requirement": "Keep Python ROS2 Jazzy adapters, LangGraph, React/GIPAR existing UI and local Ollama. No paid API, no Unlazy skill, no source installation without reviewed need."
+    },
+    {
+      "id": "motion",
+      "requirement": "No robot movement during research/tests with active operator. All model output is untrusted, sensor-derived IDs only, one motion owner, independent final safety writer."
+    }
+  ]
+}

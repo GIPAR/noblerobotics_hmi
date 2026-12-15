@@ -1,0 +1,502 @@
+diff --git a/nara-main/Circuito/ESP32/include/noblenara_config.h b/nara-main/Circuito/ESP32/include/noblenara_config.h
+index 0b2ccba..7b3f501 100644
+--- a/nara-main/Circuito/ESP32/include/noblenara_config.h
++++ b/nara-main/Circuito/ESP32/include/noblenara_config.h
+@@ -68,6 +68,12 @@
+ // #define MICRO_ROS_AGENT_IP    "192.168.1.100"
+ #define MICRO_ROS_AGENT_PORT 8888
+ 
++// Máquina de estados do agente (loop()): intervalo entre pings enquanto o
++// agente da Jetson não responde, e intervalo do ping de vida já conectado.
++// Se o ping falhar conectado, MOTOR_EN cai na hora e as entidades são recriadas.
++#define MICRO_ROS_RECONNECT_INTERVAL_MS 500
++#define MICRO_ROS_PING_INTERVAL_MS 200
++
+ // Taxas de Publicação (ms)
+ #define WATCHDOG_PUBLISH_RATE 20
+ #define BATTERY_PUBLISH_RATE 1000
+@@ -84,7 +90,38 @@
+ // ROS2 Service Names
+ #define SetPID_SERVICE "/noblenara/set_pid"
+ 
+-// Timeout do Robô
+-#define CMD_TIMEOUT_MS 500
++// Timeout do Robô: sem /noblenara/cmd_vel válido por este tempo => parada
++// segura (MOTOR_EN LOW). Nav2 publica a 20 Hz e o teleop a 20 Hz (50 ms).
++#define CMD_TIMEOUT_MS 300
++
++//=============================================================================
++// PISO DE SEGURANÇA DO FIRMWARE (vale para Nav2, teleop e qualquer IA acima)
++//=============================================================================
++// Teto absoluto aplicado em callback_cmd_vel ANTES da cinemática diferencial.
++// Roda mais rápida possível = 0.35 + 0.50 * 0.51/2 = ~0.48 m/s.
++#define MAX_LINEAR_VEL_MPS 0.35f
++#define MAX_ANGULAR_VEL_RADPS 0.50f
++
++// E-stop físico NORMALMENTE FECHADO (NF) entre ESTOP_PIN e GND, com
++// INPUT_PULLUP interno: botão fechado = LOW (operação normal); botão apertado
++// OU fio rompido/desconectado = HIGH => parada travada (estop_latched).
++// GPIO19 está livre neste mapa e na PCB placa_nara.kicad_pcb (encoders
++// 32/33/34/35, motores 14/23/25/26/27, bateria 12/13/18, I2C do MPU6050 21/22,
++// serial 1/3), não é pino de strapping, não é só-entrada (34-39 não têm
++// pull-up) e não é ADC2.
++// Para outro pino: -DESTOP_PIN=<gpio> em build_flags do platformio.ini.
++// ATENÇÃO: sem o botão ligado o pino lê HIGH e a cadeira NÃO anda (fail-safe).
++#ifndef ESTOP_PIN
++#define ESTOP_PIN 19
++#endif
++
++// Rearme: o botão precisa ficar fechado por este tempo E o último comando
++// precisa ser zero (ou o fluxo de cmd_vel ter vencido) para destravar.
++// IMPORTANTE: cancele qualquer meta ativa do Nav2 ANTES de soltar o E-stop
++// (collision_monitor/SimpleProgressChecker zeram ou pausam cmd_vel e podem
++// satisfazer esta condição se a meta continuar ativa).
++#ifndef ESTOP_RELEASE_HOLD_MS
++#define ESTOP_RELEASE_HOLD_MS 500
++#endif
+ 
+ #endif
+diff --git a/nara-main/Circuito/ESP32/src/main.cpp b/nara-main/Circuito/ESP32/src/main.cpp
+index 98dcba8..c85ff64 100644
+--- a/nara-main/Circuito/ESP32/src/main.cpp
++++ b/nara-main/Circuito/ESP32/src/main.cpp
+@@ -15,6 +15,7 @@
+ #include <ESP32Encoder.h>
+ #include <driver/mcpwm.h>
+ #include "soc/mcpwm_periph.h"
++#include <cmath>
+ 
+ #include <sensor_msgs/msg/imu.h>
+ #include <nav_msgs/msg/odometry.h> 
+@@ -29,6 +30,17 @@ rcl_node_t node;
+ rclc_executor_t executor;
+ size_t ros_domain;
+ 
++// Estado da conexão com o micro_ros_agent da Jetson (ver loop()).
++enum AgentState { WAITING_AGENT, AGENT_AVAILABLE, AGENT_CONNECTED, AGENT_DISCONNECTED };
++AgentState agent_state = WAITING_AGENT;
++
++#define RCCHECK(fn) { rcl_ret_t temp_rc = (fn); if (temp_rc != RCL_RET_OK) { return false; } }
++#define EXECUTE_EVERY_N_MS(MS, X) do { \
++  static unsigned long _last_ms = 0; static bool _armed = false; \
++  if (!_armed) { _last_ms = millis(); _armed = true; } \
++  if (millis() - _last_ms >= (unsigned long)(MS)) { X; _last_ms = millis(); } \
++} while (0)
++
+ rcl_subscription_t cmd_vel_sub;
+ geometry_msgs__msg__Twist cmd_vel_msg;
+ rcl_publisher_t encoder_pub;
+@@ -72,6 +84,11 @@ unsigned long last_imu_retry_ms = 0;
+ bool wheel_telemetry_ready = false; // Variáveis da WheelTelemetry
+ bool command_received = false;
+ bool watchdog_active = false;
++bool estop_latched = false;              // E-stop físico travado (ver poll_estop)
++bool estop_release_timing = false;
++unsigned long estop_closed_since_ms = 0;
++bool last_cmd_is_zero = true;            // último cmd_vel válido era ~zero
++bool motors_enabled = false;             // espelho de MOTOR_EN
+ uint32_t control_sequence = 0;
+ uint32_t previous_cycle_duration_us = 0;
+ uint32_t telemetry_publish_failures = 0;
+@@ -113,18 +130,44 @@ void service_callback(const void * request_msg, void * response_msg);
+ void callback_cmd_vel(const void * msgin);
+ void callback_motorcontrol();
+ void callback_wheel_telemetry(uint32_t elapsed_before_telemetry_us);
++void motors_safe_stop();
++void poll_estop();
++bool create_entities();
++void destroy_entities();
+ 
+ 
+ //=============================================================================
+ //                        FUNÇÕES DE CONTROLE DE VELOCIDADE
+ 
++static double clamp_abs(double value, double limit){
++  if (value > limit) return limit;
++  if (value < -limit) return -limit;
++  return value;
++}
++
+ void callback_cmd_vel(const void * msgin){
++  geometry_msgs__msg__Twist * msg = (geometry_msgs__msg__Twist *) msgin;
++  const double lin = msg->linear.x;
++  const double ang = msg->angular.z;
++
++  // NaN/Inf => zera os alvos e NÃO renova o watchdog: um fluxo só de lixo
++  // vence CMD_TIMEOUT_MS e derruba MOTOR_EN.
++  if (!std::isfinite(lin) || !std::isfinite(ang)) {
++    targetlinearVel = 0.0;
++    targetangularVel = 0.0;
++    targetleftVel = 0.0;
++    targetrightVel = 0.0;
++    last_cmd_is_zero = true;
++    return;
++  }
++
+   watchdog_cmdvel = millis();
+   command_received = true;
+ 
+-  geometry_msgs__msg__Twist * msg = (geometry_msgs__msg__Twist *) msgin;
+-  targetlinearVel = msg->linear.x;
+-  targetangularVel = msg->angular.z;
++  // Teto físico no firmware: vale mesmo se Nav2/teleop/IA pedirem mais.
++  targetlinearVel = clamp_abs(lin, MAX_LINEAR_VEL_MPS);
++  targetangularVel = clamp_abs(ang, MAX_ANGULAR_VEL_RADPS);
++  last_cmd_is_zero = fabs(targetlinearVel) < 0.01 && fabs(targetangularVel) < 0.01;
+ 
+   targetleftVel = targetlinearVel - (targetangularVel * WHEEL_LR_DISTANCE / 2.0);
+   targetrightVel = targetlinearVel + (targetangularVel * WHEEL_LR_DISTANCE / 2.0);
+@@ -343,6 +386,7 @@ void callback_battery(rcl_timer_t * timer, int64_t last_call_time){
+   battery_msg.cell_voltage.data[1] = voltage2;
+   battery_msg.cell_voltage.size = 2;
+   battery_msg.voltage = voltage1 + voltage2;
++  battery_msg.percentage = NAN;
+ 
+   int64_t ns = rmw_uros_epoch_nanos();
+   battery_msg.header.stamp.sec = (int32_t)(ns / 1000000000LL);
+@@ -387,6 +431,55 @@ void service_callback(const void * request_msg, void * response_msg){
+ }
+ 
+ 
++//=============================================================================
++//                          PISO DE SEGURANÇA
++
++// Parada segura: alvos zerados, PID resetado, as 4 saídas MCPWM em LOW e a
++// BTS7960 desabilitada (MOTOR_EN LOW => ponte em alta impedância). Chamada
++// pelo watchdog, pelo E-stop e sempre que o agente micro-ROS não está conectado.
++void motors_safe_stop(){
++  targetleftVel  = 0.0;
++  targetrightVel = 0.0;
++  pidLeft.Reset();
++  pidRight.Reset();
++  mcpwm_set_signal_low(MCPWM_UNIT_0, MCPWM_TIMER_0, MCPWM_GEN_A);
++  mcpwm_set_signal_low(MCPWM_UNIT_0, MCPWM_TIMER_0, MCPWM_GEN_B);
++  mcpwm_set_signal_low(MCPWM_UNIT_1, MCPWM_TIMER_0, MCPWM_GEN_A);
++  mcpwm_set_signal_low(MCPWM_UNIT_1, MCPWM_TIMER_0, MCPWM_GEN_B);
++  digitalWrite(MOTOR_EN, LOW);
++  motors_enabled = false;
++  // A telemetria não pode mostrar o último PWM como se ainda estivesse aplicado.
++  wheel_telemetry_msg.target_mps[0] = 0.0f;
++  wheel_telemetry_msg.target_mps[1] = 0.0f;
++  wheel_telemetry_msg.applied_pwm_pct[0] = 0.0f;
++  wheel_telemetry_msg.applied_pwm_pct[1] = 0.0f;
++}
++
++// E-stop NF com pull-up: HIGH = apertado ou fio rompido => trava na hora.
++// Destrava só com o botão fechado por ESTOP_RELEASE_HOLD_MS e com o último
++// comando zero (ou o fluxo de cmd_vel já vencido), para a cadeira não dar
++// um tranco ao rearmar com o teleop ainda mandando velocidade. (Com Nav2 ativo,
++// cancele a meta ANTES de soltar o E-stop!)
++void poll_estop(){
++  const unsigned long now = millis();
++  if (digitalRead(ESTOP_PIN) == HIGH) {
++    if (!estop_latched || motors_enabled) motors_safe_stop();
++    estop_latched = true;
++    estop_release_timing = false;
++    return;
++  }
++  if (!estop_latched) return;
++  if (!estop_release_timing) {
++    estop_release_timing = true;
++    estop_closed_since_ms = now;
++  }
++  const bool stream_expired = (now - watchdog_cmdvel) >= CMD_TIMEOUT_MS;
++  if (now - estop_closed_since_ms >= ESTOP_RELEASE_HOLD_MS && (last_cmd_is_zero || stream_expired)) {
++    estop_latched = false;
++    estop_release_timing = false;
++  }
++}
++
+ //=============================================================================
+ //                          FUNÇÃO PRINCIPAL
+ 
+@@ -394,22 +487,25 @@ void callback_watchdog(rcl_timer_t * timer, int64_t last_call_time){
+   if (timer == NULL) return;
+ 
+   const uint32_t cycle_start_us = micros();
++  poll_estop();
+   command_age_ms = millis() - watchdog_cmdvel;
+   watchdog_active = command_age_ms >= CMD_TIMEOUT_MS;
+-  if (watchdog_active){
+-    targetleftVel  = 0.0;
+-    targetrightVel = 0.0;
+-    pidLeft.Reset();
+-    pidRight.Reset();
+-    mcpwm_set_signal_low(MCPWM_UNIT_0, MCPWM_TIMER_0, MCPWM_GEN_A);
+-    mcpwm_set_signal_low(MCPWM_UNIT_0, MCPWM_TIMER_0, MCPWM_GEN_B);
+-    mcpwm_set_signal_low(MCPWM_UNIT_1, MCPWM_TIMER_0, MCPWM_GEN_A);
+-    mcpwm_set_signal_low(MCPWM_UNIT_1, MCPWM_TIMER_0, MCPWM_GEN_B);
++  const bool safe_stop = watchdog_active || estop_latched || !command_received;
++  if (safe_stop){
++    motors_safe_stop();
++  } else if (!motors_enabled){
++    // Reabilita a ponte H só com comando fresco, sem watchdog e sem E-stop.
++    digitalWrite(MOTOR_EN, HIGH);
++    motors_enabled = true;
+   }
+ 
+   callback_encoder();
+   callback_imu();
+-  callback_motorcontrol();
++  // Bug original (linha 412): callback_motorcontrol() rodava logo depois do
++  // corte do watchdog e voltava a escrever duty nas MCPWM. Agora é pulado.
++  if (!safe_stop){
++    callback_motorcontrol();
++  }
+   ++control_sequence;
+   callback_wheel_telemetry(micros() - cycle_start_us);
+   previous_cycle_duration_us = micros() - cycle_start_us;
+@@ -446,6 +542,13 @@ void callback_wheel_telemetry(uint32_t elapsed_before_telemetry_us){
+ //                              SETUP
+ 
+ void setup() {
++  // Ponte H desabilitada ANTES de qualquer outra coisa: nada se move até o
++  // agente conectar, o E-stop estar fechado e chegar um cmd_vel válido.
++  pinMode(MOTOR_EN, OUTPUT);
++  digitalWrite(MOTOR_EN, LOW);
++  motors_enabled = false;
++  pinMode(ESTOP_PIN, INPUT_PULLUP);
++
+   Serial.begin(921600); // 921600 Para permitir corretamente todos os dados para serem passados rapidamente
+ 
+   // CONFIGURAÇÕES
+@@ -479,8 +582,7 @@ void setup() {
+   mcpwm_init(MCPWM_UNIT_0, MCPWM_TIMER_0, &pwm_config);
+   mcpwm_init(MCPWM_UNIT_1, MCPWM_TIMER_0, &pwm_config);
+ 
+-  pinMode(MOTOR_EN, OUTPUT);
+-  digitalWrite(MOTOR_EN, HIGH);
++  // MOTOR_EN fica LOW aqui; callback_watchdog() habilita quando for seguro.
+   
+   // PID COnfiguration -> Set: TIMER mode (Chamado por TIMER externo)
+   pidLeft.SetMode(QuickPID::Control::timer);
+@@ -507,37 +609,15 @@ void setup() {
+   timehelper = millis();
+   watchdog_cmdvel = millis();
+ 
+-  // Setup microROS
++  // Setup microROS: só memória aqui. As entidades (sessão, nó, tópicos,
++  // timers, executor) nascem em create_entities() quando o agente responde,
++  // e são destruídas/recriadas pela máquina de estados do loop().
+   allocator = rcl_get_default_allocator();
+   ros_domain = 77;
+-
+-  rmw_qos_profile_t cmd_vel_qos = rmw_qos_profile_sensor_data;
+-  cmd_vel_qos.depth = 1;
+-
+   init_options = rcl_get_zero_initialized_init_options();
+-  rcl_init_options_init(&init_options, allocator);
+-  rcl_init_options_set_domain_id(&init_options, ros_domain);
+-  
+-  rmw_uros_sync_session(1000);
+-  if (!rmw_uros_epoch_synchronized()) {
+-    // Em caso de falhas —
+-  }
+-  
+-  rclc_support_init_with_options(&support, 0, NULL, &init_options, &allocator);
+-  rclc_node_init_default(&node, "esp32_imu", "", &support);
++  support = {};
++  executor = rclc_executor_get_zero_initialized_executor();
+ 
+-  const int MAX_SYNC_ATTEMPTS = 10;
+-  bool time_synced = false;
+- 
+-  for (int attempt = 1; attempt <= MAX_SYNC_ATTEMPTS && !time_synced; attempt++) {
+-    rmw_uros_sync_session(1000);   // timeout de 1s por tentativa
+-    time_synced = rmw_uros_epoch_synchronized();
+- 
+-    if (!time_synced) {
+-      delay(500);   // espera meio segundo antes de tentar de novo
+-    }
+-  }
+- 
+   sensor_msgs__msg__BatteryState__init(&battery_msg);
+   nav_msgs__msg__Odometry__init(&encoder_msg);
+   sensor_msgs__msg__Imu__init(&imu_msg);
+@@ -566,6 +646,9 @@ void setup() {
+   imu_msg.orientation_covariance[0] = -1.0;
+ 
+   battery_msg.present = true;
++  // SOC não é medido no ESP32: convenção ROS 2 BatteryState exige NaN
++  // (o __init zera em 0.0f, o que faria um pack de 25 V parecer 0% depletado).
++  battery_msg.percentage = NAN;
+   battery_msg.power_supply_status = sensor_msgs__msg__BatteryState__POWER_SUPPLY_STATUS_DISCHARGING;
+   battery_msg.power_supply_health = sensor_msgs__msg__BatteryState__POWER_SUPPLY_HEALTH_GOOD;
+   battery_msg.power_supply_technology = sensor_msgs__msg__BatteryState__POWER_SUPPLY_TECHNOLOGY_VRLA;
+@@ -575,36 +658,65 @@ void setup() {
+   battery_msg.cell_voltage.capacity = 2;
+   battery_msg.cell_voltage.size = 0;
+ 
+-  rclc_publisher_init_default(
++  agent_state = WAITING_AGENT;
++}
++
++bool create_entities(){
++  rmw_qos_profile_t cmd_vel_qos = rmw_qos_profile_sensor_data;
++  cmd_vel_qos.depth = 1;
++
++  init_options = rcl_get_zero_initialized_init_options();
++  support = {};
++  executor = rclc_executor_get_zero_initialized_executor();
++  RCCHECK(rcl_init_options_init(&init_options, allocator));
++  RCCHECK(rcl_init_options_set_domain_id(&init_options, ros_domain));
++
++  RCCHECK(rclc_support_init_with_options(&support, 0, NULL, &init_options, &allocator));
++  RCCHECK(rclc_node_init_default(&node, "esp32_imu", "", &support));
++
++  const int MAX_SYNC_ATTEMPTS = 10;
++  bool time_synced = false;
++
++  for (int attempt = 1; attempt <= MAX_SYNC_ATTEMPTS && !time_synced; attempt++) {
++    rmw_uros_sync_session(1000);   // timeout de 1s por tentativa
++    time_synced = rmw_uros_epoch_synchronized();
++
++    if (!time_synced) {
++      poll_estop();
++      delay(500);   // espera meio segundo antes de tentar de novo
++    }
++  }
++
++  RCCHECK(rclc_publisher_init_default(
+     &encoder_pub,
+     &node,
+     ROSIDL_GET_MSG_TYPE_SUPPORT(nav_msgs, msg, Odometry),
+     ODOM_TOPIC
+-  );
++  ));
+ 
+-  rclc_publisher_init_default(
++  RCCHECK(rclc_publisher_init_default(
+     &imu_pub,
+     &node,
+     ROSIDL_GET_MSG_TYPE_SUPPORT(sensor_msgs, msg, Imu),
+     IMU_TOPIC
+-  );
++  ));
+ 
+-  rclc_publisher_init_default(
++  RCCHECK(rclc_publisher_init_default(
+     &battery_pub,
+     &node,
+     ROSIDL_GET_MSG_TYPE_SUPPORT(sensor_msgs, msg, BatteryState),
+     BATTERY_TOPIC
+-  );
++  ));
+ 
+-  rclc_subscription_init(
++  RCCHECK(rclc_subscription_init(
+     &cmd_vel_sub,
+     &node,
+     ROSIDL_GET_MSG_TYPE_SUPPORT(geometry_msgs, msg, Twist),
+     CMD_VEL_TOPIC,
+     &cmd_vel_qos
+-  );
++  ));
+ 
+-  rclc_service_init_default( &pid_service, &node, type_support, SetPID_SERVICE);
++  RCCHECK(rclc_service_init_default( &pid_service, &node, type_support, SetPID_SERVICE));
+ 
+   rcl_ret_t ret = rclc_publisher_init_default(
+     &wheel_telemetry_pub,
+@@ -618,15 +730,91 @@ void setup() {
+ wheel_telemetry_ready = (ret == RCL_RET_OK);
+ 
+   // Timer e Executor
+-  rclc_timer_init_default2(&timer_watchdog, &support, RCL_MS_TO_NS(WATCHDOG_PUBLISH_RATE), callback_watchdog, true);
+-  rclc_timer_init_default2(&timer_battery, &support, RCL_MS_TO_NS(BATTERY_PUBLISH_RATE), callback_battery, true);
+-  rclc_executor_init(&executor, &support.context, 4, &allocator);
+-  rclc_executor_add_timer(&executor, &timer_watchdog);
+-  rclc_executor_add_timer(&executor, &timer_battery);
+-  rclc_executor_add_subscription(&executor, &cmd_vel_sub, &cmd_vel_msg, &callback_cmd_vel, ON_NEW_DATA);
+-  rclc_executor_add_service(&executor, &pid_service, &pid_request_msg, &pid_response_msg, service_callback);
++  RCCHECK(rclc_timer_init_default2(&timer_watchdog, &support, RCL_MS_TO_NS(WATCHDOG_PUBLISH_RATE), callback_watchdog, true));
++  RCCHECK(rclc_timer_init_default2(&timer_battery, &support, RCL_MS_TO_NS(BATTERY_PUBLISH_RATE), callback_battery, true));
++  RCCHECK(rclc_executor_init(&executor, &support.context, 4, &allocator));
++  RCCHECK(rclc_executor_add_timer(&executor, &timer_watchdog));
++  RCCHECK(rclc_executor_add_timer(&executor, &timer_battery));
++  RCCHECK(rclc_executor_add_subscription(&executor, &cmd_vel_sub, &cmd_vel_msg, &callback_cmd_vel, ON_NEW_DATA));
++  RCCHECK(rclc_executor_add_service(&executor, &pid_service, &pid_request_msg, &pid_response_msg, service_callback));
++
++  // Sessão nova: exige um cmd_vel novo antes de habilitar a ponte H e
++  // descarta o deslocamento acumulado enquanto estava desconectado.
++  command_received = false;
++  watchdog_cmdvel = millis();
++  timehelper = millis();
++  encoderLeft.clearCount();
++  encoderRight.clearCount();
++  return true;
+ }
+ 
++void destroy_entities(){
++  motors_safe_stop();
++  wheel_telemetry_ready = false;
++  command_received = false;
++
++  rmw_context_t * rmw_context = rcl_context_get_rmw_context(&support.context);
++  if (rmw_context != NULL) {
++    (void) rmw_uros_set_context_entity_destroy_session_timeout(rmw_context, 0);
++  }
++
++  (void) rcl_publisher_fini(&encoder_pub, &node);
++  (void) rcl_publisher_fini(&imu_pub, &node);
++  (void) rcl_publisher_fini(&battery_pub, &node);
++  (void) rcl_publisher_fini(&wheel_telemetry_pub, &node);
++  (void) rcl_subscription_fini(&cmd_vel_sub, &node);
++  (void) rcl_service_fini(&pid_service, &node);
++  (void) rcl_timer_fini(&timer_watchdog);
++  (void) rcl_timer_fini(&timer_battery);
++  (void) rclc_executor_fini(&executor);
++  (void) rcl_node_fini(&node);
++  (void) rclc_support_fini(&support);
++  (void) rcl_init_options_fini(&init_options);
++
++  // Zera structs após *_fini (em rcl Jazzy, init_options.impl e support.clock
++  // não são limpos por fini, o que causaria double-free em falhas parciais).
++  init_options = rcl_get_zero_initialized_init_options();
++  support = {};
++  executor = rclc_executor_get_zero_initialized_executor();
++}
++
++// Máquina de estados padrão do micro-ROS. Fora de AGENT_CONNECTED o executor
++// não roda (logo o watchdog por timer também não): por isso a parada segura é
++// forçada aqui, e o E-stop é lido a cada volta, com ou sem agente.
+ void loop() {
+-  rclc_executor_spin_some(&executor, RCL_MS_TO_NS(100));
+-}
+\ No newline at end of file
++  poll_estop();
++
++  switch (agent_state) {
++    case WAITING_AGENT:
++      motors_safe_stop();
++      EXECUTE_EVERY_N_MS(MICRO_ROS_RECONNECT_INTERVAL_MS,
++        agent_state = (RMW_RET_OK == rmw_uros_ping_agent(100, 1)) ? AGENT_AVAILABLE : WAITING_AGENT);
++      break;
++
++    case AGENT_AVAILABLE:
++      motors_safe_stop();
++      if (create_entities()) {
++        agent_state = AGENT_CONNECTED;
++      } else {
++        destroy_entities();
++        agent_state = WAITING_AGENT;
++      }
++      break;
++
++    case AGENT_CONNECTED:
++      EXECUTE_EVERY_N_MS(MICRO_ROS_PING_INTERVAL_MS,
++        agent_state = (RMW_RET_OK == rmw_uros_ping_agent(100, 1)) ? AGENT_CONNECTED : AGENT_DISCONNECTED);
++      if (agent_state == AGENT_CONNECTED) {
++        rclc_executor_spin_some(&executor, RCL_MS_TO_NS(10));
++      } else {
++        motors_safe_stop();   // serial caiu: MOTOR_EN LOW antes de qualquer limpeza
++      }
++      break;
++
++    case AGENT_DISCONNECTED:
++      motors_safe_stop();
++      destroy_entities();
++      agent_state = WAITING_AGENT;
++      break;
++  }
++}

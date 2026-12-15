@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "project": "noblerobotics_hmi",
+  "revision": "AULO-LLM ffd33e7 plus reviewed uncommitted work 2026-11-06",
+  "capabilities": [
+    {
+      "id": "local-intent",
+      "stage_ids": [
+        "cognitive"
+      ],
+      "state": "partial",
+      "description": "Ollama qwen2.5:3b generates RobotAction JSON under Pydantic schema; previous phrase fast paths are rejected by user and being replaced by model-first tool interpretation. 16 local informal/typo examples passed in one preliminary corpus, ~0.55s median LLM time, not a generalized benchmark.",
+      "evidence": [
+        "backend/agent/intent.py",
+        "backend/agent/state.py",
+        "tools/check_natural_intents.py"
+      ]
+    },
+    {
+      "id": "robot-safety",
+      "stage_ids": [
+        "cognitive",
+        "perception"
+      ],
+      "state": "implemented",
+      "description": "ROS Jazzy Gazebo8, metric distance executor, independent safety bridge with epoch-tagged authorization ACK, Nav2 async action, cancellation and no-progress deadlines. Odometry-closed 90-degree turn then measured distance being tested. UI release ACK and graph routing fixed in source.",
+      "evidence": [
+        "core/safety_bridge.py",
+        "backend/agent/motion.py",
+        "nara-sim/src/smartwheelchair/scripts/nara_navigation.py"
+      ]
+    },
+    {
+      "id": "visual-memory",
+      "stage_ids": [
+        "perception"
+      ],
+      "state": "partial",
+      "description": "RGBD+TF geometric mapping, VLM qwen3.5:2b bounded event queue, door detector CV+optional custom YOLO. Pilot door model audit TP1 FP1 FN3 (recall .25); not robust. Portal TTL and restored-track invalidation patched after one physical passage caused two room transitions. No broad object detector trained. Need annotated frames in HMI.",
+      "evidence": [
+        "nara-sim/src/smartwheelchair/scripts/nara_rgbd_mapping.py",
+        "nara-sim/src/smartwheelchair/scripts/nara_door_vision.py",
+        "nara-sim/src/smartwheelchair/scripts/nara_visit_memory.py"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "stack",
+      "requirement": "Keep Python rclpy/FastAPI/LangGraph, React TS/Three.js, existing local Ollama and ROS Jazzy. No Rust rewrite; user's focus is functionality and simplicity."
+    },
+    {
+      "id": "authority",
+      "requirement": "Only AULO-LLM modifications. Do not alter development/main; no paid inference APIs, no LLM motor velocity, no ground-truth world semantics. User explicitly deleted Unlazy; never apply it."
+    },
+    {
+      "id": "hmi",
+      "requirement": "Preserve GIPAR operation/panorama style. Simple circle/arrow graph with actual runtime states. Detections must belong to the displayed RGB frame and distinguish hypotheses from measured evidence."
+    }
+  ]
+}

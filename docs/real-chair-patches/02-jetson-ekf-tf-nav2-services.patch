@@ -1,0 +1,453 @@
+diff --git a/nara-main/Jetson/Container/Zed 2i/Dockerfile b/nara-main/Jetson/Container/Zed 2i/Dockerfile
+index a4583a5..758934f 100644
+--- a/nara-main/Jetson/Container/Zed 2i/Dockerfile	
++++ b/nara-main/Jetson/Container/Zed 2i/Dockerfile	
+@@ -14,7 +14,8 @@ RUN sudo dpkg -i /tmp/ros2-apt-source.deb && \
+ 
+ WORKDIR /home/Zed/src
+ 
+-RUN git clone https://github.com/stereolabs/zed-ros2-wrapper.git
++# Fixa a tag compatível com ZED SDK 5.1 (imagem base) e ROS 2 Humble.
++RUN git clone -b humble-v5.1.0 https://github.com/stereolabs/zed-ros2-wrapper.git
+ 
+ WORKDIR /home/Zed
+ 
+@@ -29,6 +30,13 @@ WORKDIR /home/Zed
+ RUN sudo apt install ros-humble-rosbridge-suite -y && \
+     sudo apt install ros-humble-web-video-server -y
+ 
++# FastDDS só UDPv4 + domínio 77: o main_zed (Humble) conversa com o noblenara
++# (Jazzy) entre containers. Com o transporte SHM padrão a descoberta funciona,
++# mas os dados não passam quando os containers não compartilham /dev/shm.
++COPY fastdds_profile.xml /home/Zed/fastdds_profile.xml
++ENV FASTRTPS_DEFAULT_PROFILES_FILE=/home/Zed/fastdds_profile.xml
++ENV ROS_DOMAIN_ID=77
++
+ # Sourcing the environment
+ RUN echo "source /opt/ros/humble/setup.bash" >> /root/.bashrc && \
+     echo "source /home/Zed/install/setup.bash" >> /root/.bashrc
+diff --git a/nara-main/Jetson/Container/Zed 2i/fastdds_profile.xml b/nara-main/Jetson/Container/Zed 2i/fastdds_profile.xml
+new file mode 100644
+index 0000000..4d3a443
+--- /dev/null
++++ b/nara-main/Jetson/Container/Zed 2i/fastdds_profile.xml	
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="UTF-8" ?>
++<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles" >
++    <transport_descriptors>
++        <transport_descriptor>
++            <transport_id>CustomUdpTransport</transport_id>
++            <type>UDPv4</type>
++        </transport_descriptor>
++    </transport_descriptors>
++
++    <participant profile_name="participant_profile" is_default_profile="true">
++        <rtps>
++            <userTransports>
++                <transport_id>CustomUdpTransport</transport_id>
++            </userTransports>
++
++            <useBuiltinTransports>false</useBuiltinTransports>
++        </rtps>
++    </participant>
++</profiles>
+\ No newline at end of file
+diff --git a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/ekf.yaml b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/ekf.yaml
+index bef13c3..63a72cb 100644
+--- a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/ekf.yaml
++++ b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/ekf.yaml
+@@ -25,8 +25,11 @@ ekf_filter_node:
+ 
+     imu0: /noblenara/imu/data  
+     # Ordem da Matriz: [x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az]
++    # Yaw ABSOLUTO desligado: o MPU6050 não tem magnetômetro e o ESP32 não
++    # preenche orientation (orientation_covariance[0] = -1). Fundir esse campo
++    # vazio prende/derruba o yaw do EKF. Só a taxa de giro (vyaw) é fundida.
+     imu0_config: [false, false, false,
+-                  false, false, true,    # Lê yaw absoluto
++                  false, false, false,   # yaw absoluto: NÃO fundir (sem magnetômetro)
+                   false, false, false,
+                   false, false, true,    # Lê velocidade angular (vyaw)
+                   false, false, false]
+diff --git a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/laser_filter.yaml b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/laser_filter.yaml
+index e0456a1..d15f7e5 100644
+--- a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/laser_filter.yaml
++++ b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/laser_filter.yaml
+@@ -5,10 +5,13 @@ scan_to_scan_filter_chain:
+       type: laser_filters/LaserScanBoxFilter
+       params:
+         box_frame: robot_footprint
+-        min_x: -0.20 # Comprimento
+-        max_x: 0.85
++        # Caixa = footprint do nav2_params.yaml / nara_safety.py (-0.21..0.97 x
++        # -0.33..0.42). Se a caixa for menor que o footprint, o apoio de pés e o
++        # joystick viram obstáculo DENTRO do footprint e o Nav2 nunca planeja.
++        min_x: -0.21 # Comprimento
++        max_x: 0.97
+         min_y: -0.35 # Largura
+-        max_y: 0.35
++        max_y: 0.42
+         min_z: -0.1
+         max_z: 1.0
+         invert: false # False = remove o que está DENTRO da caixa
+\ No newline at end of file
+diff --git a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/nav2_params.yaml b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/nav2_params.yaml
+index 66cf7f9..da525e5 100644
+--- a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/nav2_params.yaml
++++ b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/nav2_params.yaml
+@@ -33,6 +33,9 @@ bt_navigator:
+   ros__parameters:
+     use_sim_time: false
+     odom_topic: "/odometry/filtered"
++    # Behavior Trees sem <BackUp/> (instaladas via CMakeLists.txt em share/smartwheelchair/config):
++    default_nav_to_pose_bt_xml: "/noblenara_ws/install/smartwheelchair/share/smartwheelchair/config/navigate_to_pose_no_backup.xml"
++    default_nav_through_poses_bt_xml: "/noblenara_ws/install/smartwheelchair/share/smartwheelchair/config/navigate_through_poses_no_backup.xml"
+  
+ # Criadores dos mapas de custo
+ global_costmap:
+@@ -42,7 +45,9 @@ global_costmap:
+       global_frame: map
+       robot_base_frame: robot_footprint
+       resolution: 0.05
+-      footprint: "[[-0.2, -0.3], [-0.2, 0.3], [0.85, 0.3], [0.85, -0.3]]"
++      # Footprint medido no URDF (eixo de tração robot_footprint), igual ao
++      # FOOTPRINT = (-.21, .97, -.33, .42) do nara_safety.py da HMI.
++      footprint: "[[-0.21, -0.33], [-0.21, 0.42], [0.97, 0.42], [0.97, -0.33]]"
+       footprint_padding: 0.05
+  
+       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+@@ -83,7 +88,7 @@ local_costmap:
+       resolution: 0.05
+       rolling_window: true
+  
+-      footprint: "[[-0.2, -0.3], [-0.2, 0.3], [0.85, 0.3], [0.85, -0.3]]"
++      footprint: "[[-0.21, -0.33], [-0.21, 0.42], [0.97, 0.42], [0.97, -0.33]]"
+       footprint_padding: 0.05
+  
+       update_frequency: 10.0
+@@ -152,9 +157,9 @@ controller_server:
+       time_steps: 40          
+       model_dt: 0.05
+       batch_size: 300
+-      vx_max: 1.0
++      vx_max: 0.35            # = MAX_LINEAR_VEL_MPS do firmware (teto físico no ESP32)
+       vx_min: 0.0             # Proíbe qualquer movimento de ré
+-      wz_max: 0.8
++      wz_max: 0.50            # = MAX_ANGULAR_VEL_RADPS do firmware
+       motion_model: "DiffDrive"
+  
+       critics: ["CostCritic", "PathAlignCritic", "PathFollowCritic", "GoalCritic", "GoalAngleCritic", "PreferForwardCritic"]
+@@ -188,12 +193,14 @@ behavior_server:
+   ros__parameters:
+     use_sim_time: false
+     robot_base_frame: "robot_footprint"
+-    behavior_plugins: ["spin", "backup", "drive_on_heading", "wait"]
+- 
++    # "backup" removido: sem sensor traseiro (encosto oclui o RPLiDAR 2D e a ZED
++    # olha para frente), qualquer recuperação de ré entraria às cegas no cone cego.
++    behavior_plugins: ["spin", "drive_on_heading", "wait"]
++    max_rotational_vel: 0.50  # = MAX_ANGULAR_VEL_RADPS do firmware
++    min_rotational_vel: 0.20
++
+     spin:
+       plugin: "nav2_behaviors::Spin"
+-    backup:
+-      plugin: "nav2_behaviors::BackUp"
+     drive_on_heading:
+       plugin: "nav2_behaviors::DriveOnHeading"
+     wait:
+@@ -218,9 +225,13 @@ collision_monitor:
+  
+     polygons: ["SlowDown", "Stop"]
+  
++    # Polígonos no lugar dos círculos de 0.6/0.4 m: centrados no eixo de tração,
++    # os círculos ficavam DENTRO da cadeira (frente em 0.97 m) e nunca viam nada
++    # à frente do apoio de pés. Stop = footprint + 0.20 m na frente e 0.10 m nos
++    # lados/trás; SlowDown = footprint + 0.50 m na frente e 0.20 m nos lados/trás.
+     SlowDown:
+-      type: "circle"
+-      radius: 0.6
++      type: "polygon"
++      points: "[[-0.31, -0.53], [-0.31, 0.62], [1.47, 0.62], [1.47, -0.53]]"
+       action_type: "slowdown"
+       slowdown_ratio: 0.8
+       min_points: 4
+@@ -228,8 +239,8 @@ collision_monitor:
+       enabled: True
+  
+     Stop:
+-      type: "circle"
+-      radius: 0.4
++      type: "polygon"
++      points: "[[-0.26, -0.43], [-0.26, 0.52], [1.17, 0.52], [1.17, -0.43]]"
+       action_type: "stop"
+       min_points: 4
+       visualize: True
+@@ -243,6 +254,6 @@ lifecycle_manager_navigation:
+     node_names:
+       - controller_server
+       - planner_server
+-      - bt_navigator
+       - behavior_server
+-      - collision_monitor
+\ No newline at end of file
++      - collision_monitor
++      - bt_navigator
+\ No newline at end of file
+diff --git a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/navigate_through_poses_no_backup.xml b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/navigate_through_poses_no_backup.xml
+new file mode 100644
+index 0000000..82d6df4
+--- /dev/null
++++ b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/navigate_through_poses_no_backup.xml
+@@ -0,0 +1,50 @@
++<!--
++  Behavior Tree de navegação por múltiplas poses para a cadeira física NARA (ROS 2 Jazzy):
++  idêntica à navigate_through_poses_w_replanning_and_recovery.xml oficial, porém SEM <BackUp/>.
++-->
++<root BTCPP_format="4" main_tree_to_execute="MainTree">
++  <BehaviorTree ID="MainTree">
++    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
++      <PipelineSequence name="NavigateWithReplanning">
++        <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
++        <PlannerSelector selected_planner="{selected_planner}" default_planner="GridBased" topic_name="planner_selector"/>
++        <RateController hz="0.333">
++          <RecoveryNode number_of_retries="1" name="ComputePathThroughPoses">
++            <ReactiveSequence>
++              <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.7"/>
++              <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="{selected_planner}" error_code_id="{compute_path_error_code}"/>
++            </ReactiveSequence>
++            <Sequence>
++              <WouldAPlannerRecoveryHelp error_code="{compute_path_error_code}"/>
++              <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
++            </Sequence>
++          </RecoveryNode>
++        </RateController>
++        <RecoveryNode number_of_retries="1" name="FollowPath">
++          <FollowPath path="{path}" controller_id="{selected_controller}" error_code_id="{follow_path_error_code}"/>
++          <Sequence>
++            <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
++            <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
++          </Sequence>
++        </RecoveryNode>
++      </PipelineSequence>
++      <Sequence>
++        <Fallback>
++          <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
++          <WouldAPlannerRecoveryHelp error_code="{compute_path_error_code}"/>
++        </Fallback>
++        <ReactiveFallback name="RecoveryFallback">
++          <GoalUpdated/>
++          <RoundRobin name="RecoveryActions">
++            <Sequence name="ClearingActions">
++              <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
++              <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
++            </Sequence>
++            <Spin spin_dist="1.57" error_code_id="{spin_error_code}"/>
++            <Wait wait_duration="5.0"/>
++          </RoundRobin>
++        </ReactiveFallback>
++      </Sequence>
++    </RecoveryNode>
++  </BehaviorTree>
++</root>
+diff --git a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/navigate_to_pose_no_backup.xml b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/navigate_to_pose_no_backup.xml
+new file mode 100644
+index 0000000..a612ce7
+--- /dev/null
++++ b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/config/navigate_to_pose_no_backup.xml
+@@ -0,0 +1,49 @@
++<!--
++  Behavior Tree de navegação até pose para a cadeira física NARA (ROS 2 Jazzy):
++  idêntica à navigate_to_pose_w_replanning_and_recovery.xml oficial, porém SEM a
++  ação <BackUp/> na recuperação (o encosto oclui o RPLiDAR 2D traseiro e a ZED 2i
++  aponta apenas para frente; ré autônoma no cone cego é proibida).
++-->
++<root BTCPP_format="4" main_tree_to_execute="MainTree">
++  <BehaviorTree ID="MainTree">
++    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
++      <PipelineSequence name="NavigateWithReplanning">
++        <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
++        <PlannerSelector selected_planner="{selected_planner}" default_planner="GridBased" topic_name="planner_selector"/>
++        <RateController hz="1.0">
++          <RecoveryNode number_of_retries="1" name="ComputePathToPose">
++            <ComputePathToPose goal="{goal}" path="{path}" planner_id="{selected_planner}" error_code_id="{compute_path_error_code}"/>
++            <Sequence>
++              <WouldAPlannerRecoveryHelp error_code="{compute_path_error_code}"/>
++              <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
++            </Sequence>
++          </RecoveryNode>
++        </RateController>
++        <RecoveryNode number_of_retries="1" name="FollowPath">
++          <FollowPath path="{path}" controller_id="{selected_controller}" error_code_id="{follow_path_error_code}"/>
++          <Sequence>
++            <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
++            <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
++          </Sequence>
++        </RecoveryNode>
++      </PipelineSequence>
++      <Sequence>
++        <Fallback>
++          <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
++          <WouldAPlannerRecoveryHelp error_code="{compute_path_error_code}"/>
++        </Fallback>
++        <ReactiveFallback name="RecoveryFallback">
++          <GoalUpdated/>
++          <RoundRobin name="RecoveryActions">
++            <Sequence name="ClearingActions">
++              <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
++              <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
++            </Sequence>
++            <Spin spin_dist="1.57" error_code_id="{spin_error_code}"/>
++            <Wait wait_duration="5.0"/>
++          </RoundRobin>
++        </ReactiveFallback>
++      </Sequence>
++    </RecoveryNode>
++  </BehaviorTree>
++</root>
+diff --git a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/launch/nav2.launch.py b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/launch/nav2.launch.py
+index 5f152ed..ef013c0 100644
+--- a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/launch/nav2.launch.py
++++ b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/launch/nav2.launch.py
+@@ -96,9 +96,9 @@ def generate_launch_description():
+                             {'node_names': [
+                                 'controller_server',
+                                 'planner_server',
+-                                'bt_navigator',
+                                 'behavior_server',
+                                 'collision_monitor',
++                                'bt_navigator',
+                             ]}],
+             ),
+             
+@@ -117,9 +117,9 @@ def generate_launch_description():
+                                 'amcl',
+                                 'controller_server',
+                                 'planner_server',
+-                                'bt_navigator',
+                                 'behavior_server',
+                                 'collision_monitor',
++                                'bt_navigator',
+                             ]}],
+             )
+             
+diff --git a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/urdf/narawheelchair.xacro b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/urdf/narawheelchair.xacro
+index 9cd48bb..97d4c3a 100644
+--- a/nara-main/Jetson/Container/noblenara/src/smartwheelchair/urdf/narawheelchair.xacro
++++ b/nara-main/Jetson/Container/noblenara/src/smartwheelchair/urdf/narawheelchair.xacro
+@@ -175,6 +175,19 @@
+     </inertial>
+ </link>
+ 
++<!-- IMU MPU6050 (frame_id "imu_link" publicado pelo ESP32 em /noblenara/imu/data).
++     Sem este link o robot_localization descarta a IMU por falta de TF
++     imu_link -> robot_footprint. Para a taxa de giro só a ORIENTAÇÃO importa:
++     confira se X da placa aponta para a frente e Z para cima; se não, corrija rpy. -->
++<link name="imu_link"/>
++
++<!-- ZED 2i: só o link raiz. O zed_wrapper (container main_zed, publish_urdf:=true)
++     publica os filhos zed_camera_center, zed_left_camera_frame e
++     zed_left_camera_frame_optical (zed-ros2-wrapper v5.x / ZED SDK 5.1; em v4.x
++     chamava-se zed_left_camera_optical_frame) a partir de zed_camera_link; NÃO
++     declare esses frames aqui, senão o TF ganha dois pais. -->
++<link name="zed_camera_link"/>
++
+ <joint name="robot_footprint_joint" type="fixed">
+   <origin xyz="0.25395 0 0" rpy="0 0 0" />
+   <parent link="robot_footprint"/>
+@@ -189,6 +202,26 @@
+   <child link="hokuyo_link"/>
+ </joint>
+ 
++<!-- CALIBRAR NA CADEIRA: posição da placa do ESP32/MPU6050 em relação a base_link
++     (base_link fica 0.25395 m à frente do eixo de tração robot_footprint). -->
++<joint name="imu_joint" type="fixed">
++  <origin xyz="0.0 0.0 0.30" rpy="0 0 0" />
++  <parent link="base_link"/>
++  <child link="imu_link"/>
++</joint>
++
++<!-- CALIBRAR NA CADEIRA: centro da ZED 2i em relação a base_link (trena + nível).
++     Valor provisório. Erro aqui desloca toda nuvem de profundidade projetada no
++     mapa; valide com o RViz: o chão em zed_left_camera_frame_optical (v5.x) /
++     zed_left_camera_optical_frame (v4.x) precisa cair em z = 0 de robot_footprint
++     e uma parede a 1.00 m medida com trena precisa aparecer a 1.00 m também no
++     /noblenara/scan_filtered. -->
++<joint name="zed_camera_joint" type="fixed">
++  <origin xyz="0.45 0.0 0.80" rpy="0 0 0" />
++  <parent link="base_link"/>
++  <child link="zed_camera_link"/>
++</joint>
++
+ <joint name="left_wheel_joint" type="continuous">
+   <origin rpy="0 0 0" xyz="-0.25395 0.25952 0.1778"/>
+   <parent link="base_link"/>
+diff --git a/nara-main/Jetson/Services/microros-nara.service b/nara-main/Jetson/Services/microros-nara.service
+index 4f63ba6..ac663b8 100644
+--- a/nara-main/Jetson/Services/microros-nara.service
++++ b/nara-main/Jetson/Services/microros-nara.service
+@@ -1,11 +1,17 @@
+ [Unit]
+ Description=Agente Micro-ROS NARA
+ Requires=docker.service
+-After=docker.service
++After=docker.service nara-time.service
+ 
+ [Service]
+ Type=simple
+-ExecStart=/usr/bin/docker exec noblenara bash -c "source /opt/ros/jazzy/setup.bash && source /microros_ws/install/setup.bash && ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/esp_nara -b 921600"
++# docker exec não roda o entrypoint: ROS_DOMAIN_ID e o perfil FastDDS (UDPv4)
++# precisam ir explícitos. Aguarda nara-time.service para não pular o relógio
++# depois de rmw_uros_sync_session. ExecStartPre/ExecStop limpam o processo de
++# dentro do container (matar o cliente docker exec no host não mata o agente).
++ExecStartPre=-/usr/bin/docker exec noblenara pkill -f micro_ros_agent
++ExecStart=/usr/bin/docker exec -e ROS_DOMAIN_ID=77 -e FASTRTPS_DEFAULT_PROFILES_FILE=/microros_ws/fastdds_profile.xml noblenara bash -c "source /opt/ros/jazzy/setup.bash && source /microros_ws/install/setup.bash && exec ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/esp_nara -b 921600"
++ExecStop=-/usr/bin/docker exec noblenara pkill -f micro_ros_agent
+ Restart=always
+ RestartSec=5
+ 
+diff --git a/nara-main/Jetson/Services/nara-vision.sh b/nara-main/Jetson/Services/nara-vision.sh
+index dcbae94..09312b0 100644
+--- a/nara-main/Jetson/Services/nara-vision.sh
++++ b/nara-main/Jetson/Services/nara-vision.sh
+@@ -54,10 +54,13 @@ echo "/dev/video7 pronto! Aguardando stream estabilizar..."
+ sleep 5
+ 
+ echo "Iniciando no Docker (ROS_DOMAIN_ID=${ROS_DOMAIN_ID_NARA})..."
+-docker exec -e ROS_DOMAIN_ID="${ROS_DOMAIN_ID_NARA}" noblenara bash -c \
++# O Dockerfile copia tablet_cam_node.py para /noblenara_ws/ (WORKDIR), e não
++# para src/smartwheelchair/scripts/. Perfil FastDDS UDPv4 igual ao do agente.
++docker exec -e ROS_DOMAIN_ID="${ROS_DOMAIN_ID_NARA}" \
++  -e FASTRTPS_DEFAULT_PROFILES_FILE=/microros_ws/fastdds_profile.xml noblenara bash -c \
+   'source /opt/ros/jazzy/setup.bash && \
+    [ -f /noblenara_ws/install/setup.bash ] && source /noblenara_ws/install/setup.bash; \
+-   python3 /noblenara_ws/src/smartwheelchair/scripts/tablet_cam_node.py' &
++   python3 /noblenara_ws/tablet_cam_node.py' &
+ 
+ NODE_PID=$!
+ 
+diff --git a/nara-main/Jetson/Services/zed2i-nara.service b/nara-main/Jetson/Services/zed2i-nara.service
+index 2b86d3d..8213d82 100644
+--- a/nara-main/Jetson/Services/zed2i-nara.service
++++ b/nara-main/Jetson/Services/zed2i-nara.service
+@@ -1,11 +1,18 @@
+ [Unit]
+ Description=ZED 2i Camera ROS2 Node NARA
+ Requires=docker.service
+-After=docker.service
++After=docker.service nara-time.service
+ 
+ [Service]
+ Type=simple
+-ExecStart=/usr/bin/docker exec main_zed bash -c "source /opt/ros/humble/setup.bash && source /home/Zed/install/setup.bash && export ROS_DOMAIN_ID=77 && ros2 launch zed_wrapper zed_camera.launch.py camera_model:=zed2i"
++# Perfil UDPv4 vem da imagem (Container/Zed 2i/Dockerfile); recrie o container
++# main_zed depois do rebuild. publish_tf/publish_map_tf:=false: quem publica
++# odom -> robot_footprint é o EKF; o tracking da ZED publicaria um segundo pai
++# para zed_camera_link e quebraria a árvore TF. ExecStartPre/ExecStop limpam
++# processos órfãos dentro do main_zed (que segurariam acesso exclusivo à ZED 2i).
++ExecStartPre=-/usr/bin/docker exec main_zed pkill -f "zed_wrapper|zed_state_publisher"
++ExecStart=/usr/bin/docker exec -e ROS_DOMAIN_ID=77 -e FASTRTPS_DEFAULT_PROFILES_FILE=/home/Zed/fastdds_profile.xml main_zed bash -c "source /opt/ros/humble/setup.bash && source /home/Zed/install/setup.bash && export ROS_DOMAIN_ID=77 && exec ros2 launch zed_wrapper zed_camera.launch.py camera_model:=zed2i publish_tf:=false publish_map_tf:=false"
++ExecStop=-/usr/bin/docker exec main_zed pkill -f "zed_wrapper|zed_state_publisher"
+ Restart=always
+ RestartSec=5
+ 

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "objective": "Improve an existing local ROS 2 NARA wheelchair assistant: model-first Portuguese dialogue with grounded typed tools, low inference latency, event-driven RGB-D perception, YOLO detections visible in HMI, and safe multiview object inspection. Preserve working safety, panorama/login and the Python ROS stack; no paid AI APIs or Unlazy skill.",
+  "stages": [
+    {
+      "id": "cognitive",
+      "depends_on": [],
+      "objective": "Research model-first local natural-language robotic task orchestration, typo-tolerant Portuguese conversation, constrained typed tools grounded in observed doorway/object IDs, short telemetry context, cancellation and asynchronous Nav2 execution. Compare Ollama/Qwen and small local models without replacing ROS safety by an LLM. Seek 10-15 relevant assessed implementation repositories and 10-15 authored guides where useful, inspect behavior-bearing code at full SHAs with license evidence; avoid padding, report actual counts and latency evidence versus estimates. Specifically avoid phrase lookup tables as the primary interpreter and avoid claiming JSON-only generation makes an autoregressive model a JEPA policy."
+    },
+    {
+      "id": "perception",
+      "depends_on": [
+        "cognitive"
+      ],
+      "objective": "Research event-driven RGB-D semantic mapping, lightweight YOLO door/aperture detection and tracking across viewpoints, geometric grounding with depth+TF, reacquisition after occlusion, safe incremental active inspection around an object, and frame-correct visualization of detections in a web camera feed. Inspect ready libraries and ROS2/Nav2 integrations and authored guidance, aiming for 10-15 useful repositories and 10-15 authored files when available. Separate tracker IDs from persistent map identity and object classification from collision safety. Assess sim-to-real limits and tiny custom museum dataset failures; record exact pinned paths, licenses, provider failures and uninspected references. Keep existing React/Three.js HMI and source-free sensor-derived map."
+    }
+  ]
+}

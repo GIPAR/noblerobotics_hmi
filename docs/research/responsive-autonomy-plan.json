@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "objective": "Improve NobleNARA wheelchair HMI responsiveness, grounded long-horizon instruction following and complete sensor-based semantic exploration under limited local compute. Keep ROS2 Jazzy Nav2 SLAM, React GIPAR UI, Qwen local; use existing Antigravity account only for research/conversation. No paid API. Investigate sources and propose measurable changes, never claim universal detection or 50x performance without measurement.",
+  "stages": [
+    {
+      "id": "streaming",
+      "depends_on": [],
+      "objective": "Research ROS camera browser low-latency video transport and responsive telemetry under limited CPU; current React DetectionCamera swaps live MJPEG with annotated snapshots at 2Hz, server does YOLO and RGB-D mapping concurrently on 16GB RAM. Compare keeping MJPEG with frame-bound asynchronous overlays versus WebRTC and compressed image transport, bounded latest-frame buffers, zero backlogs, client throttling, visibility and serialization. Seek 10-15 relevant repositories and 10-15 useful authored guidance where available, inspect behavior-bearing code at SHAs, do not pad; report latency/resource evidence, integration/license tradeoffs."
+    },
+    {
+      "id": "route_missions",
+      "depends_on": [],
+      "objective": "Research grounded long-horizon language navigation: follow corridor then turn through third doorway. Distinguish ordinal along route from image-left-to-right ordering; count stable observed door tracks once, direction/side filters, occluded future doors, loops/revisit, online replanning via Nav2, stale-map rejection and clarification. Current system has typed single action cross_door approach+exit, session dialogue, semantic memory and independent safety. Need robust resumable mission not string templates. Seek 10-15 relevant code repos and authored guidance each if useful, inspect exact source at pinned SHA, rank task fit separately from quality; relate to VLMaps, ConceptGraphs, RAI, behavior trees and topological navigation without assuming their code supports this exact task."
+    },
+    {
+      "id": "semantic_exploration",
+      "depends_on": [],
+      "objective": "Research low-compute YOLO RGB-D 3D object mapping and room exploration coverage without Gazebo ground truth. YOLO alone is not SLAM: fuse depth TF poses, multi-view association, persisted object/portal graph, room labels with confidence and provenance, class/domain limits, synthetic fine-tuning validation. Compare active keyframes, object inspection and frontier exploration budgets with revisit penalties and localization. Seek useful inspected code and 10-15 repositories/authored guides where evidence exists, not padding; record license, compute constraints, failure modes and holdout validation."
+    },
+    {
+      "id": "efficient_dialogue",
+      "depends_on": [],
+      "objective": "Research local compact tool-calling latency under simultaneous ROS vision load: existing Qwen2.5:3b binary route plus typed tool (two calls), 8192 context, 10-message history, Antigravity Flash Low conversational ~9s. Compare single structured decision vs routing, prefix caching, small model candidates, structured mission schemas, bounded context and cancellation without hand-written command tables. Reuse previous job nara-door-dialogue-20261106 retained sources where relevant; previous report failed validation, distinguish code inspection from valid report. Seek useful repositories/skills, actual benchmark protocols, no new paid providers."
+    }
+  ]
+}
