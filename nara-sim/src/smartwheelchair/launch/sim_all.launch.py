@@ -30,7 +30,13 @@ def generate_launch_description():
                 PythonLaunchDescriptionSource([pkg_share, '/launch/noblenara.launch.py']),
                 launch_arguments={'robot_codename': LaunchConfiguration('robot_codename'),
                                   'camera_type': LaunchConfiguration('camera_type'),
-                                  'camera_rate': LaunchConfiguration('camera_rate')}.items()
+                                  'camera_rate': LaunchConfiguration('camera_rate'),
+                                  'occupant':LaunchConfiguration('occupant'),
+                                  'assistance_arm':LaunchConfiguration('assistance_arm'),
+                                  'assistance_gripper':LaunchConfiguration('assistance_gripper'),
+                                  'assistance_depth_camera':LaunchConfiguration('assistance_depth_camera'),
+                                  'camera_height':LaunchConfiguration('camera_height'),
+                                  'camera_pitch':LaunchConfiguration('camera_pitch')}.items()
             )
         ]
     )
@@ -38,9 +44,15 @@ def generate_launch_description():
     return LaunchDescription([
         SetEnvironmentVariable('GZ_IP', os.getenv('GZ_IP', '127.0.0.1')),
         robot_codename_arg,
-        DeclareLaunchArgument('world_file', default_value=PathJoinSubstitution([pkg_share, 'worlds', 'nara_research.world'])),
+        DeclareLaunchArgument('world_file', default_value=os.getenv('NARA_RUNTIME_WORLD_FILE',os.path.join(pkg_share,'worlds','nara_research.world'))),
         DeclareLaunchArgument('camera_type', default_value='rgbd_camera'),
         DeclareLaunchArgument('camera_rate', default_value='15'),
+        DeclareLaunchArgument('occupant', default_value='false'),
+        DeclareLaunchArgument('assistance_arm',default_value='false'),
+        DeclareLaunchArgument('assistance_gripper',default_value='false'),
+        DeclareLaunchArgument('assistance_depth_camera',default_value='false'),
+        DeclareLaunchArgument('camera_height',default_value='1.34'),
+        DeclareLaunchArgument('camera_pitch',default_value='0.0'),
         world_launch,
         spawn_robot
     ])

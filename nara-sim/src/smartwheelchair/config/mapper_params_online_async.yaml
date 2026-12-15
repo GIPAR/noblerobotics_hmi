@@ -16,14 +16,24 @@
     map_frame: map
     base_frame: robot_footprint
     scan_topic: /noblenara/scan_filtered
-    mode: lifelong
+    mode: mapping
 
-    # --- Performance ---
+    # --- Lifelong node depreciation (active under lifelong_slam_toolbox_node) ---
+    lifelong_search_use_tree: false
+    lifelong_minimum_score: 0.1
+    lifelong_iou_match: 0.85
+    lifelong_node_removal_score: 0.04
+    lifelong_overlap_score_scale: 0.06
+    lifelong_constraint_multiplier: 0.08
+    lifelong_nearby_penalty: 0.001
+    lifelong_candidates_scale: 0.03
+
+    # --- Performance & Dynamic Door Clearing ---
     transform_publish_period: 0.02 # 50Hz
-    map_update_interval: 5.0
-    minimum_time_interval: 0.5
+    map_update_interval: 0.5
+    minimum_time_interval: 0.25
     transform_timeout: 0.2
-    tf_buffer_duration: 30.
+    tf_buffer_duration: 30.0
     stack_size_to_use: 40000000
     enable_interactive_mode: true
 
@@ -33,10 +43,19 @@
     map_start_pose: [0.0, 0.0, 0.0]
     map_start_at_dock: true
 
-    minimum_travel_distance: 0.0
-    minimum_travel_heading: 0.0
+    use_scan_matching: true
+    do_loop_closing: true
+    scan_buffer_size: 20
+    scan_buffer_maximum_scan_distance: 10.0
+    minimum_travel_distance: 0.05
+    minimum_travel_heading: 0.05
+
+    # Raise Karto occupancy ratio from sticky 0.10 default so post-opening free
+    # rays clear stale doorway occupancy while static walls remain solid (~1.0).
+    min_pass_through: 2
+    occupancy_threshold: 0.55
 
     resolution: 0.05
-    min_laser_range: 0.2      # Simulação do RPLidar A2M12
-    max_laser_range: 12.0
+    min_laser_range: 0.10
+    max_laser_range: 30.0
     debug_logging: false

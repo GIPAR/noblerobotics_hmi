@@ -1,0 +1,33 @@
+<!-- One continuous observed staged route (used when NARA_HANDLE_NAV_ROUTE_BT is
+     configured for non-study staged profiles; study_avatar_right uses 2-stage
+     handle_alignment.xml + measured FollowPath). Initializes the full HandleExact
+     path, replans outside the final goal cell while dropping passed staging
+     waypoints, and allows one bounded 1 s wait on transient control faults.
+     No grip, door actuation, blind backup/spin, costmap clearing, or consent. -->
+<root BTCPP_format="4" main_tree_to_execute="HandleStagedApproach">
+  <BehaviorTree ID="HandleStagedApproach">
+    <RecoveryNode number_of_retries="1" name="HandleStagedApproachRecovery">
+      <Sequence name="ObservedStagingAndHandle">
+        <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="HandleExact" error_code_id="{compute_path_error_code}"/>
+        <GetPoseFromPath path="{path}" index="-1" pose="{final_goal}"/>
+        <PipelineSequence name="TrackStagedApproachWithGuardedReplanning">
+          <RateController hz="0.5">
+            <Fallback name="ReplanOutsideFinalGoalCell">
+              <GoalReached goal="{final_goal}"/>
+              <ReactiveSequence name="ReplanRemainingWaypoints">
+                <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.25"/>
+                <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="HandleExact" error_code_id="{compute_path_error_code}"/>
+              </ReactiveSequence>
+            </Fallback>
+          </RateController>
+          <FollowPath path="{path}" controller_id="HandleApproach" goal_checker_id="handle_goal_checker"
+                      progress_checker_id="handle_progress_checker" error_code_id="{follow_path_error_code}"/>
+        </PipelineSequence>
+      </Sequence>
+      <Sequence name="BoundedWaitOnTransientControlFault">
+        <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
+        <Wait wait_duration="1.0"/>
+      </Sequence>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

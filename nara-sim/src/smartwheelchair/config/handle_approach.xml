@@ -1,0 +1,22 @@
+<!-- Precision approach with the arm retracted. No door actuation or grasp. -->
+<root BTCPP_format="4" main_tree_to_execute="HandleApproach">
+  <BehaviorTree ID="HandleApproach">
+    <!-- Always initialize a route. Replan while outside the final approach
+         radius, preserving the precise endpoint near the handle: Jazzy Smac
+         returns START when start/goal share a costmap cell. GoalReached here
+         gates REPLANNING only; FollowPath still requires the fine checker. -->
+    <Sequence name="MeasuredHandleApproach">
+      <ComputePathToPose goal="{goal}" path="{path}" planner_id="HandleExact" error_code_id="{compute_path_error_code}"/>
+      <PipelineSequence>
+        <RateController hz="1.0">
+          <Fallback>
+            <GoalReached goal="{goal}"/>
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="HandleExact" error_code_id="{compute_path_error_code}"/>
+          </Fallback>
+        </RateController>
+        <FollowPath path="{path}" controller_id="HandleApproach" goal_checker_id="handle_goal_checker"
+                    progress_checker_id="handle_progress_checker" error_code_id="{follow_path_error_code}"/>
+      </PipelineSequence>
+    </Sequence>
+  </BehaviorTree>
+</root>

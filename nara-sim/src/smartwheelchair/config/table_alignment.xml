@@ -1,0 +1,9 @@
+<root BTCPP_format="4" main_tree_to_execute="TableAlignment">
+  <BehaviorTree ID="TableAlignment">
+    <Sequence>
+      <ComputePathToPose goal="{goal}" path="{path}" planner_id="HandleExact" error_code_id="{compute_path_error_code}"/>
+      <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="table_goal_checker"
+                  progress_checker_id="handle_progress_checker" error_code_id="{follow_path_error_code}"/>
+    </Sequence>
+  </BehaviorTree>
+</root>

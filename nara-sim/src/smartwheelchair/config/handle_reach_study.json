@@ -1,0 +1,18 @@
+{
+  "purpose": "Explicit simulated study-avatar calibration; not human reach validation",
+  "frame": "robot_footprint",
+  "calibration": "Full 25cm vertical approach with sampled arrival envelope; URDF base_link translation x=0.25395. Study mechanism only; final TF/pose/path and contacts must be rechecked.",
+  "lateral_m": 0.57,
+  "forward_m": 0.22,
+  "height_min_m": 0.85,
+  "height_max_m": 1.15,
+  "hand_sides": ["right"],
+  "align_to_surface": true,
+  "arm_model": "study_avatar_right",
+  "base_link_in_footprint_m": [0.25395, 0.0, 0.0],
+  "approach_clearance_m": 0.25,
+  "position_margin_m": 0.02,
+  "yaw_margin_rad": 0.02,
+  "height_margin_m": 0.015,
+  "staging_distance_m": 0.6
+}

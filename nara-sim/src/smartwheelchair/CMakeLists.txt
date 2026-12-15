@@ -37,6 +37,7 @@ install(DIRECTORY
 install(PROGRAMS
   scripts/teleop_keyboard.py
   scripts/nara_session_odometry.py
+  scripts/nara_depth_filter.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

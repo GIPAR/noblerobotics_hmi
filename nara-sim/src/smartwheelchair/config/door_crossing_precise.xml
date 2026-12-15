@@ -1,0 +1,18 @@
+<!-- Dedicated tolerances for aligning at a jamb and clearing the far side. -->
+<root BTCPP_format="4" main_tree_to_execute="PreciseDoorCrossing">
+  <BehaviorTree ID="PreciseDoorCrossing">
+    <Sequence>
+      <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased" error_code_id="{compute_path_error_code}"/>
+      <PipelineSequence>
+        <RateController hz="1.0">
+          <Fallback>
+            <GoalReached goal="{goal}"/>
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased" error_code_id="{compute_path_error_code}"/>
+          </Fallback>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="door_goal_checker"
+                    progress_checker_id="progress_checker" error_code_id="{follow_path_error_code}"/>
+      </PipelineSequence>
+    </Sequence>
+  </BehaviorTree>
+</root>

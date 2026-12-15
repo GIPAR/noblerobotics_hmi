@@ -1,0 +1,26 @@
+<!-- Stage-1 staging alignment with GoalReached replanning guard and one bounded
+     1 s wait recovery on transient control faults. No blind backup/spin,
+     costmap clearing, door actuation, or grasp. -->
+<root BTCPP_format="4" main_tree_to_execute="HandleAlignment">
+  <BehaviorTree ID="HandleAlignment">
+    <RecoveryNode number_of_retries="1" name="HandleAlignmentRecovery">
+      <Sequence name="MeasuredHandleAlignment">
+        <ComputePathToPose goal="{goal}" path="{path}" planner_id="HandleExact" error_code_id="{compute_path_error_code}"/>
+        <PipelineSequence name="AlignWithGuardedReplanning">
+          <RateController hz="0.5">
+            <Fallback name="ReplanOutsideGoalCell">
+              <GoalReached goal="{goal}"/>
+              <ComputePathToPose goal="{goal}" path="{path}" planner_id="HandleExact" error_code_id="{compute_path_error_code}"/>
+            </Fallback>
+          </RateController>
+          <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="table_goal_checker"
+                      progress_checker_id="handle_progress_checker" error_code_id="{follow_path_error_code}"/>
+        </PipelineSequence>
+      </Sequence>
+      <Sequence name="BoundedWaitOnTransientControlFault">
+        <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
+        <Wait wait_duration="1.0"/>
+      </Sequence>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

@@ -1,0 +1,19 @@
+{
+  "devices": [
+    {
+      "id": "laboratory_access",
+      "name": "Acesso automático do laboratório",
+      "room_label": "Sala 103 — Laboratório",
+      "map_pose": {
+        "x": 24.0,
+        "y": 2.3
+      },
+      "target_topic": "/nara_door_lab/laboratory_access/target",
+      "feedback_topic": "/world/nara_door_lab/model/laboratory_access/joint_state",
+      "joint_name": "opening",
+      "open_position": 1.75,
+      "password_hash": "unconfigured"
+    }
+  ],
+  "bindings": {}
+}

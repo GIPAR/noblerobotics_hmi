@@ -1,0 +1,92 @@
+# syntax=docker/dockerfile:1
+# NobleNARA HMI runtime for the real wheelchair (NVIDIA Jetson Orin AGX, linux/arm64).
+#
+# Build (repo root as context, on the Jetson or with buildx/qemu):
+#   docker build --platform linux/arm64 -f nara-sim/docker/Dockerfile.jetson-arm64 -t nara-hmi:jetson-arm64 .
+# Run with ./run_jetson.sh (mounts the repository at /workspace).
+#
+# Lean on purpose: ros-base only (no Gazebo, RViz, desktop-full or simulation packages).
+
+# ---------------------------------------------------------------------------
+# Stage 1: native Rust kernels (nara_fast_core), tuned for Cortex-A78AE
+# ---------------------------------------------------------------------------
+FROM --platform=linux/arm64 rust:1-slim AS fastcore
+WORKDIR /build/nara_fast_core
+ENV CARGO_TARGET_DIR=/tmp/nara_fast_core_arm64_target \
+    RUSTFLAGS="-C target-cpu=cortex-a78ae"
+COPY native/nara_fast_core/Cargo.toml native/nara_fast_core/Cargo.lock ./
+COPY native/nara_fast_core/src ./src
+RUN cargo test --release --locked \
+    && cargo build --release --locked \
+    && install -D -m 0755 /tmp/nara_fast_core_arm64_target/release/libnara_fast_core.so /out/libnara_fast_core.so
+
+# ---------------------------------------------------------------------------
+# Stage 2: ROS 2 Jazzy ros-base runtime (FastAPI gateway + agent + perception)
+# ---------------------------------------------------------------------------
+FROM --platform=linux/arm64 ros:jazzy-ros-base AS runtime
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    ROS_DOMAIN_ID=77 \
+    RMW_IMPLEMENTATION=rmw_fastrtps_cpp \
+    ROS_LOG_DIR=/tmp/roslogs \
+    ROS_HOME=/tmp/.ros
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ros-jazzy-cv-bridge \
+        ros-jazzy-nav2-msgs \
+        ros-jazzy-rtabmap-msgs \
+        ros-jazzy-message-filters \
+        ros-jazzy-sensor-msgs-py \
+        ros-jazzy-tf2-ros-py \
+        ros-jazzy-tf-transformations \
+        ros-jazzy-rmw-fastrtps-cpp \
+        python3-pip \
+        python3-numpy \
+        python3-scipy \
+        python3-opencv \
+        python3-pil \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --break-system-packages --no-cache-dir \
+        fastapi \
+        "uvicorn[standard]" \
+        pydantic \
+        python-multipart \
+        python-dotenv \
+        pymongo \
+        paho-mqtt \
+        websockets \
+        requests \
+        ollama \
+        langgraph \
+        langchain-core \
+        langchain-ollama
+
+# Native kernels outside /workspace so the arm64 build is used even when the
+# repository mount carries an x86_64 libnara_fast_core.so.
+COPY --from=fastcore /out/libnara_fast_core.so /opt/nara/lib/libnara_fast_core.so
+ENV NARA_FAST_CORE_LIB=/opt/nara/lib/libnara_fast_core.so \
+    NARA_ROBOT_PROFILE=real_chair \
+    NARA_USE_SIM_TIME=0 \
+    NARA_SINGLE_LIDAR_360=1 \
+    NARA_ACTUATION_OWNER=base_nav2 \
+    FASTRTPS_DEFAULT_PROFILES_FILE=/workspace/nara-sim/config/dds_udp.xml \
+    PYTHONPATH=/workspace
+
+WORKDIR /workspace
+RUN printf '%s\n' \
+        '#!/bin/bash' \
+        'set -e' \
+        'mkdir -p "${ROS_LOG_DIR:-/tmp/roslogs}" "${ROS_HOME:-/tmp/.ros}"' \
+        'source /opt/ros/jazzy/setup.bash' \
+        'exec "$@"' > /nara_entrypoint.sh \
+    && chmod 0755 /nara_entrypoint.sh
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=40s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:8000/api/health >/dev/null || exit 1
+
+ENTRYPOINT ["/nara_entrypoint.sh"]
+CMD ["python3", "/workspace/backend/app.py", "alfa"]

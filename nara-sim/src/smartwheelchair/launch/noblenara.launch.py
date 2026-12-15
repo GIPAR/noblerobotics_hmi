@@ -2,6 +2,7 @@ import os
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, SetEnvironmentVariable
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command
+from launch.conditions import IfCondition
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
@@ -26,7 +27,17 @@ def generate_launch_description():
         'xacro ', xacro_file,
         ' robot_name:=', robot_codename,
         ' camera_type:=', LaunchConfiguration('camera_type'),
-        ' camera_rate:=', LaunchConfiguration('camera_rate')
+        ' camera_rate:=', LaunchConfiguration('camera_rate'),
+        ' occupant:=', LaunchConfiguration('occupant'),
+        ' assistance_arm:=',LaunchConfiguration('assistance_arm'),
+        ' assistance_gripper:=',LaunchConfiguration('assistance_gripper'),
+        ' assistance_depth_camera:=',LaunchConfiguration('assistance_depth_camera'),
+        ' under_table_depth_camera:=',LaunchConfiguration('under_table_depth_camera'),
+        ' camera_height:=',LaunchConfiguration('camera_height'),
+        ' camera_pitch:=',LaunchConfiguration('camera_pitch'),
+        ' user_camera_rate:=',LaunchConfiguration('user_camera_rate'),
+        ' user_camera_width:=',LaunchConfiguration('user_camera_width'),
+        ' user_camera_height:=',LaunchConfiguration('user_camera_height')
     ])
     
     # Setup do Filtro de Laser
@@ -109,9 +120,41 @@ def generate_launch_description():
         DeclareLaunchArgument('robot_codename', default_value='alfa'),
         DeclareLaunchArgument('camera_type', default_value='rgbd_camera', choices=['camera', 'rgbd_camera']),
         DeclareLaunchArgument('camera_rate', default_value='15'),
+        DeclareLaunchArgument('occupant', default_value='false'),
+        DeclareLaunchArgument('assistance_arm',default_value='false'),
+        DeclareLaunchArgument('assistance_gripper',default_value='false'),
+        DeclareLaunchArgument('assistance_depth_camera',default_value='false'),
+        DeclareLaunchArgument('under_table_depth_camera',default_value='false'),
+        DeclareLaunchArgument('camera_height',default_value='1.34'),
+        DeclareLaunchArgument('camera_pitch',default_value='0.0'),
+        DeclareLaunchArgument('user_camera_rate',default_value='10'),
+        DeclareLaunchArgument('user_camera_width',default_value='480'),
+        DeclareLaunchArgument('user_camera_height',default_value='360'),
         robot_state_publisher_node,
         spawn_entity,
         bridge,
+        Node(package='ros_gz_bridge',executable='parameter_bridge',
+             condition=IfCondition(LaunchConfiguration('assistance_depth_camera')),
+             name='assistance_depth_bridge',arguments=[
+                ['/noblenara/',robot_codename,'/assistance_depth/image@sensor_msgs/msg/Image[gz.msgs.Image'],
+                ['/noblenara/',robot_codename,'/assistance_depth/depth_image@sensor_msgs/msg/Image[gz.msgs.Image'],
+                ['/noblenara/',robot_codename,'/assistance_depth/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo']],
+             output='screen'),
+        Node(package='ros_gz_bridge',executable='parameter_bridge',
+             condition=IfCondition(LaunchConfiguration('under_table_depth_camera')),
+             name='knee_depth_bridge',arguments=[
+                ['/noblenara/',robot_codename,'/knee_depth/image@sensor_msgs/msg/Image[gz.msgs.Image'],
+                ['/noblenara/',robot_codename,'/knee_depth/depth_image@sensor_msgs/msg/Image[gz.msgs.Image'],
+                ['/noblenara/',robot_codename,'/knee_depth/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo']],
+             output='screen'),
+        Node(package='ros_gz_bridge',executable='parameter_bridge',
+             condition=IfCondition(LaunchConfiguration('assistance_arm')),
+             name='occupant_arm_bridge',arguments=[
+                ['/noblenara/',robot_codename,'/occupant_arm/wrench@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench'],
+                *[['/noblenara/',robot_codename,'/occupant_arm/'+name+'/target@std_msgs/msg/Float64]gz.msgs.Double']
+                  for name in ('occupant_shoulder_yaw','occupant_shoulder_pitch','occupant_elbow','occupant_wrist_pitch','occupant_front_clamp','occupant_back_clamp')],
+                *[['/noblenara/',robot_codename,'/occupant_arm/'+name+'_finger/contact@ros_gz_interfaces/msg/Contacts[gz.msgs.Contacts']
+                  for name in ('front','back')]],output='screen'),
         Node(package='smartwheelchair', executable='nara_session_odometry.py',
              namespace=['noblenara/', robot_codename],parameters=[{'use_sim_time':True}],output='screen'),
         laser_filter_node
