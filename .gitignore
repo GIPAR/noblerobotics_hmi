@@ -11,6 +11,7 @@ nara-sim/install/
 nara-sim/log/
 nara-sim/evidence/
 nara-sim/models/*.onnx
+nara-sim/models/*.pt
 .env
 backend/credenciais.env
 
@@ -19,6 +20,8 @@ backend/credenciais.env
 /.claude/
 /.vscode/
 /.impeccable/
+/.serena/
+/.unlazy/
 /CLAUDE.md
 /.mcp.example.json
 /.graphifyignore
@@ -49,3 +52,20 @@ backend/credenciais.env
 /docs/revisao-2026-10-16/relatorio.html
 /docs/revisao-2026-10-16/relatorio.pdf
 data/hmi/
+models/
+
+# Compiled native binaries and heavy regeneratable fine-tuning corpora (>5 MB / zips)
+native/nara_fast_core/*.so
+native/nara_fast_core/target/
+data/finetune/nara_pilot_sft_train.jsonl
+data/finetune/nara_pilot_sft_val.jsonl
+data/finetune/nara_pilot_dpo_train.jsonl
+data/finetune/v2_blackwell/sft_train.jsonl
+data/finetune/v2_blackwell/sft_val.jsonl
+data/finetune/v2_blackwell/dpo_curated.jsonl
+data/finetune/v2_blackwell/hard_mining_pool.jsonl
+data/finetune/v3_closed_loop/sft_train.jsonl
+data/finetune/v3_closed_loop/sft_val.jsonl
+data/finetune/v3_closed_loop/dpo_curated.jsonl
+data/finetune/v3_closed_loop/hard_mining_pool.jsonl
+data/finetune/**/*.zip
