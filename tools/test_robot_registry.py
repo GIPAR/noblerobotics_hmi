@@ -2,6 +2,7 @@
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 TEMP = tempfile.TemporaryDirectory()
@@ -17,6 +18,9 @@ from backend import robots
 
 class RegistryTests(unittest.TestCase):
     def setUp(self):
+        # pytest may import the gateway/auth before this module. Bind the test
+        # store explicitly instead of relying on import order and env caching.
+        store=patch.object(robots,'DATA_ROOT',Path(TEMP.name));store.start();self.addCleanup(store.stop)
         path = Path(TEMP.name) / 'robots.json'
         if path.exists(): path.unlink()
         app = FastAPI()
