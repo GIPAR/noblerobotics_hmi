@@ -1105,12 +1105,14 @@ class NaraRosNode(Node):
                     t_done = time.monotonic()
                 if last_publish_at is not None:
                     gap_s = t_done - last_publish_at
-                    self._record_lease_gap_ms(
-                        gap_s * 1000.0,
-                        publish_ms=(t_done - t_locked) * 1000.0,
-                        lock_wait_ms=(t_locked - t_pre_lock) * 1000.0,
-                        sleep_overshoot_ms=sleep_overshoot_ms,
-                    )
+                    recorder = getattr(self, '_record_lease_gap_ms', None)
+                    if callable(recorder):
+                        recorder(
+                            gap_s * 1000.0,
+                            publish_ms=(t_done - t_locked) * 1000.0,
+                            lock_wait_ms=(t_locked - t_pre_lock) * 1000.0,
+                            sleep_overshoot_ms=sleep_overshoot_ms,
+                        )
                     if gap_s > 0.50 and (t_done - last_warn_at) >= 5.0:
                         last_warn_at = t_done
                         try:
