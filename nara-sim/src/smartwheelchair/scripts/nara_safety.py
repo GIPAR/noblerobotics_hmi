@@ -4,57 +4,77 @@ Footprint medido no URDF NARA, expresso no eixo de tração robot_footprint.
 Não é uma garantia de tempo real nem substitui um freio embarcado.
 """
 import math
+from pathlib import Path
+import sys
 import numpy as np
 
-FOOTPRINT = (-.21, .97, -.33, .42)
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+if (_REPO_ROOT / 'core' / 'fast_kernels.py').is_file() and str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-def swept_collision(points, linear, angular, horizon=1.2, margin=.12):
+try:
+    from core import fast_kernels as _fast_kernels
+    from core.fast_kernels import _py_swept_box_collision
+except ImportError:
+    _fast_kernels = None
+    _py_swept_box_collision = None
+
+FOOTPRINT = (-.21, .97, -.33, .42)
+SAFETY_MARGIN = .12
+
+def limit_velocity(points,linear,angular):
+    """Preserve safe commands, or slow a fully rechecked swept trajectory.
+
+    Both the gateway and the independent final writer apply this same check.
+    This never bypasses sensor freshness or an emergency latch at either caller.
+    """
+    if not swept_collision(points,linear,angular):return linear,angular,'clear'
+    if math.isfinite(linear) and linear<0 and angular==0:
+        slow=max(linear,-.08)
+        if not swept_collision(points,slow,0.):return slow,0.,'slow_reverse'
+    if math.isfinite(linear) and math.isfinite(angular):
+        # Scale BOTH components: no new turn, direction or curvature. Keep
+        # the same body, margin and full horizon. A violation at t=0 cannot
+        # become free by reducing speed; only an anticipated collision can.
+        for factor in (.5,.25,.125):
+            v,w=float(linear*factor),float(angular*factor)
+            if abs(v)<.002 and abs(w)<.01:continue
+            if not swept_collision(points,v,w):return v,w,'slow_motion'
+    return 0.,0.,'blocked'
+
+def _finite_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def swept_collision(points, linear, angular, horizon=1.2, margin=SAFETY_MARGIN):
     """Interseção conservadora com a trajetória de um corpo diferencial.
 
     O horizonte cobre reação e frenagem configuradas para baixas velocidades.
     Considera a extensão dianteira da cadeira, marcha à ré e rotação do corpo.
+    Qualquer parâmetro inválido/NaN ou nuvem malformada falha fechado (True).
     """
-    if not all(math.isfinite(v) for v in (linear, angular)):
+    if not all(_finite_number(v) for v in (linear, angular, horizon, margin)):
+        return True
+    if horizon < 0 or margin < 0:
         return True
     if linear == 0 and angular == 0:
         return False
-    points = np.asarray(points, dtype=float).reshape(-1, 2)
-    if not len(points):
-        return False
-    if not np.isfinite(points).all():
+    try:
+        arr = np.asarray(points, dtype=float)
+    except (TypeError, ValueError):
         return True
-    xmin, xmax, ymin, ymax = FOOTPRINT
-    # A point outside this swept bounding circle cannot intersect the body.
-    # Remove distant wall returns before the 25 orientation tests.
-    radius=math.hypot(max(abs(xmin),abs(xmax))+margin,max(abs(ymin),abs(ymax))+margin)+abs(linear)*horizon
-    points=points[np.sum(points*points,axis=1)<=radius*radius]
-    if not len(points):return False
-    def clearance(px,py):
-        return np.hypot(np.maximum(np.maximum(xmin-px,px-xmax),0),
-                        np.maximum(np.maximum(ymin-py,py-ymax),0))
-    initial_clearance=clearance(points[:,0],points[:,1])
-    # A nearby point in the braking margin can deadlock every command at t=0.
-    # Permit only straight, slow egress when actual body clearance >= 2 cm and
-    # every point already in that margin gets monotonically farther away. Never
-    # permit turning out of a margin violation or entering an occupied body.
-    initial_margin=(initial_clearance<margin)
-    egress=angular==0 and abs(linear)<=.10 and np.all(initial_clearance[initial_margin]>=.02)
-    previous_clearance=initial_clearance
-    for t in np.linspace(0, horizon, 25):
-        theta = angular*t
-        if abs(angular) > 1e-6:
-            x = linear/angular*math.sin(theta)
-            y = linear/angular*(1-math.cos(theta))
-        else:
-            x, y = linear*t, 0
-        c, s = math.cos(theta), math.sin(theta)
-        dx, dy = points[:, 0]-x, points[:, 1]-y
-        px, py = c*dx+s*dy, -s*dx+c*dy
-        overlap=(px >= xmin-margin) & (px <= xmax+margin) & (py >= ymin-margin) & (py <= ymax+margin)
-        if np.any(overlap):
-            distances=clearance(px,py)
-            if not egress or np.any(overlap & ~initial_margin) or np.any(distances[initial_margin]<previous_clearance[initial_margin]-1e-6):
-                return True
-            if t>0 and np.any(distances[initial_margin]<=initial_clearance[initial_margin]):return True
-            previous_clearance=distances
-    return False
+    if arr.size == 0:
+        if arr.ndim == 1 or (arr.ndim == 2 and arr.shape[1] == 2):
+            return False
+        return True
+    if arr.ndim != 2 or arr.shape[1] != 2:
+        return True
+    if not np.isfinite(arr).all():
+        return True
+    if _fast_kernels is not None:
+        return _fast_kernels.swept_box_collision(
+            arr, float(linear), float(angular), float(horizon), float(margin), FOOTPRINT
+        )
+    if _py_swept_box_collision is None:
+        return True
+    return _py_swept_box_collision(arr, float(linear), float(angular), float(horizon), float(margin), *FOOTPRINT)

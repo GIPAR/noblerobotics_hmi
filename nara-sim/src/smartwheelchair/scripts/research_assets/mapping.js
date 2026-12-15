@@ -185,7 +185,7 @@
         if(door.kind!=='visual_rgbd_door')continue;
         const roles=memory.regions.flatMap(r=>[(r.entry_portal_ids||[]).includes(door.id)?'entrada de '+r.name:null,(r.exit_portal_ids||[]).includes(door.id)?'saída de '+r.name:null]).filter(Boolean);
         const name='Porta '+door.id.split('-').at(-1);
-        const caption=`${name} · ${door.state==='open'?'aberta':door.state==='closed'?'fechada':'estado incerto'} · largura medida ${door.width_m.toFixed(2)} m · ${door.observed_crossings||0} travessias. ${roles.join('; ')||'Vista, ainda sem travessia registrada'}.`;
+        const caption=`${name} · estado da folha não confirmado · largura estimada ${door.width_m.toFixed(2)} m · ${door.observed_crossings||0} travessias. ${roles.join('; ')||'Vista, ainda sem travessia registrada'}.`;
         const marker=labeledPin(door.x,door.y,0,2.3,name,0x67e8f9,.11,'door');
         marker.traverse(child=>child.userData={doorId:door.id,caption,captureId:door.evidence_ids?.at(-1)});doorGroup.add(marker);
       }

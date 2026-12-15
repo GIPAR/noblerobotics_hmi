@@ -15,6 +15,33 @@ import requests
 from nara_safety import FOOTPRINT, swept_collision
 
 
+def _node_profile(node):
+    profile = getattr(node, 'runtime_profile', None)
+    if profile is None or not isinstance(getattr(profile, 'mode', None), str):
+        return None
+    return profile
+
+
+def _may_publish_cmd(node) -> bool:
+    profile = _node_profile(node)
+    if profile is None:
+        return os.getenv('NARA_SHADOW_MODE', '').strip().lower() not in {'1', 'true', 'yes', 'on'}
+    raw = getattr(profile, 'may_publish_cmd_vel', None)
+    if isinstance(raw, bool):
+        return raw
+    if getattr(profile, 'shadow_mode', True) is not False:
+        return False
+    return getattr(profile, 'actuation_owner', None) == 'safety_bridge'
+
+
+def _base_frame(node) -> str:
+    profile = _node_profile(node)
+    frame = getattr(profile, 'base_frame', None) if profile is not None else None
+    if isinstance(frame, str) and frame:
+        return frame.lstrip('/')
+    return f'noblenara/{node.robot_codename}/robot_footprint'
+
+
 PRIMITIVES = (
     ('forward_egress', .08, 0., 3.),
     ('reverse', -.10, 0., 4.),
@@ -79,13 +106,23 @@ class RecoveryService:
         self.last={'status':'idle','candidates':[]}
 
     def candidates(self):
+        if not _may_publish_cmd(self.node):
+            return []
         with self.node.lock:
             now=time.monotonic()
             scans=getattr(self.node,'safety_rays',{})
             if any(now-self.node.scan_times.get(side,0)>.3 or side not in scans for side in ('front','rear')):
                 return []
             observed_scans=[scans['front'],scans['rear']]
-            points=self.node.obstacle_points['front']+self.node.obstacle_points['rear']
+            raw_front=self.node.obstacle_points.get('front')
+            raw_rear=self.node.obstacle_points.get('rear')
+            parts=[]
+            for raw_side in (raw_front,raw_rear):
+                if raw_side is not None and len(raw_side)>0:
+                    arr=np.asarray(raw_side,dtype=float)
+                    if arr.ndim==2 and arr.shape[1]==2:
+                        parts.append(arr)
+            points=np.vstack(parts) if parts else np.empty((0,2),dtype=float)
         grid,origin,resolution=scan_grid(observed_scans)
         # LiDAR 2D can miss a tabletop/solar panel above its scan plane. RGB-D
         # adds obstacle vetoes at body height; it never clears unknown LiDAR cells.
@@ -96,7 +133,7 @@ class RecoveryService:
             with self.node.mapping.lock:packet=self.node.mapping.packet
             if packet is None or time.monotonic()-packet[-1]>2:return []
             _,depth,k,optical_to_map,stamp,_=packet
-            tf=self.node.mapping.tf.lookup_transform(f'noblenara/{self.node.robot_codename}/robot_footprint',
+            tf=self.node.mapping.tf.lookup_transform(_base_frame(self.node),
                                                      self.node.mapping.fixed_frame,Time(nanoseconds=int(stamp*1e9)))
             matrix=transform_matrix(tf)@optical_to_map
             v,u=np.mgrid[0:depth.shape[0]:12,0:depth.shape[1]:12];z=depth[v,u]
@@ -106,7 +143,8 @@ class RecoveryService:
             xmin,xmax,ymin,ymax=FOOTPRINT
             own=(xyz[:,0]>=xmin)&(xyz[:,0]<=xmax)&(xyz[:,1]>=ymin)&(xyz[:,1]<=ymax)
             objects=xyz[(xyz[:,2]>=.15)&(xyz[:,2]<=1.7)&~own,:2]
-            points=points+objects.tolist()
+            if len(objects)>0:
+                points=np.vstack((points,objects)) if len(points)>0 else objects
             cells=np.floor((objects-np.asarray(origin))/resolution).astype(int)
             cells=cells[(cells>=0).all(1)&(cells<grid.shape[0]).all(1)]
             grid[cells[:,1],cells[:,0]]=100
@@ -114,6 +152,9 @@ class RecoveryService:
         return feasible_candidates(grid,origin,resolution,points)
 
     def run(self,epoch,event,excluded=()):
+        if not _may_publish_cmd(self.node):
+            self.last={'status':'disabled_external_actuation','candidates':[],'selected':None}
+            return False
         if event.is_set() or self.node.stop_requested or epoch!=self.node.motion_epoch:return False
         if self.node.navigation.active:return False
         candidates=[c for c in self.candidates() if c['id'] not in excluded]
@@ -125,7 +166,7 @@ class RecoveryService:
         choice=candidates[0]
         # Capture asynchronously. Recovery uses already available evidence;
         # a new VLM inference must not hold the chair stationary for 12 s.
-        self.node.mapping.observe(self.model_provider())
+        self.node.mapping.request_event('navigation_blocked',f'recovery:{epoch}:{int(time.monotonic()//20)}')
         observation=self.node.mapping.snapshot(1).get('visual_observation')
         evidence=None
         if observation and time.monotonic()-observation.get('received_monotonic',0)<15:
