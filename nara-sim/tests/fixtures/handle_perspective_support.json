@@ -1,0 +1,12 @@
+{
+  "source": "targeted-door-region-20261114/follow-short/background/289.0/packet.npz",
+  "source_sha256": "f0deeeb6ff9165a9f96573360ff9262ed478fcb6ee014addb348b31fb68223a6",
+  "scope": "Recorded simulation RGB-D regression; no simulator oracle supplied to detector",
+  "crop_pixels": [
+    109,
+    0,
+    331,
+    262
+  ],
+  "intrinsics": "principal point translated; depth values unchanged"
+}

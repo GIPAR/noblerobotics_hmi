@@ -1,0 +1,22 @@
+{
+  "provenance": "Recorded Gazebo wrist/contact trace at staged approach23, not synthetic grip confirmation.",
+  "trace_file": "nara-sim/evidence/staged-handle-20261114/attempt-23/grip.trace.json",
+  "source_sha256": "c03054ff08ff52c53ea8d624e8ec19cbc7d892c38a425a24783cea9169a7fbe6",
+  "first_contact": {
+    "at": 21960.003624053,
+    "force_n": 1.3909365259311854,
+    "torque_nm": 0.05931363106389098,
+    "contacts": {
+      "front": {
+        "at": 21959.997700269,
+        "hit": true,
+        "pairs": [
+          [
+            "noblenara/alfa::occupant_front_finger::occupant_front_finger_collision",
+            "gallery_glass::leaf::pull_handle_back_collision"
+          ]
+        ]
+      }
+    }
+  }
+}
