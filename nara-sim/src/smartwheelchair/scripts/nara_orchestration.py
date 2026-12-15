@@ -38,9 +38,16 @@ class GraphRegistry:
                 raise
         return run
 
+    _REDACTED_KEYS = frozenset({
+        'image', 'image_b64', 'user_message', 'response',
+        'user_input', 'final_reply', 'password', 'passwd',
+        'secret', 'token', 'consent_token', 'mission_token',
+        'cookie', 'authorization',
+    })
+
     def record(self,graph,node,status,identifier,state,duration=None):
-        # No tensors, images, robot references or full conversation in telemetry.
-        detail={k:v for k,v in state.items() if isinstance(v,(str,int,float,bool,type(None))) and not k.startswith('_') and k not in {'image','image_b64','user_message','response'}}
+        # No tensors, images, secrets, robot references or full conversation in telemetry.
+        detail={k:v for k,v in state.items() if isinstance(v,(str,int,float,bool,type(None))) and not k.startswith('_') and k.casefold() not in self._REDACTED_KEYS}
         detail={k:(v[:180] if isinstance(v,str) else v) for k,v in detail.items()}
         with self.lock:
             self.sequence+=1
