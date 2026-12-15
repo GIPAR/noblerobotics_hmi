@@ -1,0 +1,21 @@
+[package]
+name = "nara_fast_core"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency native Rust robotics & perception kernels for NobleNARA (x86_64 sim & ARM64 Jetson Orin AGX)"
+license = "MIT"
+
+[lib]
+name = "nara_fast_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Intentionally ZERO external crates so builds run 100% offline in < 2s
+# on both x86_64 simulation hosts and ARM64 NVIDIA Jetson Orin AGX.
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
