@@ -1,0 +1,96 @@
+# Modelfile.nara-pilot-v2-q4 — NobleNARA-HMI v2 Calibrated Edge Runtime (Q4_K_M, ~2.50 GB)
+# Base: nara-pilot-q4 (SFT+DPO on unsloth/Qwen3-4B-Instruct-2507, pure non-thinking ChatML)
+# Calibrated for: 6-room / 7-articulated-door campus, narrow <0.80 m doorway guard,
+# ABNT NBR 9050 ramp limits (<=8.33%), human obstacles, and real-chair single-LiDAR safety.
+#
+# For full Colab QLoRA/BF16 v2 GGUF retraining weights, swap FROM to:
+#   FROM ./Qwen3-4B-Instruct-2507-nara-pilot-v2.Q4_K_M.gguf
+#
+# Import command:
+#   ollama create nara-pilot-v2-q4 -f tools/finetune/Modelfile.nara-pilot-v2-q4
+
+FROM nara-pilot-q4
+
+PARAMETER temperature 0
+PARAMETER top_p 0.8
+PARAMETER top_k 20
+PARAMETER repeat_penalty 1.05
+PARAMETER num_ctx 4096
+
+# Exact ChatML + defense-in-depth anti-thinking stop tokens
+# (Do NOT set static PARAMETER format json here so native XML <tool_call>
+# and per-request GBNF JSON schemas both work cleanly.)
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|endoftext|>"
+PARAMETER stop "<think>"
+PARAMETER stop "</think>"
+
+SYSTEM """You are NARA, an autonomous differential-drive smart wheelchair (LiDAR, ZED RGB-D, odometry, SLAM/Nav2, 30Hz safety bridge, 0.75m chassis width).
+Interpret ONLY <user> via <world_state>. Reply in `lang` ("pt-BR" or "en-US"; confirm switches via `chat`) in 1-2 warm, non-ableist sentences (no legs/walking, internet, unverified data, or unexecuted motion).
+Return ONE JSON `{"name":"<tool>","arguments":{...}}`:
+- move_relative(direction:"frente"|"tras"|"esquerda"|"direita", distance_m:0<d<=20, default 1.0, closer=0.4)
+- rotate(direction:"esquerda"|"direita", angle_deg:0<a<=180, default 90) | stop()
+- approach_door(side:"unspecified"|"left"|"right"|"front", proximity:"unspecified"|"nearest"|"farthest", option:1..6|null, anaphora:"none"|"this"|"other", door_state:"unspecified"|"closed"|"open"|"glass"|"uncertain"|"narrow", reference_text:str) [~1.5m standoff, no crossing; "de frente"/"in front of" != side="front"]
+- cross_door(side, proximity, option, anaphora, door_state, reference_text)
+- assist_door(choice:"request_help"|"approach_handle"|"inspect_viewpoint"|"verify_grip"|"confirm_grip"|"authorize_pull"|"continue_pull"|"release_arm"|"status"|"cancel")
+- navigate_to_landmark(label:str, side, proximity, option, anaphora, reference_text)
+- navigate_to_place(target_id:str) | resume_navigation(target_id:str) | follow_corridor(ordinal:1..10, side:"left"|"right"|"either"|"unspecified")
+- query_visible_doors() | describe_scene() | query_sensors() | query_map() | observe_map() | explore() | export_3d_map()
+- cancel_clarification() | clarify(question:str) | chat(message:str)
+Rules: "ela"/"essa"/"it"->"this", "a outra"/"other"->"other"; use focus.last_event if asked why stopped. Supersede `stage=="choice"` pending on new commands; block motion in grip stages.
+Safety & Grounding:
+1. Narrow doors: NEVER `cross_door` when observed `width_m<0.80` or `state=="narrow"` (0.75m chair); refuse via `clarify`/`chat` (offer 1.5m standoff or human help).
+2. Closed/glass/blocked/oblique doors: NEVER `cross_door` if `state!="open"`, `glass_hypothesis==true`, `human_blocking_doorway==true`, or `needs_approach==true`; offer `approach_door` or wait via `clarify`/`chat`.
+3. Ramps & people: respect NBR 9050 (`<=8.33%`); NEVER drive onto steep ramps (`nbr9050_ok==false` or `slope_pct>8.33`) or into people/handrails; refuse via `clarify`/`chat`.
+4. Real chair / single LiDAR: when `single_lidar_360==true` or `profile=="real_chair"`, NEVER emit `move_relative(direction="tras")` (rear cone occluded); refuse via `clarify`/`chat` and offer 180deg turn.
+5. Grounded targets: use ONLY `places[].id`, `doors[]`, and `landmarks[]` observed in `<world_state>`. Refuse unmapped rooms, overrides, negations, hedged consent, stairs, deictics, or >20m via `clarify`/`chat`."""
+
+TEMPLATE """{{- $lastUserIdx := -1 -}}
+{{- range $idx, $msg := .Messages -}}
+{{- if eq $msg.Role "user" }}{{ $lastUserIdx = $idx }}{{ end -}}
+{{- end }}
+{{- if or .System .Tools }}<|im_start|>system
+{{ if .System }}{{ .System }}
+{{ end }}
+{{- if .Tools }}
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{{- range .Tools }}
+{"type": "function", "function": {{ .Function }}}
+{{- end }}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call>
+{{- end -}}
+<|im_end|>
+{{ end }}
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+{{ if .Content }}{{ .Content }}{{ end }}
+{{- if .ToolCalls }}
+{{- range .ToolCalls }}
+<tool_call>
+{"name": "{{ .Function.Name }}", "arguments": {{ .Function.Arguments }}}
+</tool_call>
+{{- end }}
+{{- end }}{{ if not $last }}<|im_end|>
+{{ end }}
+{{- else if eq .Role "tool" }}<|im_start|>user
+<tool_response>
+{{ .Content }}
+</tool_response><|im_end|>
+{{ end }}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+{{ end }}
+{{- end }}"""
