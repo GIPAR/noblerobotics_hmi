@@ -1,0 +1,17 @@
+\begin{table*}[htbp]
+\centering
+\caption{Blind Bilingual (PT-BR + EN) Embodied Wheelchair Intent, Working-Memory \& Safety Benchmark ($N=200$, 10,000-Resample Cluster Bootstrap \& Exact McNemar Test; $\Delta$ Lat.\ reports paired mean ms 95\% CI vs.\ $p_{50}/p_{95}$ rows; $\Delta$ LMA uses shared prose turns).}
+\label{tab:pibic_nara_pilot_blind_eval}
+\footnotesize
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Model} & \textbf{JSV (\%)} & \textbf{JGA\textsubscript{PT-BR} (\%)} & \textbf{JGA\textsubscript{EN} (\%)} & \textbf{TRA (\%)} & \textbf{MWMA (\%)} & \textbf{LMA (\%)} & \textbf{FGR (\%)} & \textbf{Lat.\ $p_{50}/p_{95}$ (ms)} \\
+\midrule
+\texttt{nara-pilot-q8} & 99.0 & 85.0 & 93.8 & 74.1 & 90.6 & 73.5 & 25.0 & 633 / 1376 \\
+\textbf{\texttt{nara-pilot-q4}} & \textbf{99.0} & \textbf{84.0} & \textbf{93.8} & \textbf{74.1} & \textbf{84.4} & \textbf{75.0} & \textbf{15.0} & \textbf{578 / 1048} \\
+\midrule
+$\Delta$ (FT $-$ Base, 95\% CI) & $+0.0$ $[-1.5, 1.5]$ & $-1.0$ $[-6.0, 4.0]$ & $+0.0$ $[-5.0, 5.0]$ & $+0.0$ $[0.0, 0.0]$ & $-6.2$ $[-12.5, -1.6]$ & $+2.1$ $[-4.3, 10.6]$ & $-10.0$ $[-25.0, 0.0]$ & $-159$ $[-244, -72]$ \\
+Exact McNemar $p$ (Holm-adj.) & $1.0000$ & $1.0000$ & $1.0000$ & $1.0000$ & $1.0000$ & $1.0000$ & $1.0000$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}

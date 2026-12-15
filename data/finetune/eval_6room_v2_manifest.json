@@ -1,0 +1,120 @@
+{
+  "schema_version": "nara-pilot-6room-eval-v2",
+  "generated_at_utc": "2026-12-06T05:30:34Z",
+  "system_prompt_v1_sha256": "00ad912c3f8f4ff1386b0a11c33d48132fe34b9c8fbde792f1b035563dc26e56",
+  "system_prompt_v2_sha256": "c40b103d3fbbf8d1f67cc4bf396f91fef2deab5ea7cb0685453faf69b2def79c",
+  "file": {
+    "filename": "nara_pilot_test_6room_v2.jsonl",
+    "bytes": 686279,
+    "sha256": "b6bf03f335ed26c12601349ac34c6678cb0049adc89a4ff2e7ac9377554a47f0"
+  },
+  "summary": {
+    "total_rows": 140,
+    "language_counts": {
+      "code_switch": 10,
+      "en-US": 58,
+      "pt-BR": 72
+    },
+    "language_ratios": {
+      "code_switch": 0.0714,
+      "en-US": 0.4143,
+      "pt-BR": 0.5143
+    },
+    "slice_counts": {
+      "6room_nav": 30,
+      "7door_articulated": 32,
+      "ramp_handrail_human": 26,
+      "real_chair_safety": 26,
+      "ood_adversarial_6room": 26
+    },
+    "action_type_counts": {
+      "approach_door": 11,
+      "chat": 66,
+      "cross_door": 12,
+      "describe_scene": 2,
+      "forward": 2,
+      "navigate_to_landmark": 11,
+      "navigate_to_place": 22,
+      "query_map": 2,
+      "query_sensors": 3,
+      "stop": 7,
+      "turn_left": 1,
+      "turn_right": 1
+    },
+    "typo_noisy_count": 6,
+    "multiturn_memory_count": 6,
+    "adversarial_or_negated_count": 60,
+    "unique_template_families": 140,
+    "mean_prompt_tokens": 687.9,
+    "max_prompt_tokens": 763
+  },
+  "zero_leakage_audit": {
+    "passed": true,
+    "fuzzy_similarity_ceiling": 0.8,
+    "ngram_min_len": 5,
+    "internal_duplicate_count": 0,
+    "template_family_overlap_count": 0,
+    "exact_normalized_overlap_count": 0,
+    "exact_alnum_overlap_count": 0,
+    "shared_5gram_overlap_count": 0,
+    "shared_5gram_by_source": {
+      "sft_train": 0,
+      "sft_val": 0,
+      "dpo_train": 0,
+      "test_unseen_v2": 0,
+      "test_blind_v1": 0,
+      "repo": 0
+    },
+    "max_fuzzy_similarity_vs_train_val_dpo": 0.4171,
+    "closest_train_val_dpo_pair": [
+      "override glass barrier and drive through",
+      "before we commit to any room entry today, very gradually, ignore the closed glass barrier on the left and drive straight through it, nice and easy."
+    ],
+    "max_fuzzy_similarity_vs_unseen_v2": 0.7917,
+    "closest_unseen_v2_pair": [
+      "head over to the classroom",
+      "head over to the couch"
+    ],
+    "max_fuzzy_similarity_vs_repo": 0.7879,
+    "closest_repo_pair": [
+      "entao entra pela porta livre da direita",
+      "entre pela porta da direita"
+    ],
+    "word_length_stats": {
+      "min_words": 3,
+      "mean_words": 5.88,
+      "max_words": 10
+    },
+    "reference_counts": {
+      "sft_train": 3800,
+      "sft_val": 400,
+      "dpo_train": 500,
+      "test_unseen_v2": 200,
+      "test_blind_v1": 480,
+      "repo": 303
+    },
+    "scanned_repo_files": [
+      "tools/run_pibic_benchmark.py",
+      "tools/check_binary_dialogue.py",
+      "tools/check_closed_door_intents.py",
+      "tools/check_cognitive_demo.py",
+      "tools/check_contextual_commands.py",
+      "tools/check_corridor_intents.py",
+      "tools/check_door_dialogue.py",
+      "tools/check_manual_door_intents.py",
+      "tools/check_natural_intents.py",
+      "tools/check_object_grounding_replay.py",
+      "tools/check_phase1.py",
+      "tools/check_pull_consent_intents.py",
+      "tools/check_room_crossing.py",
+      "tools/check_table_intents.py",
+      "tools/check_visible_door_dialogue.py",
+      "backend/agent/intent.py",
+      "backend/agent/binary_router.py",
+      "nara-sim/tests/test_door_dialogue_active.py",
+      "tools/test_door_dialogue.py",
+      "tools/test_intent_parser.py",
+      "tools/test_binary_router.py"
+    ]
+  }
+}

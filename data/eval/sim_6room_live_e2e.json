@@ -1,0 +1,478 @@
+{
+  "gazebo_6room_live": {
+    "passed": true,
+    "mode": "live_gazebo",
+    "checked_at": "2026-12-06T06:02:38.048844Z",
+    "elapsed_s": 4.45,
+    "world_metadata": {
+      "passed": true,
+      "errors": [],
+      "area_m2": 1008,
+      "extent_m": [
+        36,
+        28
+      ],
+      "rooms_count": 6,
+      "rooms": [
+        {
+          "code": "101",
+          "name": "Sala de aula",
+          "center": [
+            0,
+            8
+          ]
+        },
+        {
+          "code": "102",
+          "name": "Cozinha / Copa",
+          "center": [
+            12,
+            8
+          ]
+        },
+        {
+          "code": "103",
+          "name": "Laboratório GIPAR",
+          "center": [
+            24,
+            8
+          ]
+        },
+        {
+          "code": "104",
+          "name": "Convivência",
+          "center": [
+            0,
+            -8
+          ]
+        },
+        {
+          "code": "105",
+          "name": "Rampas",
+          "center": [
+            12,
+            -8
+          ]
+        },
+        {
+          "code": "106",
+          "name": "Banheiro / área de serviço",
+          "center": [
+            24,
+            -8
+          ]
+        }
+      ],
+      "landmarks": {
+        "Elevador": [
+          29.9,
+          0
+        ],
+        "Saída de emergência": [
+          -6,
+          0
+        ]
+      },
+      "human_avatars_count": 4,
+      "human_avatars": [
+        "person_classroom_teacher",
+        "person_kitchen_washing",
+        "person_lab_technician",
+        "person_lounge_visitor"
+      ],
+      "handrails": [
+        "corridor_handrails",
+        "ramp_handrails",
+        "service_stair_rail"
+      ],
+      "ramps": [
+        "gentle_ramp",
+        "steep_ramp"
+      ],
+      "articulated_doors_count": 7,
+      "articulated_joints_count": 9,
+      "narrow_restroom_door_m": 0.7,
+      "doors": {
+        "classroom_swing": {
+          "kind": "hinged",
+          "joints": [
+            "opening"
+          ],
+          "clear_width_m": null,
+          "motorized": false
+        },
+        "corridor_elevator": {
+          "kind": "elevator_biparting",
+          "joints": [
+            "left_opening",
+            "right_opening"
+          ],
+          "clear_width_m": 1.2,
+          "motorized": true
+        },
+        "emergency_exit_door": {
+          "kind": "hinged_panic_bar",
+          "joints": [
+            "opening"
+          ],
+          "clear_width_m": 1.1,
+          "motorized": false
+        },
+        "gallery_glass": {
+          "kind": "glass_sliding",
+          "joints": [
+            "opening"
+          ],
+          "clear_width_m": null,
+          "motorized": false
+        },
+        "kitchen_interior_double": {
+          "kind": "double_hinged",
+          "joints": [
+            "opening_a",
+            "opening_b"
+          ],
+          "clear_width_m": 1.56,
+          "motorized": false
+        },
+        "laboratory_access": {
+          "kind": "automatic",
+          "joints": [
+            "opening"
+          ],
+          "clear_width_m": null,
+          "motorized": true
+        },
+        "restroom_swing": {
+          "kind": "hinged_narrow",
+          "joints": [
+            "opening"
+          ],
+          "clear_width_m": 0.7,
+          "motorized": false
+        }
+      },
+      "world_files": {
+        "nara_research.world_bytes": 699850,
+        "nara_door_lab.world_bytes": 776758
+      }
+    },
+    "container_health": {
+      "passed": true,
+      "container": "nara_research_sim",
+      "running": true,
+      "status": "running",
+      "image": "nara-sim:jazzy",
+      "network_mode": "host"
+    },
+    "ros_topic_graph": {
+      "passed": true,
+      "total_topics": 30,
+      "required_topics_count": 19,
+      "missing_topics": [],
+      "door_topics_present": {
+        "classroom_swing": true,
+        "corridor_elevator": true,
+        "emergency_exit_door": true,
+        "gallery_glass": true,
+        "kitchen_interior_double": true,
+        "laboratory_access": true,
+        "restroom_swing": true
+      }
+    },
+    "live_streams": {
+      "elapsed_s": 1.099,
+      "clock": {
+        "passed": true,
+        "samples": 453,
+        "first_s": 23526.868,
+        "last_s": 23527.772,
+        "dt_s": 0.904,
+        "monotonic": true
+      },
+      "odom": {
+        "passed": true,
+        "frame_id": "noblenara/alfa/odom",
+        "child_frame_id": "noblenara/alfa/robot_footprint",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "yaw_rad": 0,
+        "quat_norm": 1
+      },
+      "scan": {
+        "passed": true,
+        "frame_id": "noblenara/alfa/hokuyo_link",
+        "beams": 720,
+        "valid_beams": 720,
+        "valid_ratio": 1,
+        "range_min_m": 0.1,
+        "range_max_m": 30,
+        "min_hit_m": 0.273,
+        "median_hit_m": 2.558
+      },
+      "scan_filtered": {
+        "passed": true,
+        "frame_id": "noblenara/alfa/hokuyo_link",
+        "beams": 720,
+        "valid_beams": 610,
+        "valid_ratio": 0.8472,
+        "range_min_m": 0.1,
+        "range_max_m": 30,
+        "min_hit_m": 1.8371,
+        "median_hit_m": 2.7791
+      },
+      "scan_rear": {
+        "passed": true,
+        "frame_id": "noblenara/alfa/rear_guard_link",
+        "beams": 181,
+        "valid_beams": 167,
+        "valid_ratio": 0.9227,
+        "range_min_m": 0.03,
+        "range_max_m": 6,
+        "min_hit_m": 1.918,
+        "median_hit_m": 2.8235
+      },
+      "camera_rgb": {
+        "passed": true,
+        "width": 640,
+        "height": 480,
+        "encoding": "rgb8",
+        "frame_id": "noblenara/alfa/camera_optical_link",
+        "variance": 2282.9,
+        "mean_luma": 170.58
+      },
+      "camera_depth": {
+        "passed": true,
+        "width": 640,
+        "height": 480,
+        "encoding": "32FC1",
+        "frame_id": "noblenara/alfa/camera_optical_link",
+        "registered_to_rgb": true,
+        "valid_finite_ratio": 0.8518,
+        "min_depth_m": 0.2408,
+        "median_depth_m": 1.8078,
+        "max_depth_m": 19.8013
+      },
+      "camera_info": {
+        "passed": true,
+        "width": 640,
+        "height": 480,
+        "frame_id": "noblenara/alfa/camera_optical_link",
+        "fx": 224.0669,
+        "fy": 224.0669,
+        "cx": 320,
+        "cy": 240
+      },
+      "tf_chain": {
+        "passed": true,
+        "odom_to_footprint_path": [
+          "noblenara/alfa/odom",
+          "noblenara/alfa/robot_footprint"
+        ],
+        "odom_to_footprint_xyz": [
+          0,
+          0,
+          0
+        ],
+        "odom_to_camera_optical_path": [
+          "noblenara/alfa/odom",
+          "noblenara/alfa/robot_footprint",
+          "noblenara/alfa/base_link",
+          "noblenara/alfa/camera_mount",
+          "noblenara/alfa/camera_link",
+          "noblenara/alfa/camera_optical_link"
+        ],
+        "odom_to_camera_optical_xyz": [
+          -0.156,
+          0,
+          1.6
+        ],
+        "total_tf_edges": 17
+      },
+      "articulated_doors": {
+        "passed": true,
+        "verified_doors_count": 7,
+        "expected_doors_count": 7,
+        "verified_joints_count": 9,
+        "expected_joints_count": 9,
+        "doors": {
+          "classroom_swing": {
+            "passed": true,
+            "topic": "/world/nara_door_lab/model/classroom_swing/joint_state",
+            "expected_joints": [
+              "opening"
+            ],
+            "live_positions": {
+              "opening": 0
+            }
+          },
+          "corridor_elevator": {
+            "passed": true,
+            "topic": "/world/nara_door_lab/model/corridor_elevator/joint_state",
+            "expected_joints": [
+              "left_opening",
+              "right_opening"
+            ],
+            "live_positions": {
+              "left_opening": 0,
+              "right_opening": 0
+            }
+          },
+          "emergency_exit_door": {
+            "passed": true,
+            "topic": "/world/nara_door_lab/model/emergency_exit_door/joint_state",
+            "expected_joints": [
+              "opening"
+            ],
+            "live_positions": {
+              "opening": 0
+            }
+          },
+          "gallery_glass": {
+            "passed": true,
+            "topic": "/world/nara_door_lab/model/gallery_glass/joint_state",
+            "expected_joints": [
+              "opening"
+            ],
+            "live_positions": {
+              "opening": 0
+            }
+          },
+          "kitchen_interior_double": {
+            "passed": true,
+            "topic": "/world/nara_door_lab/model/kitchen_interior_double/joint_state",
+            "expected_joints": [
+              "opening_a",
+              "opening_b"
+            ],
+            "live_positions": {
+              "opening_a": 0,
+              "opening_b": 0
+            }
+          },
+          "laboratory_access": {
+            "passed": true,
+            "topic": "/world/nara_door_lab/model/laboratory_access/joint_state",
+            "expected_joints": [
+              "opening"
+            ],
+            "live_positions": {
+              "opening": 0
+            }
+          },
+          "restroom_swing": {
+            "passed": true,
+            "topic": "/world/nara_door_lab/model/restroom_swing/joint_state",
+            "expected_joints": [
+              "opening"
+            ],
+            "live_positions": {
+              "opening": 0
+            }
+          }
+        }
+      },
+      "passed": true,
+      "errors": []
+    },
+    "door_vision_detector": {
+      "passed": true,
+      "profile": "edges",
+      "yolo_model_loaded": false,
+      "detector_error": null,
+      "rgb_shape": [
+        480,
+        640,
+        3
+      ],
+      "depth_shape": [
+        480,
+        640
+      ],
+      "inference_ms": 119.55,
+      "measured_doors_count": 0,
+      "visual_candidates_count": 0,
+      "blocked_frames_count": 0,
+      "measured_doors": [],
+      "visual_candidates": [],
+      "image": "nara-hmi:vision",
+      "read_only_container": true
+    }
+  },
+  "updated_at": "2026-12-06T06:29:09.185Z",
+  "passed": true,
+  "playwright_real_chair_e2e": {
+    "passed": true,
+    "checked_at": "2026-12-06T06:29:09.184Z",
+    "elapsed_s": 3.22,
+    "server_mode": "ephemeral_local_dist_server",
+    "dist_bundle": "frontend/dist",
+    "total_page_errors": 0,
+    "total_console_errors": 0,
+    "scenarios": {
+      "A_sim_default": {
+        "passed": true,
+        "robot_id": "nara-alfa",
+        "resume_calls": 1,
+        "battery_summary": "Sem dados",
+        "shadow_badge_count": 0,
+        "proposal_card_count": 0,
+        "chat_calls": 1,
+        "page_errors": [],
+        "console_errors": []
+      },
+      "B_real_chair_confirm_motion": {
+        "passed": true,
+        "base_nav2_release_ok": true,
+        "battery_full_verified": "25.20 V / 84% / Carregada",
+        "battery_voltage_only_verified": "25.20 V / Sem dados / Não informada (0% absent)",
+        "push_to_talk_hint": "Push-to-Talk ativo (cadeira física)",
+        "confirm_button_height_px": 51.2,
+        "cancel_button_height_px": 51.2,
+        "confirm_approved_ok": true,
+        "confirm_veto_red_alert_ok": true,
+        "cancel_proposal_ok": true,
+        "confirm_calls": 2,
+        "cancel_calls": 1,
+        "screenshot": "e2e-scenario-b-confirm-motion.png",
+        "page_errors": [],
+        "console_errors": []
+      },
+      "C_real_chair_shadow_mode": {
+        "passed": true,
+        "safety_pill_text": "Modo sombra",
+        "assistant_pressed_hover_contrast": 12.32,
+        "chat_stop_banner_count": 0,
+        "shadow_badge_text": "MODO SOMBRA (SOMENTE LEITURA)",
+        "proposal_suppressed_despite_state": true,
+        "shadow_chat_reply_verified": true,
+        "ui_actuation_calls": 0,
+        "motion_post_http_status": 409,
+        "screenshot": "e2e-scenario-c-shadow-mode.png",
+        "page_errors": [],
+        "console_errors": []
+      },
+      "D_english_i18n_parity": {
+        "passed": true,
+        "document_lang": "en",
+        "shadow_badge_en": "SHADOW MODE (READ-ONLY)",
+        "proposal_buttons_en": [
+          "Confirm movement",
+          "Cancel"
+        ],
+        "battery_labels_en": [
+          "Battery",
+          "Voltage",
+          "Charge",
+          "Charged",
+          "No data",
+          "Not reported"
+        ],
+        "leaked_raw_keys": [],
+        "page_errors": [],
+        "console_errors": []
+      }
+    }
+  }
+}

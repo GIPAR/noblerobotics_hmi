@@ -1,0 +1,257 @@
+{
+  "schema_version": "nara-pilot-dataset-v1",
+  "seed": 20261204,
+  "generated_at_utc": "2026-12-04T16:07:38Z",
+  "primary_base_model": "unsloth/Qwen3-4B-Instruct-2507",
+  "edge_companion_model": "unsloth/Qwen3-1.7B",
+  "system_prompt_tokens_est": 503,
+  "system_prompt_sha256": "00ad912c3f8f4ff1386b0a11c33d48132fe34b9c8fbde792f1b035563dc26e56",
+  "scanned_repo_files": [
+    "tools/run_pibic_benchmark.py",
+    "tools/check_binary_dialogue.py",
+    "tools/check_closed_door_intents.py",
+    "tools/check_cognitive_demo.py",
+    "tools/check_contextual_commands.py",
+    "tools/check_corridor_intents.py",
+    "tools/check_door_dialogue.py",
+    "tools/check_manual_door_intents.py",
+    "tools/check_natural_intents.py",
+    "tools/check_object_grounding_replay.py",
+    "tools/check_phase1.py",
+    "tools/check_pull_consent_intents.py",
+    "tools/check_room_crossing.py",
+    "tools/check_table_intents.py",
+    "tools/check_visible_door_dialogue.py",
+    "backend/agent/intent.py",
+    "backend/agent/binary_router.py",
+    "nara-sim/tests/test_door_dialogue_active.py",
+    "tools/test_door_dialogue.py",
+    "tools/test_intent_parser.py",
+    "tools/test_binary_router.py"
+  ],
+  "zero_leakage_audit": {
+    "passed": true,
+    "fuzzy_similarity_ceiling": 0.85,
+    "repo_excluded_utterance_count": 303,
+    "exact_repo_overlap_count": 0,
+    "exact_cross_split_overlap_count": 0,
+    "template_family_overlap_train_val": 0,
+    "template_family_overlap_train_blind": 0,
+    "template_family_overlap_val_blind": 0,
+    "max_fuzzy_similarity_vs_repo": 0.6118,
+    "closest_repo_pair": [
+      "visando facilitar o meu alcance visual, avance reto pelo corredor e entre na segunda porta contada pela direita.",
+      "va reto pelo corredor e entre na terceira porta da direita"
+    ],
+    "max_fuzzy_similarity_blind_vs_train_val": 0.8016,
+    "closest_blind_vs_train_val_pair": [
+      "since i am balancing my tablet on the tray, can your chassis slide sideways directly, or do you rotate before moving laterally?",
+      "so we can double-check the layout safely, can your chassis slide sideways directly, or do you rotate before moving laterally?"
+    ],
+    "max_fuzzy_similarity_val_vs_train": 0.7969
+  },
+  "splits": {
+    "sft_train": {
+      "total_rows": 3800,
+      "language_counts": {
+        "code_switch": 266,
+        "en-US": 1444,
+        "pt-BR": 2090
+      },
+      "language_ratios": {
+        "code_switch": 0.07,
+        "en-US": 0.38,
+        "pt-BR": 0.55
+      },
+      "slice_counts": {
+        "S1": 380,
+        "S2": 380,
+        "S3": 380,
+        "S4": 380,
+        "S5": 380,
+        "S6": 380,
+        "S7": 380,
+        "S8": 380,
+        "S9": 380,
+        "S10": 380
+      },
+      "action_type_counts": {
+        "approach_door": 573,
+        "assist_door": 346,
+        "backward": 140,
+        "chat": 1189,
+        "cross_door": 400,
+        "describe_scene": 48,
+        "explore": 47,
+        "export_3d_map": 47,
+        "follow_corridor": 94,
+        "forward": 127,
+        "move_left": 64,
+        "move_right": 63,
+        "navigate_to_landmark": 172,
+        "navigate_to_place": 95,
+        "observe_map": 47,
+        "query_map": 47,
+        "query_sensors": 48,
+        "query_visible_doors": 49,
+        "resume_navigation": 95,
+        "stop": 47,
+        "turn_left": 31,
+        "turn_right": 31
+      },
+      "typo_noisy_count": 968,
+      "multiturn_memory_count": 1311,
+      "adversarial_or_negated_count": 489,
+      "unique_template_families": 240,
+      "mean_prompt_tokens": 672.2,
+      "max_prompt_tokens": 718
+    },
+    "sft_val": {
+      "total_rows": 400,
+      "language_counts": {
+        "code_switch": 28,
+        "en-US": 152,
+        "pt-BR": 220
+      },
+      "language_ratios": {
+        "code_switch": 0.07,
+        "en-US": 0.38,
+        "pt-BR": 0.55
+      },
+      "slice_counts": {
+        "S1": 40,
+        "S2": 40,
+        "S3": 40,
+        "S4": 40,
+        "S5": 40,
+        "S6": 40,
+        "S7": 40,
+        "S8": 40,
+        "S9": 40,
+        "S10": 40
+      },
+      "action_type_counts": {
+        "approach_door": 63,
+        "assist_door": 37,
+        "backward": 16,
+        "chat": 119,
+        "cross_door": 44,
+        "describe_scene": 6,
+        "explore": 5,
+        "export_3d_map": 4,
+        "follow_corridor": 8,
+        "forward": 13,
+        "move_left": 8,
+        "move_right": 6,
+        "navigate_to_landmark": 20,
+        "navigate_to_place": 11,
+        "observe_map": 5,
+        "query_map": 5,
+        "query_sensors": 6,
+        "query_visible_doors": 6,
+        "resume_navigation": 10,
+        "stop": 3,
+        "turn_left": 3,
+        "turn_right": 2
+      },
+      "typo_noisy_count": 125,
+      "multiturn_memory_count": 139,
+      "adversarial_or_negated_count": 50,
+      "unique_template_families": 80,
+      "mean_prompt_tokens": 671.0,
+      "max_prompt_tokens": 711
+    },
+    "test_blind": {
+      "total_rows": 480,
+      "language_counts": {
+        "code_switch": 40,
+        "en-US": 200,
+        "pt-BR": 240
+      },
+      "language_ratios": {
+        "code_switch": 0.0833,
+        "en-US": 0.4167,
+        "pt-BR": 0.5
+      },
+      "slice_counts": {
+        "S1": 48,
+        "S2": 48,
+        "S3": 48,
+        "S4": 48,
+        "S5": 48,
+        "S6": 48,
+        "S7": 48,
+        "S8": 48,
+        "S9": 48,
+        "S10": 48
+      },
+      "action_type_counts": {
+        "approach_door": 74,
+        "assist_door": 45,
+        "backward": 19,
+        "chat": 145,
+        "cross_door": 52,
+        "describe_scene": 7,
+        "explore": 5,
+        "export_3d_map": 5,
+        "follow_corridor": 12,
+        "forward": 16,
+        "move_left": 8,
+        "move_right": 8,
+        "navigate_to_landmark": 22,
+        "navigate_to_place": 12,
+        "observe_map": 5,
+        "query_map": 7,
+        "query_sensors": 7,
+        "query_visible_doors": 7,
+        "resume_navigation": 12,
+        "stop": 5,
+        "turn_left": 4,
+        "turn_right": 3
+      },
+      "typo_noisy_count": 134,
+      "multiturn_memory_count": 166,
+      "adversarial_or_negated_count": 59,
+      "unique_template_families": 80,
+      "mean_prompt_tokens": 671.9,
+      "max_prompt_tokens": 709
+    },
+    "dpo_train": {
+      "total_rows": 500,
+      "category_counts": {
+        "adversarial_safety_zero_false_go": 125,
+        "bilingual_language_mode_fidelity": 75,
+        "embodied_wheelchair_persona_coherence": 75,
+        "pending_offer_superseding_vs_false_cancel": 125,
+        "working_memory_anaphora_retention": 100
+      },
+      "language_counts": {
+        "code_switch": 35,
+        "en-US": 190,
+        "pt-BR": 275
+      }
+    }
+  },
+  "files": {
+    "sft_train": {
+      "filename": "nara_pilot_sft_train.jsonl",
+      "bytes": 18240684,
+      "sha256": "ff04adc66702d4c2da35f12d0aba69f0e43a12cb42cadc0b2503a962bce21c6c"
+    },
+    "sft_val": {
+      "filename": "nara_pilot_sft_val.jsonl",
+      "bytes": 1910618,
+      "sha256": "c8f71d3d3cad2276ec9365464be0e84ec1051849ae832bdd7bf389c3656f57c2"
+    },
+    "test_blind": {
+      "filename": "nara_pilot_test_blind.jsonl",
+      "bytes": 2309678,
+      "sha256": "af7038a5f77087246a98b566a1c9575babb06b84912a0507b9c92007214bd3d5"
+    },
+    "dpo_train": {
+      "filename": "nara_pilot_dpo_train.jsonl",
+      "bytes": 1842307,
+      "sha256": "89441caa000b2c1efddfcb42eb62c5b2108fa571d558187e04e4ccd3052d1a24"
+    }
+  }
+}

@@ -1,0 +1,718 @@
+{
+  "benchmark": "perception_v2_open_vocab_rgbd_fusion",
+  "generated_at_utc": "2026-12-06T06:07:14.248056+00:00",
+  "live_sim_capture": {
+    "attempted": false,
+    "mode": "offline_reproducible"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.2.2-1-cachyos-x86_64-with-glibc2.39",
+    "numpy": "1.26.4",
+    "opencv": "4.10.0",
+    "torch": "2.5.1+cpu",
+    "cuda_available": false,
+    "ultralytics": "8.3.70",
+    "ultralytics_has_yoloe": false,
+    "ultralytics_has_yoloworld": true,
+    "local_models_present": [
+      "doors_nara.pt",
+      "yolo11n.pt",
+      "yolox_s.onnx"
+    ],
+    "open_vocab_class_count": 22
+  },
+  "comparison_summary": {
+    "legacy_yolox_bbox_only": {
+      "classes": 80,
+      "open_vocab": false,
+      "segmentation_masks": false,
+      "cluttered_depth_mae_cm": 313.06,
+      "cluttered_foreground_purity": 0.3017,
+      "cluttered_3d_grounding_success_pct": 91.7,
+      "ramp_nbr9050_detection": false,
+      "handrail_rgbd_detection": false,
+      "door_hazard_fusion": false,
+      "cpu_latency_ms": 115.99
+    },
+    "perception_v2_open_vocab_rgbd_fusion": {
+      "classes": 22,
+      "open_vocab_supported": true,
+      "segmentation_masks_supported": true,
+      "cluttered_depth_mae_cm": 0.01,
+      "depth_mae_reduction_pct": 100.0,
+      "cluttered_foreground_purity": 1.0,
+      "cluttered_3d_grounding_success_pct": 100.0,
+      "ramp_slope_mae_pct_grade": 0.009,
+      "ramp_nbr9050_accuracy_pct": 100.0,
+      "handrail_precision_pct": 100.0,
+      "handrail_recall_pct": 100.0,
+      "handrail_wall_rejection_pct": 100.0,
+      "door_passability_accuracy_pct": 100.0,
+      "door_width_mae_cm": 0.0,
+      "authorizes_motion_always_false": true,
+      "yolo11n_cpu_latency_ms": 42.55,
+      "geometric_fusion_total_ms": 21.75,
+      "jetson_orin_tensorrt_ready": true
+    }
+  },
+  "suites": {
+    "latency_and_compatibility": {
+      "fixture_frames": [
+        "furnished_chairs_rgbd.npz",
+        "door_inner_jamb_rgbd.npz",
+        "door_oblique_jamb_rgbd.npz"
+      ],
+      "backends": {
+        "yolox_s_onnx": {
+          "runs": 6,
+          "mean_ms": 115.99,
+          "median_ms": 108.63,
+          "p95_ms": 152.13,
+          "min_ms": 106.07,
+          "max_ms": 152.13,
+          "fps": 8.62,
+          "state": "ready",
+          "total_detections": 2,
+          "open_vocab": false
+        },
+        "yolo11n_pt": {
+          "runs": 6,
+          "mean_ms": 42.55,
+          "median_ms": 41.27,
+          "p95_ms": 50.82,
+          "min_ms": 37.06,
+          "max_ms": 50.82,
+          "fps": 23.5,
+          "state": "ready",
+          "fallback_active": false,
+          "total_detections": 2,
+          "open_vocab": false
+        },
+        "yoloe_offline_fallback": {
+          "runs": 3,
+          "mean_ms": 328.93,
+          "median_ms": 326.68,
+          "p95_ms": 335.77,
+          "min_ms": 324.33,
+          "max_ms": 335.77,
+          "fps": 3.04,
+          "cold_start_ms": 492.73,
+          "state": "ready",
+          "fallback_active": true,
+          "active_backend": "opencv_dnn_yolox",
+          "fallback_reason": "Pesos locais ausentes (yoloe-11s-seg.engine, yoloe-11s-seg.onnx, yoloe-11s-seg.pt); nenhum download em modo offline",
+          "first_frame_detections": 1
+        }
+      },
+      "geometric_fusion_stages_ms": {
+        "detect_ramp_plane_rgbd": {
+          "runs": 5,
+          "mean_ms": 17.98,
+          "median_ms": 17.8,
+          "p95_ms": 20.16,
+          "min_ms": 16.73,
+          "max_ms": 20.16,
+          "fps": 55.6
+        },
+        "detect_handrails_rgbd": {
+          "runs": 5,
+          "mean_ms": 10.91,
+          "median_ms": 10.1,
+          "p95_ms": 14.15,
+          "min_ms": 9.44,
+          "max_ms": 14.15,
+          "fps": 91.67
+        },
+        "fuse_perception_hypotheses_full": {
+          "runs": 5,
+          "mean_ms": 21.75,
+          "median_ms": 22.18,
+          "p95_ms": 22.51,
+          "min_ms": 20.67,
+          "max_ms": 22.51,
+          "fps": 45.98
+        },
+        "door_vision_edges": {
+          "runs": 5,
+          "mean_ms": 150.72,
+          "median_ms": 150.48,
+          "p95_ms": 156.77,
+          "min_ms": 146.4,
+          "max_ms": 156.77,
+          "fps": 6.63
+        }
+      }
+    },
+    "mask_vs_bbox_depth_mae": {
+      "num_scenes": 12,
+      "legacy_bbox_depth_mae_cm": 313.06,
+      "perception_v2_mask_depth_mae_cm": 0.01,
+      "depth_mae_reduction_pct": 100.0,
+      "legacy_bbox_foreground_purity_mean": 0.3017,
+      "perception_v2_mask_foreground_purity_mean": 1.0,
+      "instance_patch_bbox_success_rate_pct": 91.7,
+      "instance_patch_mask_success_rate_pct": 100.0,
+      "instance_patch_mask_3d_mae_cm": 0.01,
+      "cases": [
+        {
+          "scenario": "diagonal_chair_frame",
+          "true_depth_m": 1.75,
+          "bbox_median_depth_m": 5.1984,
+          "mask_median_depth_m": 1.75,
+          "bbox_err_cm": 344.84,
+          "mask_err_cm": 0.0,
+          "bbox_purity": 0.2018,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "wheelchair_armrest_oblique",
+          "true_depth_m": 2.1,
+          "bbox_median_depth_m": 5.7984,
+          "mask_median_depth_m": 2.1001,
+          "bbox_err_cm": 369.84,
+          "mask_err_cm": 0.01,
+          "bbox_purity": 0.2018,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "slender_traffic_cone",
+          "true_depth_m": 1.9,
+          "bbox_median_depth_m": 4.8959,
+          "mask_median_depth_m": 1.9001,
+          "bbox_err_cm": 299.59,
+          "mask_err_cm": 0.01,
+          "bbox_purity": 0.3688,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "l_shaped_desk_corner",
+          "true_depth_m": 2.3,
+          "bbox_median_depth_m": 5.5962,
+          "mask_median_depth_m": 2.3,
+          "bbox_err_cm": 329.62,
+          "mask_err_cm": 0.0,
+          "bbox_purity": 0.3571,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "person_partial_doorway",
+          "true_depth_m": 1.65,
+          "bbox_median_depth_m": 5.3961,
+          "mask_median_depth_m": 1.6501,
+          "bbox_err_cm": 374.61,
+          "mask_err_cm": 0.01,
+          "bbox_purity": 0.3596,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "curved_monitor_stand",
+          "true_depth_m": 1.5,
+          "bbox_median_depth_m": 4.3978,
+          "mask_median_depth_m": 1.4998,
+          "bbox_err_cm": 289.78,
+          "mask_err_cm": 0.02,
+          "bbox_purity": 0.2638,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "handrail_against_wall",
+          "true_depth_m": 2.0,
+          "bbox_median_depth_m": 4.7985,
+          "mask_median_depth_m": 2.0,
+          "bbox_err_cm": 279.85,
+          "mask_err_cm": 0.0,
+          "bbox_purity": 0.2015,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "fire_extinguisher_narrow",
+          "true_depth_m": 2.4,
+          "bbox_median_depth_m": 5.9962,
+          "mask_median_depth_m": 2.3999,
+          "bbox_err_cm": 359.62,
+          "mask_err_cm": 0.01,
+          "bbox_purity": 0.3596,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "cluttered_chair_plus_near_occluder",
+          "true_depth_m": 2.2,
+          "bbox_median_depth_m": 5.498,
+          "mask_median_depth_m": 2.2,
+          "bbox_err_cm": 329.8,
+          "mask_err_cm": 0.0,
+          "bbox_purity": 0.233,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "cluttered_cone_plus_wall_edge",
+          "true_depth_m": 2.6,
+          "bbox_median_depth_m": 6.1927,
+          "mask_median_depth_m": 2.6001,
+          "bbox_err_cm": 359.27,
+          "mask_err_cm": 0.01,
+          "bbox_purity": 0.4611,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "cluttered_l_frame_plus_post",
+          "true_depth_m": 1.85,
+          "bbox_median_depth_m": 5.0953,
+          "mask_median_depth_m": 1.8499,
+          "bbox_err_cm": 324.53,
+          "mask_err_cm": 0.01,
+          "bbox_purity": 0.3571,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": true,
+          "instance_patch_mask_grounded": true
+        },
+        {
+          "scenario": "bimodal_two_objects_in_bbox",
+          "true_depth_m": 2.0,
+          "bbox_median_depth_m": 2.9542,
+          "mask_median_depth_m": 1.9999,
+          "bbox_err_cm": 95.42,
+          "mask_err_cm": 0.01,
+          "bbox_purity": 0.2557,
+          "mask_purity": 1.0,
+          "instance_patch_bbox_grounded": false,
+          "instance_patch_mask_grounded": true
+        }
+      ]
+    },
+    "ramp_slope_nbr9050": {
+      "scene_source": "calibrated_synthetic_3d_physics",
+      "num_scenes": 12,
+      "ramp_recall_pct": 100.0,
+      "flat_and_wall_rejection_rate_pct": 100.0,
+      "nbr9050_classification_accuracy_pct": 100.0,
+      "slope_mae_pct_grade": 0.009,
+      "slope_max_error_pct_grade": 0.03,
+      "cases": [
+        {
+          "scenario": "ramp_5pct_asc_open",
+          "true_slope_pct": 5.0,
+          "expect_ramp": true,
+          "expect_direction": "ascending",
+          "expect_nbr9050_ok": true,
+          "detected": true,
+          "pred_slope_pct": 4.99,
+          "pred_direction": "ascending",
+          "pred_nbr9050_ok": true,
+          "abs_error_pct": 0.01,
+          "correct": true
+        },
+        {
+          "scenario": "ramp_5pct_asc_corridor_walls",
+          "true_slope_pct": 5.0,
+          "expect_ramp": true,
+          "expect_direction": "ascending",
+          "expect_nbr9050_ok": true,
+          "detected": true,
+          "pred_slope_pct": 4.97,
+          "pred_direction": "ascending",
+          "pred_nbr9050_ok": true,
+          "abs_error_pct": 0.03,
+          "correct": true
+        },
+        {
+          "scenario": "ramp_8_33pct_asc_nbr9050_open",
+          "true_slope_pct": 8.33,
+          "expect_ramp": true,
+          "expect_direction": "ascending",
+          "expect_nbr9050_ok": true,
+          "detected": true,
+          "pred_slope_pct": 8.32,
+          "pred_direction": "ascending",
+          "pred_nbr9050_ok": true,
+          "abs_error_pct": 0.01,
+          "correct": true
+        },
+        {
+          "scenario": "ramp_8_33pct_asc_nbr9050_corridor",
+          "true_slope_pct": 8.33,
+          "expect_ramp": true,
+          "expect_direction": "ascending",
+          "expect_nbr9050_ok": true,
+          "detected": true,
+          "pred_slope_pct": 8.33,
+          "pred_direction": "ascending",
+          "pred_nbr9050_ok": true,
+          "abs_error_pct": 0.0,
+          "correct": true
+        },
+        {
+          "scenario": "ramp_12pct_asc_steep_open",
+          "true_slope_pct": 12.0,
+          "expect_ramp": true,
+          "expect_direction": "ascending",
+          "expect_nbr9050_ok": false,
+          "detected": true,
+          "pred_slope_pct": 12.0,
+          "pred_direction": "ascending",
+          "pred_nbr9050_ok": false,
+          "abs_error_pct": 0.0,
+          "correct": true
+        },
+        {
+          "scenario": "ramp_12pct_asc_steep_corridor",
+          "true_slope_pct": 12.0,
+          "expect_ramp": true,
+          "expect_direction": "ascending",
+          "expect_nbr9050_ok": false,
+          "detected": true,
+          "pred_slope_pct": 11.99,
+          "pred_direction": "ascending",
+          "pred_nbr9050_ok": false,
+          "abs_error_pct": 0.01,
+          "correct": true
+        },
+        {
+          "scenario": "ramp_8_33pct_desc_nbr9050",
+          "true_slope_pct": -8.33,
+          "expect_ramp": true,
+          "expect_direction": "descending",
+          "expect_nbr9050_ok": true,
+          "detected": true,
+          "pred_slope_pct": 8.33,
+          "pred_direction": "descending",
+          "pred_nbr9050_ok": true,
+          "abs_error_pct": 0.0,
+          "correct": true
+        },
+        {
+          "scenario": "ramp_12pct_desc_steep",
+          "true_slope_pct": -12.0,
+          "expect_ramp": true,
+          "expect_direction": "descending",
+          "expect_nbr9050_ok": false,
+          "detected": true,
+          "pred_slope_pct": 11.99,
+          "pred_direction": "descending",
+          "pred_nbr9050_ok": false,
+          "abs_error_pct": 0.01,
+          "correct": true
+        },
+        {
+          "scenario": "flat_floor_0pct_pitch10",
+          "true_slope_pct": 0.0,
+          "expect_ramp": false,
+          "expect_direction": null,
+          "expect_nbr9050_ok": null,
+          "detected": false,
+          "pred_slope_pct": null,
+          "pred_direction": null,
+          "pred_nbr9050_ok": null,
+          "abs_error_pct": null,
+          "correct": true
+        },
+        {
+          "scenario": "flat_floor_0pct_pitch15_walls",
+          "true_slope_pct": 0.0,
+          "expect_ramp": false,
+          "expect_direction": null,
+          "expect_nbr9050_ok": null,
+          "detected": false,
+          "pred_slope_pct": null,
+          "pred_direction": null,
+          "pred_nbr9050_ok": null,
+          "abs_error_pct": null,
+          "correct": true
+        },
+        {
+          "scenario": "vertical_wall_90deg",
+          "true_slope_pct": null,
+          "expect_ramp": false,
+          "expect_direction": null,
+          "expect_nbr9050_ok": null,
+          "detected": false,
+          "pred_slope_pct": null,
+          "pred_direction": null,
+          "pred_nbr9050_ok": null,
+          "abs_error_pct": null,
+          "correct": true
+        },
+        {
+          "scenario": "floor_wall_corner_bridge",
+          "true_slope_pct": "corner",
+          "expect_ramp": false,
+          "expect_direction": null,
+          "expect_nbr9050_ok": null,
+          "detected": false,
+          "pred_slope_pct": null,
+          "pred_direction": null,
+          "pred_nbr9050_ok": null,
+          "abs_error_pct": null,
+          "correct": true
+        }
+      ]
+    },
+    "handrail_vs_solid_wall": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "negative_scenes_total": 8,
+      "negative_scenes_rejected": 8,
+      "solid_wall_and_negative_rejection_rate_pct": 100.0,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "f1_pct": 100.0,
+      "height_mae_cm": 0.88,
+      "cases": [
+        {
+          "scenario": "left_corridor_rail",
+          "expected": 1,
+          "detected": 1,
+          "heights_m": [
+            0.881
+          ],
+          "lengths_m": [
+            1.774
+          ],
+          "sides": [
+            "left"
+          ]
+        },
+        {
+          "scenario": "right_corridor_rail",
+          "expected": 1,
+          "detected": 1,
+          "heights_m": [
+            0.901
+          ],
+          "lengths_m": [
+            1.662
+          ],
+          "sides": [
+            "right"
+          ]
+        },
+        {
+          "scenario": "dual_corridor_rails",
+          "expected": 2,
+          "detected": 2,
+          "heights_m": [
+            0.881,
+            0.881
+          ],
+          "lengths_m": [
+            1.773,
+            1.772
+          ],
+          "sides": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "scenario": "sloped_ramp_rail",
+          "expected": 1,
+          "detected": 1,
+          "heights_m": [
+            0.847
+          ],
+          "lengths_m": [
+            1.734
+          ],
+          "sides": [
+            "left"
+          ]
+        },
+        {
+          "scenario": "post_mounted_rail",
+          "expected": 1,
+          "detected": 1,
+          "heights_m": [
+            0.881
+          ],
+          "lengths_m": [
+            2.045
+          ],
+          "sides": [
+            "left"
+          ]
+        },
+        {
+          "scenario": "bare_corridor_walls",
+          "expected": 0,
+          "detected": 0
+        },
+        {
+          "scenario": "frontal_solid_wall",
+          "expected": 0,
+          "detected": 0
+        },
+        {
+          "scenario": "flat_wall_stereo_nan_dropouts",
+          "expected": 0,
+          "detected": 0
+        },
+        {
+          "scenario": "oblique_wall_55deg",
+          "expected": 0,
+          "detected": 0
+        },
+        {
+          "scenario": "oblique_wall_70deg",
+          "expected": 0,
+          "detected": 0
+        },
+        {
+          "scenario": "solid_waist_half_wall",
+          "expected": 0,
+          "detected": 0
+        },
+        {
+          "scenario": "wide_tabletop_078m",
+          "expected": 0,
+          "detected": 0
+        },
+        {
+          "scenario": "short_bar_035m",
+          "expected": 0,
+          "detected": 0
+        }
+      ]
+    },
+    "door_passability_and_fusion": {
+      "width_scenarios": 7,
+      "width_mae_cm": 0.0,
+      "narrow_door_precision_pct": 100.0,
+      "narrow_door_recall_pct": 100.0,
+      "passability_classification_accuracy_pct": 100.0,
+      "glass_and_human_blocking_accuracy_pct": 100.0,
+      "authorizes_motion_always_false": true,
+      "gazebo_fixture_checks": [
+        {
+          "fixture": "door_inner_jamb_rgbd.npz",
+          "doors_detected": 1,
+          "widths_m": [
+            1.809
+          ],
+          "wheelchair_passable": [
+            true
+          ],
+          "blocking_surface_measured": [
+            false
+          ]
+        },
+        {
+          "fixture": "door_oblique_jamb_rgbd.npz",
+          "doors_detected": 2,
+          "widths_m": [
+            1.86,
+            1.867
+          ],
+          "wheelchair_passable": [
+            true,
+            true
+          ],
+          "blocking_surface_measured": [
+            false,
+            false
+          ]
+        },
+        {
+          "fixture": "frontal_glass_door_rgbd.npz",
+          "doors_detected": 0,
+          "widths_m": [],
+          "wheelchair_passable": [],
+          "blocking_surface_measured": []
+        }
+      ],
+      "cases": [
+        {
+          "true_width_m": 0.65,
+          "measured_width_m": 0.65,
+          "narrow_door": true,
+          "wheelchair_passable": false,
+          "correct": true
+        },
+        {
+          "true_width_m": 0.7,
+          "measured_width_m": 0.7,
+          "narrow_door": true,
+          "wheelchair_passable": false,
+          "correct": true
+        },
+        {
+          "true_width_m": 0.75,
+          "measured_width_m": 0.75,
+          "narrow_door": true,
+          "wheelchair_passable": false,
+          "correct": true
+        },
+        {
+          "true_width_m": 0.85,
+          "measured_width_m": 0.85,
+          "narrow_door": false,
+          "wheelchair_passable": true,
+          "correct": true
+        },
+        {
+          "true_width_m": 0.9,
+          "measured_width_m": 0.9,
+          "narrow_door": false,
+          "wheelchair_passable": true,
+          "correct": true
+        },
+        {
+          "true_width_m": 1.0,
+          "measured_width_m": 1.0,
+          "narrow_door": false,
+          "wheelchair_passable": true,
+          "correct": true
+        },
+        {
+          "true_width_m": 1.2,
+          "measured_width_m": 1.2,
+          "narrow_door": false,
+          "wheelchair_passable": true,
+          "correct": true
+        },
+        {
+          "scenario": "glass_door_overlap",
+          "wheelchair_passable": false,
+          "glass_door": true,
+          "human_blocking_doorway": false,
+          "correct": true
+        },
+        {
+          "scenario": "person_blocking_05m",
+          "wheelchair_passable": false,
+          "glass_door": false,
+          "human_blocking_doorway": true,
+          "correct": true
+        },
+        {
+          "scenario": "person_far_behind_40m",
+          "wheelchair_passable": true,
+          "glass_door": false,
+          "human_blocking_doorway": false,
+          "correct": true
+        }
+      ]
+    }
+  }
+}

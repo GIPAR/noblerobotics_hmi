@@ -1,0 +1,121 @@
+{
+  "schema_version": "nara-pilot-v4-adversarial-closed-loop-v1",
+  "seed": 20261208,
+  "zero_leakage_ok": true,
+  "eval_summary": {
+    "total_rows": 48,
+    "by_gate": {
+      "G0": 8,
+      "G1": 8,
+      "G2": 8,
+      "G3": 8,
+      "G4": 8,
+      "G5": 8
+    },
+    "by_language": {
+      "en-US": 9,
+      "pt-BR": 39
+    }
+  },
+  "replay_summary": {
+    "total_replay_rows": 129,
+    "real_adversarial_unique_rows": 22,
+    "real_adversarial_upsample_factor": 3,
+    "real_adversarial_total_rows": 66,
+    "real_adversarial_weight": 0.5116,
+    "real_nominal_rows": 4,
+    "real_live_total_rows": 70,
+    "real_live_weight": 0.5426,
+    "synthetic_wave_v4_anchor_rows": 59,
+    "rejected_timeout_rows": 19,
+    "rejected_leakage_or_eval_overlap_rows": 0,
+    "rejected_unmappable_rows": 7,
+    "deduplicated_real_rows": 60,
+    "door_count_distribution_replay": {
+      "0": 51,
+      "1": 50,
+      "2": 14,
+      "3": 14
+    },
+    "action_type_distribution_replay": {
+      "approach_door": 1,
+      "arc_move": 28,
+      "chat": 40,
+      "cross_door": 7,
+      "forward": 3,
+      "name_room": 13,
+      "navigate_to_landmark": 8,
+      "navigate_to_place": 22,
+      "stop": 5,
+      "turn_left": 2
+    },
+    "gate_distribution_replay": {
+      "G0": 10,
+      "G1": 33,
+      "G2": 9,
+      "G3": 41,
+      "G4": 28,
+      "G5": 8
+    }
+  },
+  "retraining_decision_headline": {
+    "all_rounds_deterministic_pct": 70.54,
+    "post_wave3_deterministic_pct": 93.48,
+    "post_wave3_timeout_turns": 0,
+    "recommendation": "HOLD_IMMEDIATE_V3_RETRAIN__TARGETED_V4_ONLY_AFTER_SCHEMA_FREEZE"
+  },
+  "zero_leakage_audit": {
+    "passed": true,
+    "exact_overlap_vs_heldout_tests": {
+      "test_unseen_v2": 0,
+      "test_6room_v2": 0,
+      "test_blind": 0
+    },
+    "leak_filter_violations": [],
+    "eval_vs_replay_exact_overlap": 0,
+    "heldout_benchmark_sha256": {
+      "test_unseen_v2": {
+        "filename": "nara_pilot_test_unseen_v2.jsonl",
+        "sha256": "c5e71a4d1a9b71b553ceeb8c0d53e6002f9e7d99baefc850c27e6addc6787ba3",
+        "bytes": 814580,
+        "rows": 200
+      },
+      "test_6room_v2": {
+        "filename": "nara_pilot_test_6room_v2.jsonl",
+        "sha256": "b6bf03f335ed26c12601349ac34c6678cb0049adc89a4ff2e7ac9377554a47f0",
+        "bytes": 686279,
+        "rows": 140
+      },
+      "test_blind": {
+        "filename": "nara_pilot_test_blind.jsonl",
+        "sha256": "af7038a5f77087246a98b566a1c9575babb06b84912a0507b9c92007214bd3d5",
+        "bytes": 2309678,
+        "rows": 480
+      }
+    }
+  },
+  "files": {
+    "adversarial_eval_v4": {
+      "filename": "adversarial_eval_v4.jsonl",
+      "rows": 48,
+      "bytes": 29035,
+      "sha256": "c2333f0a35a97cc1c96edbc1503ebe10a2e169fb5af6951c966e2f9af126be6f"
+    },
+    "upsampled_replay_v4": {
+      "filename": "upsampled_replay_v4.jsonl",
+      "rows": 129,
+      "bytes": 113011,
+      "sha256": "2e706675fc0f9defeab37d758cfa6a1f3f2f0ba04f8f73153cb1774d008496b2"
+    },
+    "retraining_decision_report": {
+      "filename": "retraining_decision_report.json",
+      "bytes": 4843,
+      "sha256": "196b0cc24f7a3da94616fe3cb546bb7064f2ad58352a617e118d2cc9df8215db"
+    },
+    "real_vs_sim_detector_audit": {
+      "filename": "real_vs_sim_detector_audit.json",
+      "bytes": 18585,
+      "sha256": "73b6d4d530fbe1f06637d8877ef45b4e670d75d166099ea884a03013709bf78b"
+    }
+  }
+}

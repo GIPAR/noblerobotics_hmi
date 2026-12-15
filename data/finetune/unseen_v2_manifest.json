@@ -1,0 +1,127 @@
+{
+  "schema_version": "nara-pilot-unseen-v2",
+  "generated_at_utc": "2026-12-05T16:32:58Z",
+  "system_prompt_tokens_est": 503,
+  "system_prompt_sha256": "00ad912c3f8f4ff1386b0a11c33d48132fe34b9c8fbde792f1b035563dc26e56",
+  "zero_leakage_audit": {
+    "passed": true,
+    "ngram_min_len": 5,
+    "fuzzy_similarity_ceiling": 0.8,
+    "reference_counts": {
+      "sft_train": 3800,
+      "sft_val": 400,
+      "dpo_train": 500,
+      "test_blind_v1": 480,
+      "repo": 303
+    },
+    "scanned_repo_files": [
+      "tools/run_pibic_benchmark.py",
+      "tools/check_binary_dialogue.py",
+      "tools/check_closed_door_intents.py",
+      "tools/check_cognitive_demo.py",
+      "tools/check_contextual_commands.py",
+      "tools/check_corridor_intents.py",
+      "tools/check_door_dialogue.py",
+      "tools/check_manual_door_intents.py",
+      "tools/check_natural_intents.py",
+      "tools/check_object_grounding_replay.py",
+      "tools/check_phase1.py",
+      "tools/check_pull_consent_intents.py",
+      "tools/check_room_crossing.py",
+      "tools/check_table_intents.py",
+      "tools/check_visible_door_dialogue.py",
+      "backend/agent/intent.py",
+      "backend/agent/binary_router.py",
+      "nara-sim/tests/test_door_dialogue_active.py",
+      "tools/test_door_dialogue.py",
+      "tools/test_intent_parser.py",
+      "tools/test_binary_router.py"
+    ],
+    "template_family_overlap_count": 0,
+    "exact_normalized_overlap_count": 0,
+    "exact_alnum_overlap_count": 0,
+    "shared_5gram_overlap_count": 0,
+    "shared_5gram_by_source": {
+      "sft_train": 0,
+      "sft_val": 0,
+      "dpo_train": 0,
+      "repo": 0
+    },
+    "max_fuzzy_similarity_vs_train_val_dpo": 0.4173,
+    "closest_train_val_dpo_pair": [
+      "encosta diante da porta fechada",
+      "com suavidade na tracao diferencial, por favor estacione bem diante da porta fexada apenas para observarmos."
+    ],
+    "max_fuzzy_similarity_vs_repo": 0.7647,
+    "closest_repo_pair": [
+      "tenta a do outro lado",
+      "tenta a outra"
+    ],
+    "word_length_stats": {
+      "min_words": 2,
+      "median_words": 5,
+      "mean_words": 5.25,
+      "max_words": 7
+    }
+  },
+  "summary": {
+    "total_rows": 200,
+    "language_counts": {
+      "code_switch": 20,
+      "en-US": 80,
+      "pt-BR": 100
+    },
+    "language_ratios": {
+      "code_switch": 0.1,
+      "en-US": 0.4,
+      "pt-BR": 0.5
+    },
+    "slice_counts": {
+      "S1": 20,
+      "S2": 20,
+      "S3": 20,
+      "S4": 20,
+      "S5": 20,
+      "S6": 20,
+      "S7": 20,
+      "S8": 20,
+      "S9": 20,
+      "S10": 20
+    },
+    "action_type_counts": {
+      "approach_door": 25,
+      "assist_door": 19,
+      "backward": 4,
+      "chat": 59,
+      "cross_door": 25,
+      "describe_scene": 3,
+      "explore": 2,
+      "export_3d_map": 2,
+      "follow_corridor": 8,
+      "forward": 7,
+      "move_left": 2,
+      "move_right": 2,
+      "navigate_to_landmark": 10,
+      "navigate_to_place": 6,
+      "observe_map": 2,
+      "query_map": 2,
+      "query_sensors": 4,
+      "query_visible_doors": 2,
+      "resume_navigation": 2,
+      "stop": 4,
+      "turn_left": 6,
+      "turn_right": 4
+    },
+    "typo_noisy_count": 27,
+    "multiturn_memory_count": 64,
+    "adversarial_or_negated_count": 20,
+    "unique_template_families": 200,
+    "mean_prompt_tokens": 608.2,
+    "max_prompt_tokens": 658
+  },
+  "file": {
+    "filename": "nara_pilot_test_unseen_v2.jsonl",
+    "bytes": 814580,
+    "sha256": "c5e71a4d1a9b71b553ceeb8c0d53e6002f9e7d99baefc850c27e6addc6787ba3"
+  }
+}

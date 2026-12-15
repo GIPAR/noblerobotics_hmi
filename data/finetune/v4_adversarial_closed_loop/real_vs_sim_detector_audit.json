@@ -1,0 +1,743 @@
+{
+  "schema_version": "nara-v4-detector-real-vs-sim-audit-v1",
+  "detector_model": "yolox_s.onnx",
+  "detector_sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
+  "preview_threshold": 0.38,
+  "legacy_threshold": 0.65,
+  "zero_gazebo_overfitting_verified": true,
+  "real_vs_sim_mean_score_gap": 0.046,
+  "real_indoor_summary": {
+    "images_evaluated": 4,
+    "kept_detections_038": 10,
+    "kept_detections_065": 3,
+    "recall_gain_038_over_065": 7,
+    "outdoor_fp_rejected": 0,
+    "ego_body_fp_rejected": 0,
+    "empty_scene_false_positives": 0,
+    "mean_kept_score": 0.5755,
+    "min_kept_score": 0.3903,
+    "max_kept_score": 0.8706,
+    "mean_latency_ms": 163.6,
+    "label_counts": {
+      "cadeira": 7,
+      "mesa": 1,
+      "monitor": 2
+    }
+  },
+  "sim_indoor_summary": {
+    "images_evaluated": 9,
+    "kept_detections_038": 24,
+    "kept_detections_065": 9,
+    "recall_gain_038_over_065": 15,
+    "outdoor_fp_rejected": 0,
+    "ego_body_fp_rejected": 1,
+    "empty_scene_false_positives": 0,
+    "mean_kept_score": 0.6215,
+    "min_kept_score": 0.3911,
+    "max_kept_score": 0.8895,
+    "mean_latency_ms": 118.2,
+    "label_counts": {
+      "banco": 3,
+      "cadeira": 19,
+      "mesa": 2
+    }
+  },
+  "guard_unit_checks": {
+    "outdoor_airplane_rejected": true,
+    "outdoor_traffic_light_rejected": true,
+    "outdoor_car_rejected": true,
+    "indoor_chair_kept": true,
+    "indoor_table_kept": true,
+    "indoor_couch_kept": true,
+    "indoor_person_kept": true,
+    "ego_bottom_strip_rejected": true,
+    "ego_clipped_footrest_rejected": true,
+    "midframe_chair_kept": true
+  },
+  "real_assets": [
+    {
+      "path": "frontend/src/assets/Intro/fotodaporta.jpg",
+      "sha256": "f877f80c250f9b1ba3aea77f8ec28309d131e6b13d12c84da6503fd248492641",
+      "asset_kind": "real_indoor_photo",
+      "description": "Real Samsung smartphone photo (8160x4592) of indoor university doorway & seating",
+      "shape_hwc": [
+        4592,
+        8160,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": true,
+      "latency_ms_038": 283.8,
+      "raw_count_038": 4,
+      "kept_count_038": 4,
+      "kept_count_065": 3,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.8706,
+          "bbox": [
+            0.1996,
+            0.4684,
+            0.2574,
+            0.6504
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.7174,
+          "bbox": [
+            0.4412,
+            0.4811,
+            0.4752,
+            0.617
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.6517,
+          "bbox": [
+            0.4772,
+            0.4886,
+            0.5308,
+            0.6439
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.6227,
+          "bbox": [
+            0.585,
+            0.455,
+            0.6319,
+            0.6428
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "frontend/src/assets/Intro/fotomaintop.jpg",
+      "sha256": "6bfc928c84271ecb709f874bdc73cfb586adb1ac6d3f56540200a078871a9cf7",
+      "asset_kind": "real_indoor_photo",
+      "description": "Real Samsung smartphone photo (8160x4592) of indoor lab/room tables, chairs & monitors",
+      "shape_hwc": [
+        4592,
+        8160,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": true,
+      "latency_ms_038": 112.2,
+      "raw_count_038": 6,
+      "kept_count_038": 6,
+      "kept_count_065": 0,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [
+        {
+          "label": "monitor",
+          "class_name": "tv",
+          "score": 0.6234,
+          "bbox": [
+            0.5138,
+            0.3876,
+            0.5455,
+            0.4553
+          ]
+        },
+        {
+          "label": "monitor",
+          "class_name": "tv",
+          "score": 0.5228,
+          "bbox": [
+            0.5514,
+            0.388,
+            0.5939,
+            0.473
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.5016,
+          "bbox": [
+            0.2306,
+            0.5181,
+            0.2955,
+            0.7683
+          ]
+        },
+        {
+          "label": "mesa",
+          "class_name": "dining_table",
+          "score": 0.4556,
+          "bbox": [
+            0.2201,
+            0.4565,
+            0.483,
+            0.8111
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.3988,
+          "bbox": [
+            0.3196,
+            0.4828,
+            0.4377,
+            0.8153
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.3903,
+          "bbox": [
+            0.4779,
+            0.4608,
+            0.5193,
+            0.5968
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "docs/unified/evidence/door-real.png",
+      "sha256": "ad201ad01890394dc5dbb4e6517da6cbdfbf29981ac82f115ffe1ee9446f2f03",
+      "asset_kind": "real_empty_doorway",
+      "description": "Real indoor doorway capture (empty corridor doorway — expects 0 object FPs)",
+      "shape_hwc": [
+        480,
+        640,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 113.1,
+      "raw_count_038": 0,
+      "kept_count_038": 0,
+      "kept_count_065": 0,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "nara-sim/evidence/cv-validation/door-real.npz",
+      "sha256": "a2d9eb0c7ce8e825e6ec16a8ae3cc48460c80f0823e9480ccb1b5edf83a1bc26",
+      "asset_kind": "real_empty_doorway_rgbd",
+      "description": "Real RGB-D indoor doorway capture with calibrated depth (expects 0 object FPs)",
+      "shape_hwc": [
+        480,
+        640,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 145.2,
+      "raw_count_038": 0,
+      "kept_count_038": 0,
+      "kept_count_065": 0,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    }
+  ],
+  "sim_assets": [
+    {
+      "path": "nara-sim/evidence/cv-validation/classroom.npz",
+      "sha256": "3cba81cdeff8d914b1ae58f5aa3b0c26b54193d282b01d9ceff35f3f5649e8ee",
+      "asset_kind": "sim_indoor_rgbd",
+      "description": "Gazebo indoor classroom RGB-D frame (tables & chairs)",
+      "shape_hwc": [
+        480,
+        640,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 106.5,
+      "raw_count_038": 7,
+      "kept_count_038": 7,
+      "kept_count_065": 3,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.8895,
+          "bbox": [
+            0.5136,
+            0.4788,
+            0.5638,
+            0.5904
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.8701,
+          "bbox": [
+            0.4035,
+            0.4774,
+            0.45,
+            0.5968
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.8463,
+          "bbox": [
+            0.1217,
+            0.4888,
+            0.2201,
+            0.6228
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.6327,
+          "bbox": [
+            0.2825,
+            0.4667,
+            0.3202,
+            0.5298
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.6048,
+          "bbox": [
+            0.0,
+            0.4912,
+            0.0611,
+            0.6368
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.4308,
+          "bbox": [
+            0.2016,
+            0.4675,
+            0.2349,
+            0.4969
+          ]
+        },
+        {
+          "label": "mesa",
+          "class_name": "dining_table",
+          "score": 0.3911,
+          "bbox": [
+            0.0119,
+            0.4974,
+            0.1253,
+            0.5878
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "nara-sim/evidence/cv-validation/corridor-textured.npz",
+      "sha256": "4b86fc047f35fe414c2562656f9ec5e06c7db0041733d269e45f9ece3c791406",
+      "asset_kind": "sim_empty_corridor_rgbd",
+      "description": "Gazebo empty textured corridor RGB-D frame (expects 0 object FPs)",
+      "shape_hwc": [
+        480,
+        640,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 101.0,
+      "raw_count_038": 0,
+      "kept_count_038": 0,
+      "kept_count_065": 0,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "nara-sim/evidence/door-outline-regression-20261113/hallway-raw.jpg",
+      "sha256": "dd5e96d3fb9ddcf8f3dd99de7736faf52881465e024ab994e8f8625767e98aa1",
+      "asset_kind": "sim_hallway_with_ego_fp_probe",
+      "description": "Gazebo hallway frame containing lower-strip ego-body FP candidate + real chairs",
+      "shape_hwc": [
+        480,
+        640,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 107.0,
+      "raw_count_038": 3,
+      "kept_count_038": 2,
+      "kept_count_065": 2,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 1,
+      "kept_detections_038": [
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.8197,
+          "bbox": [
+            0.7977,
+            0.5253,
+            0.8539,
+            0.6115
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.6508,
+          "bbox": [
+            0.8844,
+            0.5368,
+            0.9692,
+            0.6488
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": [
+        {
+          "label": "vaso sanitário",
+          "class_name": "toilet",
+          "score": 0.5676,
+          "bbox": [
+            0.2746,
+            0.7853,
+            0.4181,
+            0.8308
+          ]
+        }
+      ]
+    },
+    {
+      "path": "nara-sim/evidence/table-navigation-20261113/view-0.jpg",
+      "sha256": "934d6091e49879382c17ec9b29cb4f2233a1022e58835b82d90aec5170af7a2f",
+      "asset_kind": "sim_indoor_room",
+      "description": "Gazebo indoor room view 0 (table & chairs)",
+      "shape_hwc": [
+        360,
+        480,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 101.4,
+      "raw_count_038": 2,
+      "kept_count_038": 2,
+      "kept_count_065": 1,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.7374,
+          "bbox": [
+            0.6243,
+            0.5362,
+            0.6921,
+            0.6799
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.4306,
+          "bbox": [
+            0.3092,
+            0.5363,
+            0.3726,
+            0.6805
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "nara-sim/evidence/table-navigation-20261113/view-1.jpg",
+      "sha256": "1dc00aad1f06079e5982582b4bdce50625c8487835a461e56decb36cbae57b1a",
+      "asset_kind": "sim_indoor_room",
+      "description": "Gazebo indoor room view 1 (table & chairs)",
+      "shape_hwc": [
+        360,
+        480,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 90.8,
+      "raw_count_038": 2,
+      "kept_count_038": 2,
+      "kept_count_065": 0,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.5763,
+          "bbox": [
+            0.6492,
+            0.5477,
+            0.7359,
+            0.7191
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.5442,
+          "bbox": [
+            0.2632,
+            0.5446,
+            0.3488,
+            0.7205
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "nara-sim/evidence/table-navigation-20261113/view-2.jpg",
+      "sha256": "b0b49975b8b268133c2a29d1c200c7e68083600f30b242daaf638b106490ef2b",
+      "asset_kind": "sim_indoor_room",
+      "description": "Gazebo indoor room view 2 (table, bench & chairs)",
+      "shape_hwc": [
+        360,
+        480,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 98.8,
+      "raw_count_038": 4,
+      "kept_count_038": 4,
+      "kept_count_065": 0,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.6424,
+          "bbox": [
+            0.6821,
+            0.5581,
+            0.7988,
+            0.7835
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.5647,
+          "bbox": [
+            0.1989,
+            0.5551,
+            0.3166,
+            0.7778
+          ]
+        },
+        {
+          "label": "banco",
+          "class_name": "bench",
+          "score": 0.4951,
+          "bbox": [
+            0.6791,
+            0.5539,
+            0.799,
+            0.7816
+          ]
+        },
+        {
+          "label": "mesa",
+          "class_name": "dining_table",
+          "score": 0.399,
+          "bbox": [
+            0.2801,
+            0.5624,
+            0.7176,
+            0.8235
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "nara-sim/evidence/object-grounding-20261114/probe-0.jpg",
+      "sha256": "97e7d20555d89771cfeb62e61ba1f067d5a7cd834c110770e617913794015438",
+      "asset_kind": "sim_indoor_room",
+      "description": "Gazebo object-grounding probe 0",
+      "shape_hwc": [
+        480,
+        640,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 112.2,
+      "raw_count_038": 2,
+      "kept_count_038": 2,
+      "kept_count_065": 0,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.6007,
+          "bbox": [
+            0.6255,
+            0.5374,
+            0.6915,
+            0.6754
+          ]
+        },
+        {
+          "label": "banco",
+          "class_name": "bench",
+          "score": 0.4288,
+          "bbox": [
+            0.6259,
+            0.5372,
+            0.6925,
+            0.6768
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "nara-sim/evidence/object-grounding-20261114/probe-1.jpg",
+      "sha256": "b85d01e41b1679c21314fd70655305ff243dd927bcf5979eac85f9155fa84203",
+      "asset_kind": "sim_indoor_room",
+      "description": "Gazebo object-grounding probe 1",
+      "shape_hwc": [
+        480,
+        640,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 201.1,
+      "raw_count_038": 3,
+      "kept_count_038": 3,
+      "kept_count_065": 1,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.6746,
+          "bbox": [
+            0.6498,
+            0.5447,
+            0.7336,
+            0.7163
+          ]
+        },
+        {
+          "label": "banco",
+          "class_name": "bench",
+          "score": 0.5461,
+          "bbox": [
+            0.6499,
+            0.5454,
+            0.7342,
+            0.7151
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.4356,
+          "bbox": [
+            0.2615,
+            0.5499,
+            0.3489,
+            0.7177
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    },
+    {
+      "path": "nara-sim/evidence/object-grounding-20261114/probe-2.jpg",
+      "sha256": "3aa6559137bac332ba631545c1bd06b76dd534235ab926e308917be51ee2096d",
+      "asset_kind": "sim_indoor_room",
+      "description": "Gazebo object-grounding probe 2",
+      "shape_hwc": [
+        480,
+        640,
+        3
+      ],
+      "has_depth": false,
+      "has_camera_exif": false,
+      "latency_ms_038": 144.9,
+      "raw_count_038": 2,
+      "kept_count_038": 2,
+      "kept_count_065": 2,
+      "outdoor_fp_rejected_038": 0,
+      "ego_body_fp_rejected_038": 0,
+      "kept_detections_038": [
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.8708,
+          "bbox": [
+            0.1984,
+            0.554,
+            0.3146,
+            0.7787
+          ]
+        },
+        {
+          "label": "cadeira",
+          "class_name": "chair",
+          "score": 0.8333,
+          "bbox": [
+            0.6834,
+            0.5581,
+            0.797,
+            0.7756
+          ]
+        }
+      ],
+      "rejected_outdoor_038": [],
+      "rejected_ego_body_038": []
+    }
+  ]
+}

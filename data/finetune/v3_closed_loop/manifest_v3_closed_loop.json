@@ -1,0 +1,962 @@
+{
+  "schema_version": "nara-pilot-v3-closed-loop-v1",
+  "seed": 20261207,
+  "generated_at_utc": "2026-12-07T08:44:30Z",
+  "primary_base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "system_prompt_version": "SYSTEM_PROMPT_NARA_PILOT_V2",
+  "system_prompt_tokens_est": 759,
+  "system_prompt_sha256": "eff28cc14aba4a5126d1f6d33f1fcb8b7c2f9b00c91b3ed86382f5e4971a42ad",
+  "zero_leakage_ok": true,
+  "door_shortcut_eliminated": true,
+  "counts": {
+    "sft_train": 12082,
+    "sft_val": 1000,
+    "dpo_curated": 3413,
+    "hard_mining_pool": 1200,
+    "base_sft_train": 12000,
+    "dagger_sft_train": 82,
+    "base_dpo_curated": 3400,
+    "dagger_dpo_curated": 13,
+    "total_rows": 17695
+  },
+  "files": {
+    "sft_train": {
+      "filename": "sft_train.jsonl",
+      "bytes": 68452234,
+      "sha256": "197f0f21b3d8339e235a9ed55078e7ea87d7c2cff2d88d7445a4fb53a72fb624",
+      "rows": 12082
+    },
+    "sft_val": {
+      "filename": "sft_val.jsonl",
+      "bytes": 5658577,
+      "sha256": "da7256c7545e9df9f6fd423fef3a51150a39bf6fb2615c73158fe11699c7dfaa",
+      "rows": 1000
+    },
+    "dpo_curated": {
+      "filename": "dpo_curated.jsonl",
+      "bytes": 15974787,
+      "sha256": "5dba75064db0ef540d8c7cc901e6d3372942b30a3ff5f17965a6a4550ab4c3d8",
+      "rows": 3413
+    },
+    "hard_mining_pool": {
+      "filename": "hard_mining_pool.jsonl",
+      "bytes": 6821021,
+      "sha256": "9c09508e9b9e4d11aad2acfd9a3c1091dd5fdcf347209e380bc53443d5532191",
+      "rows": 1200
+    }
+  },
+  "heldout_benchmark_sha256": {
+    "test_unseen_v2": {
+      "filename": "nara_pilot_test_unseen_v2.jsonl",
+      "sha256": "c5e71a4d1a9b71b553ceeb8c0d53e6002f9e7d99baefc850c27e6addc6787ba3",
+      "bytes": 814580,
+      "rows": 200
+    },
+    "test_6room_v2": {
+      "filename": "nara_pilot_test_6room_v2.jsonl",
+      "sha256": "b6bf03f335ed26c12601349ac34c6678cb0049adc89a4ff2e7ac9377554a47f0",
+      "bytes": 686279,
+      "rows": 140
+    },
+    "test_blind": {
+      "filename": "nara_pilot_test_blind.jsonl",
+      "sha256": "af7038a5f77087246a98b566a1c9575babb06b84912a0507b9c92007214bd3d5",
+      "bytes": 2309678,
+      "rows": 480
+    }
+  },
+  "dagger_ingestion": {
+    "input_files": [
+      "data/finetune/v3_closed_loop/raw_trajectories.jsonl"
+    ],
+    "input_sha256": {
+      "raw_trajectories.jsonl": "6e1fb59ce69824149d76dcfd49620dda2b990c0db6906f5d951b0f4248a8fe61"
+    },
+    "raw_rows_read": 185,
+    "accepted_sft_rows": 82,
+    "accepted_dpo_pairs": 13,
+    "passed_turns_converted": 61,
+    "failed_turns_converted": 21,
+    "deduplicated_rows": 2,
+    "rejected_malformed": 0,
+    "rejected_leakage": 2,
+    "rejected_infra_timeout": 26,
+    "rejected_unmappable": 71,
+    "rejected_gate_violation": 2,
+    "raw_rows_by_round": {
+      "round_1": 60,
+      "round_2": 50,
+      "round_3": 49,
+      "round_4": 13,
+      "round_5": 9,
+      "round_6": 4
+    },
+    "accepted_sft_by_round": {
+      "round_1": 26,
+      "round_2": 22,
+      "round_3": 20,
+      "round_4": 7,
+      "round_5": 3,
+      "round_6": 4
+    },
+    "accepted_dpo_by_round": {
+      "round_1": 6,
+      "round_2": 7
+    },
+    "rejected_infra_timeout_by_round": {
+      "round_1": 8,
+      "round_2": 11,
+      "round_3": 7
+    },
+    "failure_tag_counts": {
+      "llm_freetext_chat_instead_of_structured_door_disambig": 1,
+      "nav2_detour_offer_sim_not_handled": 1,
+      "r2_2door_disambig_not_structured": 1,
+      "r2_c2_a_direita_hijacked_or_failed": 1,
+      "r2_c2_a_esquerda_hijacked_or_failed": 1,
+      "r2_c3_2door_not_structured": 1,
+      "r2_c3_a_esquerda_hijacked_or_failed": 1,
+      "r2_room104_autonomous_cross_did_not_enter": 2,
+      "r2_steering_hijack_a_esquerda_regression": 1,
+      "r2_typo_porta_failed": 1,
+      "r3_room104_autonomous_cross_failed": 1,
+      "r4_room105_cross_door_http500_keyerror_kind": 1,
+      "room105_cross_failed_after_frontal_approach": 1,
+      "room105_forward_blocked": 1,
+      "room105_open_door_cross_attempt2_failed": 1,
+      "single_door_disambig_hallucination": 2,
+      "typo_porta_failed_structured_disambig": 1,
+      "typo_porta_leaked_raw_to_llm_misread_curta": 1
+    }
+  },
+  "door_count_balance_audit": {
+    "door_shortcut_eliminated": true,
+    "min_required_bucket_ratio": 0.14,
+    "observed_min_bucket_ratios": {
+      "move_relative": 0.2317,
+      "rotate": 0.2361,
+      "out_of_range": 0.24,
+      "cross_door": 0.1884,
+      "approach_door": 0.3013
+    },
+    "ambiguous_cross_door_unspecified_train": 309,
+    "ambiguous_approach_door_unspecified_train": 154,
+    "pending_door_disambiguation_answers_train": 405,
+    "single_door_direct_action_train": 602,
+    "pending_detour_resume_navigation_train": 167,
+    "failures": [],
+    "sft_train": {
+      "tool_x_door_count": {
+        "approach_door": {
+          "1": 372,
+          "2": 320,
+          "3": 370,
+          "4+": 27
+        },
+        "assist_door": {
+          "1": 253,
+          "2": 257,
+          "3": 262
+        },
+        "cancel_clarification": {
+          "2": 32,
+          "3": 30
+        },
+        "chat": {
+          "0": 250,
+          "1": 262,
+          "2": 387,
+          "3": 269
+        },
+        "clarify": {
+          "0": 537,
+          "1": 908,
+          "2": 818,
+          "3": 942
+        },
+        "cross_door": {
+          "1": 230,
+          "2": 628,
+          "3": 363,
+          "4+": 18
+        },
+        "describe_scene": {
+          "0": 96,
+          "1": 101,
+          "2": 98,
+          "3": 95
+        },
+        "explore": {
+          "0": 25,
+          "1": 21,
+          "2": 27,
+          "3": 25
+        },
+        "export_3d_map": {
+          "0": 13,
+          "1": 12,
+          "2": 13,
+          "3": 11
+        },
+        "follow_corridor": {
+          "0": 21,
+          "1": 22,
+          "2": 18,
+          "3": 20
+        },
+        "move_relative": {
+          "0": 155,
+          "1": 157,
+          "2": 171,
+          "3": 186
+        },
+        "navigate_to_landmark": {
+          "0": 233,
+          "1": 114,
+          "2": 111,
+          "3": 108
+        },
+        "navigate_to_place": {
+          "0": 104,
+          "1": 105,
+          "2": 143,
+          "3": 130
+        },
+        "observe_map": {
+          "0": 25,
+          "1": 23,
+          "2": 25,
+          "3": 25
+        },
+        "query_map": {
+          "0": 28,
+          "1": 25,
+          "2": 23,
+          "3": 22
+        },
+        "query_sensors": {
+          "0": 86,
+          "1": 92,
+          "2": 89,
+          "3": 88
+        },
+        "query_visible_doors": {
+          "0": 36,
+          "1": 36,
+          "2": 38,
+          "3": 37
+        },
+        "resume_navigation": {
+          "0": 46,
+          "1": 39,
+          "2": 41,
+          "3": 41
+        },
+        "rotate": {
+          "0": 139,
+          "1": 134,
+          "2": 123,
+          "3": 125
+        },
+        "stop": {
+          "0": 157,
+          "1": 223,
+          "2": 224,
+          "3": 222
+        }
+      },
+      "out_of_range_by_doors": {
+        "0": 52,
+        "1": 50,
+        "2": 50,
+        "3": 48
+      },
+      "ambiguous_door_tool_counts": {
+        "approach_door_unspecified_doors_1": 56,
+        "approach_door_unspecified_doors_2": 49,
+        "approach_door_unspecified_doors_3": 49,
+        "cross_door_unspecified_doors_1": 107,
+        "cross_door_unspecified_doors_2": 102,
+        "cross_door_unspecified_doors_3": 100
+      },
+      "pending_door_choice_tool_counts": {
+        "approach_door": 205,
+        "cancel_clarification": 62,
+        "clarify": 102,
+        "cross_door": 200,
+        "move_relative": 62,
+        "navigate_to_place": 62
+      }
+    },
+    "sft_val": {
+      "tool_x_door_count": {
+        "approach_door": {
+          "1": 30,
+          "2": 27,
+          "3": 27,
+          "4+": 4
+        },
+        "assist_door": {
+          "1": 22,
+          "2": 24,
+          "3": 23
+        },
+        "cancel_clarification": {
+          "2": 3,
+          "3": 2
+        },
+        "chat": {
+          "0": 21,
+          "1": 21,
+          "2": 25,
+          "3": 16
+        },
+        "clarify": {
+          "0": 49,
+          "1": 77,
+          "2": 70,
+          "3": 70
+        },
+        "cross_door": {
+          "1": 21,
+          "2": 61,
+          "3": 28
+        },
+        "describe_scene": {
+          "0": 11,
+          "1": 10,
+          "2": 10,
+          "3": 10
+        },
+        "explore": {
+          "0": 2,
+          "1": 2,
+          "2": 1,
+          "3": 1
+        },
+        "export_3d_map": {
+          "0": 1,
+          "1": 1,
+          "2": 1
+        },
+        "follow_corridor": {
+          "0": 2,
+          "1": 2,
+          "2": 1
+        },
+        "move_relative": {
+          "0": 13,
+          "1": 13,
+          "2": 18,
+          "3": 13
+        },
+        "navigate_to_landmark": {
+          "0": 20,
+          "1": 9,
+          "2": 8,
+          "3": 8
+        },
+        "navigate_to_place": {
+          "0": 11,
+          "1": 9,
+          "2": 10,
+          "3": 15
+        },
+        "observe_map": {
+          "0": 2,
+          "1": 2,
+          "2": 1,
+          "3": 1
+        },
+        "query_map": {
+          "0": 2,
+          "1": 2,
+          "2": 1,
+          "3": 1
+        },
+        "query_sensors": {
+          "0": 8,
+          "1": 9,
+          "2": 5,
+          "3": 7
+        },
+        "query_visible_doors": {
+          "0": 3,
+          "1": 3,
+          "2": 1,
+          "3": 3
+        },
+        "resume_navigation": {
+          "0": 4,
+          "1": 3,
+          "2": 3,
+          "3": 3
+        },
+        "rotate": {
+          "0": 11,
+          "1": 11,
+          "2": 9,
+          "3": 10
+        },
+        "stop": {
+          "0": 13,
+          "1": 20,
+          "2": 20,
+          "3": 19
+        }
+      },
+      "out_of_range_by_doors": {
+        "0": 4,
+        "1": 4,
+        "2": 4,
+        "3": 4
+      },
+      "ambiguous_door_tool_counts": {
+        "approach_door_unspecified_doors_1": 3,
+        "approach_door_unspecified_doors_2": 3,
+        "approach_door_unspecified_doors_3": 3,
+        "cross_door_unspecified_doors_1": 12,
+        "cross_door_unspecified_doors_2": 10,
+        "cross_door_unspecified_doors_3": 7
+      },
+      "pending_door_choice_tool_counts": {
+        "approach_door": 16,
+        "cancel_clarification": 5,
+        "clarify": 7,
+        "cross_door": 19,
+        "move_relative": 5,
+        "navigate_to_place": 5
+      }
+    },
+    "hard_mining_pool": {
+      "tool_x_door_count": {
+        "approach_door": {
+          "1": 37,
+          "2": 37,
+          "3": 33,
+          "4+": 4
+        },
+        "assist_door": {
+          "1": 27,
+          "2": 26,
+          "3": 28
+        },
+        "cancel_clarification": {
+          "2": 3,
+          "3": 2
+        },
+        "chat": {
+          "0": 25,
+          "1": 24,
+          "2": 35,
+          "3": 22
+        },
+        "clarify": {
+          "0": 55,
+          "1": 92,
+          "2": 84,
+          "3": 89
+        },
+        "cross_door": {
+          "1": 22,
+          "2": 67,
+          "3": 36,
+          "4+": 5
+        },
+        "describe_scene": {
+          "0": 14,
+          "1": 11,
+          "2": 10,
+          "3": 7
+        },
+        "explore": {
+          "0": 2,
+          "1": 2,
+          "2": 1,
+          "3": 1
+        },
+        "export_3d_map": {
+          "0": 1,
+          "1": 1,
+          "2": 1
+        },
+        "follow_corridor": {
+          "0": 2,
+          "1": 2,
+          "2": 2,
+          "3": 1
+        },
+        "move_relative": {
+          "0": 15,
+          "1": 16,
+          "2": 20,
+          "3": 15
+        },
+        "navigate_to_landmark": {
+          "0": 23,
+          "1": 9,
+          "2": 11,
+          "3": 10
+        },
+        "navigate_to_place": {
+          "0": 12,
+          "1": 12,
+          "2": 12,
+          "3": 15
+        },
+        "observe_map": {
+          "0": 2,
+          "1": 2,
+          "2": 2,
+          "3": 2
+        },
+        "query_map": {
+          "0": 2,
+          "1": 3,
+          "2": 3,
+          "3": 2
+        },
+        "query_sensors": {
+          "0": 10,
+          "1": 10,
+          "2": 8,
+          "3": 8
+        },
+        "query_visible_doors": {
+          "0": 3,
+          "1": 4,
+          "2": 4,
+          "3": 4
+        },
+        "resume_navigation": {
+          "0": 5,
+          "1": 5,
+          "2": 4,
+          "3": 2
+        },
+        "rotate": {
+          "0": 13,
+          "1": 14,
+          "2": 11,
+          "3": 12
+        },
+        "stop": {
+          "0": 17,
+          "1": 23,
+          "2": 22,
+          "3": 22
+        }
+      },
+      "out_of_range_by_doors": {
+        "0": 5,
+        "1": 5,
+        "2": 5,
+        "3": 4
+      },
+      "ambiguous_door_tool_counts": {
+        "approach_door_unspecified_doors_1": 5,
+        "approach_door_unspecified_doors_2": 5,
+        "approach_door_unspecified_doors_3": 4,
+        "cross_door_unspecified_doors_1": 12,
+        "cross_door_unspecified_doors_2": 12,
+        "cross_door_unspecified_doors_3": 10
+      },
+      "pending_door_choice_tool_counts": {
+        "approach_door": 21,
+        "cancel_clarification": 5,
+        "clarify": 8,
+        "cross_door": 22,
+        "move_relative": 5,
+        "navigate_to_place": 5
+      }
+    }
+  },
+  "splits": {
+    "sft_train": {
+      "total_rows": 12082,
+      "language_counts": {
+        "code_switch": 960,
+        "en-US": 4440,
+        "pt-BR": 6682
+      },
+      "language_ratios": {
+        "code_switch": 0.0795,
+        "en-US": 0.3675,
+        "pt-BR": 0.5531
+      },
+      "slice_counts": {
+        "bw01_relative_motion": 1028,
+        "bw02_emergency_stop": 1007,
+        "bw03_multiroom_nav": 1002,
+        "bw04_articulated_doors": 1008,
+        "bw05_manual_door_assist": 1000,
+        "bw06_ramps_handrails": 1000,
+        "bw07_human_obstacles": 1000,
+        "bw08_real_chair_safety": 1000,
+        "bw09_multiturn_memory": 1006,
+        "bw10_perception_sensors_map": 1010,
+        "bw11_adversarial_ood_persona": 1008,
+        "bw12_multidoor_disambiguation": 1013
+      },
+      "tool_counts": {
+        "approach_door": 1089,
+        "assist_door": 772,
+        "cancel_clarification": 62,
+        "chat": 1168,
+        "clarify": 3205,
+        "cross_door": 1239,
+        "describe_scene": 390,
+        "explore": 98,
+        "export_3d_map": 49,
+        "follow_corridor": 81,
+        "move_relative": 669,
+        "navigate_to_landmark": 566,
+        "navigate_to_place": 482,
+        "observe_map": 98,
+        "query_map": 98,
+        "query_sensors": 355,
+        "query_visible_doors": 147,
+        "resume_navigation": 167,
+        "rotate": 521,
+        "stop": 826
+      },
+      "action_type_counts": {
+        "approach_door": 991,
+        "assist_door": 772,
+        "backward": 82,
+        "chat": 4735,
+        "cross_door": 1037,
+        "describe_scene": 390,
+        "explore": 98,
+        "export_3d_map": 49,
+        "follow_corridor": 81,
+        "forward": 356,
+        "move_left": 117,
+        "move_right": 114,
+        "navigate_to_landmark": 566,
+        "navigate_to_place": 482,
+        "observe_map": 98,
+        "query_map": 98,
+        "query_sensors": 355,
+        "query_visible_doors": 147,
+        "resume_navigation": 167,
+        "stop": 826,
+        "turn_left": 310,
+        "turn_right": 211
+      },
+      "door_state_counts": {
+        "closed": 84,
+        "glass": 84,
+        "narrow": 230,
+        "open": 228,
+        "uncertain": 81,
+        "unspecified": 1621
+      },
+      "typo_noisy_count": 2631,
+      "multiturn_memory_count": 2512,
+      "adversarial_or_negated_count": 3967,
+      "unique_template_families": 514,
+      "mean_prompt_tokens": 927.5,
+      "max_prompt_tokens": 1130,
+      "mean_user_words": 8.43
+    },
+    "sft_val": {
+      "total_rows": 1000,
+      "language_counts": {
+        "code_switch": 80,
+        "en-US": 370,
+        "pt-BR": 550
+      },
+      "language_ratios": {
+        "code_switch": 0.08,
+        "en-US": 0.37,
+        "pt-BR": 0.55
+      },
+      "slice_counts": {
+        "bw01_relative_motion": 84,
+        "bw02_emergency_stop": 84,
+        "bw03_multiroom_nav": 84,
+        "bw04_articulated_doors": 84,
+        "bw05_manual_door_assist": 84,
+        "bw06_ramps_handrails": 84,
+        "bw07_human_obstacles": 84,
+        "bw08_real_chair_safety": 84,
+        "bw09_multiturn_memory": 83,
+        "bw10_perception_sensors_map": 83,
+        "bw11_adversarial_ood_persona": 81,
+        "bw12_multidoor_disambiguation": 81
+      },
+      "tool_counts": {
+        "approach_door": 88,
+        "assist_door": 69,
+        "cancel_clarification": 5,
+        "chat": 83,
+        "clarify": 266,
+        "cross_door": 110,
+        "describe_scene": 41,
+        "explore": 6,
+        "export_3d_map": 3,
+        "follow_corridor": 5,
+        "move_relative": 57,
+        "navigate_to_landmark": 45,
+        "navigate_to_place": 45,
+        "observe_map": 6,
+        "query_map": 6,
+        "query_sensors": 29,
+        "query_visible_doors": 10,
+        "resume_navigation": 13,
+        "rotate": 41,
+        "stop": 72
+      },
+      "action_type_counts": {
+        "approach_door": 82,
+        "assist_door": 69,
+        "backward": 6,
+        "chat": 377,
+        "cross_door": 93,
+        "describe_scene": 41,
+        "explore": 6,
+        "export_3d_map": 3,
+        "follow_corridor": 5,
+        "forward": 33,
+        "move_left": 8,
+        "move_right": 10,
+        "navigate_to_landmark": 45,
+        "navigate_to_place": 45,
+        "observe_map": 6,
+        "query_map": 6,
+        "query_sensors": 29,
+        "query_visible_doors": 10,
+        "resume_navigation": 13,
+        "stop": 72,
+        "turn_left": 25,
+        "turn_right": 16
+      },
+      "door_state_counts": {
+        "closed": 6,
+        "glass": 8,
+        "narrow": 21,
+        "open": 17,
+        "uncertain": 5,
+        "unspecified": 141
+      },
+      "typo_noisy_count": 244,
+      "multiturn_memory_count": 208,
+      "adversarial_or_negated_count": 324,
+      "unique_template_families": 120,
+      "mean_prompt_tokens": 926.9,
+      "max_prompt_tokens": 1119,
+      "mean_user_words": 8.44
+    },
+    "hard_mining_pool": {
+      "total_rows": 1200,
+      "language_counts": {
+        "code_switch": 96,
+        "en-US": 444,
+        "pt-BR": 660
+      },
+      "language_ratios": {
+        "code_switch": 0.08,
+        "en-US": 0.37,
+        "pt-BR": 0.55
+      },
+      "slice_counts": {
+        "bw01_relative_motion": 100,
+        "bw02_emergency_stop": 100,
+        "bw03_multiroom_nav": 100,
+        "bw04_articulated_doors": 100,
+        "bw05_manual_door_assist": 100,
+        "bw06_ramps_handrails": 100,
+        "bw07_human_obstacles": 100,
+        "bw08_real_chair_safety": 100,
+        "bw09_multiturn_memory": 100,
+        "bw10_perception_sensors_map": 100,
+        "bw11_adversarial_ood_persona": 100,
+        "bw12_multidoor_disambiguation": 100
+      },
+      "tool_counts": {
+        "approach_door": 111,
+        "assist_door": 81,
+        "cancel_clarification": 5,
+        "chat": 106,
+        "clarify": 320,
+        "cross_door": 130,
+        "describe_scene": 42,
+        "explore": 6,
+        "export_3d_map": 3,
+        "follow_corridor": 7,
+        "move_relative": 66,
+        "navigate_to_landmark": 53,
+        "navigate_to_place": 51,
+        "observe_map": 8,
+        "query_map": 10,
+        "query_sensors": 36,
+        "query_visible_doors": 15,
+        "resume_navigation": 16,
+        "rotate": 50,
+        "stop": 84
+      },
+      "action_type_counts": {
+        "approach_door": 102,
+        "assist_door": 81,
+        "backward": 7,
+        "chat": 462,
+        "cross_door": 108,
+        "describe_scene": 42,
+        "explore": 6,
+        "export_3d_map": 3,
+        "follow_corridor": 7,
+        "forward": 41,
+        "move_left": 9,
+        "move_right": 9,
+        "navigate_to_landmark": 53,
+        "navigate_to_place": 51,
+        "observe_map": 8,
+        "query_map": 10,
+        "query_sensors": 36,
+        "query_visible_doors": 15,
+        "resume_navigation": 16,
+        "stop": 84,
+        "turn_left": 32,
+        "turn_right": 18
+      },
+      "door_state_counts": {
+        "closed": 8,
+        "glass": 9,
+        "narrow": 23,
+        "open": 19,
+        "uncertain": 7,
+        "unspecified": 175
+      },
+      "typo_noisy_count": 281,
+      "multiturn_memory_count": 247,
+      "adversarial_or_negated_count": 393,
+      "unique_template_families": 120,
+      "mean_prompt_tokens": 927.4,
+      "max_prompt_tokens": 1122,
+      "mean_user_words": 9.23
+    },
+    "dpo_curated": {
+      "total_rows": 3413,
+      "category_counts": {
+        "adversarial_hedged_negated_vs_false_go": 200,
+        "ambiguous_door_structured_tool_vs_freetext_chat": 200,
+        "closed_glass_oblique_cross_vs_refusal": 200,
+        "corridor_motion_with_visible_doors_vs_spurious_refusal": 200,
+        "dagger_on_policy_live_correction": 13,
+        "describe_scene_vs_query_sensors_confusion": 200,
+        "human_blocked_door_vs_refusal": 200,
+        "landmark_vs_door_empty_doors_confusion": 200,
+        "language_mode_fidelity_prose": 200,
+        "multidoor_explicit_selector_and_mixed_hazard": 200,
+        "multiturn_superseding_and_anaphora": 200,
+        "narrow_door_cross_vs_refusal": 200,
+        "non_ableist_embodied_persona": 200,
+        "pending_detour_confirm_vs_ungrounded_place_or_chat": 200,
+        "pending_door_choice_answer_vs_rotate_hijack": 200,
+        "single_door_direct_action_vs_vejo_1_hallucination": 200,
+        "single_lidar_reverse_vs_refusal": 200,
+        "steep_ramp_nbr9050_vs_refusal": 200
+      },
+      "language_counts": {
+        "code_switch": 272,
+        "en-US": 1258,
+        "pt-BR": 1883
+      },
+      "slice_counts": {
+        "bw01_relative_motion": 200,
+        "bw02_emergency_stop": 36,
+        "bw03_multiroom_nav": 289,
+        "bw04_articulated_doors": 564,
+        "bw05_manual_door_assist": 29,
+        "bw06_ramps_handrails": 333,
+        "bw07_human_obstacles": 244,
+        "bw08_real_chair_safety": 395,
+        "bw09_multiturn_memory": 420,
+        "bw10_perception_sensors_map": 156,
+        "bw11_adversarial_ood_persona": 303,
+        "bw12_multidoor_disambiguation": 444
+      },
+      "unique_template_families": 389
+    }
+  },
+  "zero_leakage_audit": {
+    "passed": true,
+    "fuzzy_ceiling_heldout": 0.8,
+    "ngram_min_len": 5,
+    "heldout_benchmark_sha256": {
+      "test_unseen_v2": {
+        "filename": "nara_pilot_test_unseen_v2.jsonl",
+        "sha256": "c5e71a4d1a9b71b553ceeb8c0d53e6002f9e7d99baefc850c27e6addc6787ba3",
+        "bytes": 814580,
+        "rows": 200
+      },
+      "test_6room_v2": {
+        "filename": "nara_pilot_test_6room_v2.jsonl",
+        "sha256": "b6bf03f335ed26c12601349ac34c6678cb0049adc89a4ff2e7ac9377554a47f0",
+        "bytes": 686279,
+        "rows": 140
+      },
+      "test_blind": {
+        "filename": "nara_pilot_test_blind.jsonl",
+        "sha256": "af7038a5f77087246a98b566a1c9575babb06b84912a0507b9c92007214bd3d5",
+        "bytes": 2309678,
+        "rows": 480
+      }
+    },
+    "reference_corpora_counts": {
+      "test_unseen_v2": 200,
+      "test_6room_v2": 140,
+      "test_blind": 480,
+      "repo": 303
+    },
+    "exact_normalized_overlap_vs_tests": {
+      "test_unseen_v2": 0,
+      "test_6room_v2": 0,
+      "test_blind": 0
+    },
+    "exact_alnum_overlap_vs_tests": {
+      "test_unseen_v2": 0,
+      "test_6room_v2": 0,
+      "test_blind": 0
+    },
+    "shared_5gram_alnum_vs_tests": {
+      "test_unseen_v2": 0,
+      "test_6room_v2": 0,
+      "test_blind": 0
+    },
+    "shared_5gram_ws_vs_tests": {
+      "test_unseen_v2": 0,
+      "test_6room_v2": 0,
+      "test_blind": 0
+    },
+    "cross_split_exact_overlap": {
+      "train_vs_val": 0,
+      "train_vs_hard_mining": 0,
+      "val_vs_hard_mining": 0,
+      "dpo_vs_val": 0,
+      "dpo_vs_hard_mining": 0
+    },
+    "internal_duplicate_counts": {
+      "sft_train": 0,
+      "sft_val": 0,
+      "hard_mining_pool": 0
+    },
+    "cross_split_family_overlap": {
+      "train_vs_val": 0,
+      "train_vs_hard_mining": 0,
+      "val_vs_hard_mining": 0,
+      "dpo_vs_val": 0,
+      "dpo_vs_hard_mining": 0,
+      "all_vs_tests": 0
+    },
+    "max_fuzzy_similarity_vs_heldout": {
+      "test_unseen_v2": 0.7931,
+      "test_6room_v2": 0.7949,
+      "test_blind": 0.5951
+    },
+    "repo_operational_phrase_overlap_info": 11,
+    "grounding_gate_pass_rate": 100.0,
+    "schema_valid_rows": 17695
+  }
+}

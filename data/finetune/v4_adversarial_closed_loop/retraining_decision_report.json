@@ -1,0 +1,127 @@
+{
+  "schema_version": "nara-v4-retraining-decision-report-v1",
+  "source_trajectories": "data/finetune/v4_adversarial_closed_loop/raw_trajectories.jsonl",
+  "source_sha256": "2b0332bdeebe3450380c5db547889ce90aec6029c5d2630e1f5868791eb99398",
+  "total_raw_rows": 138,
+  "raw_rows_by_round": {
+    "round_10": 21,
+    "round_11": 6,
+    "round_12": 3,
+    "round_13": 3,
+    "round_14": 4,
+    "round_7": 48,
+    "round_8": 32,
+    "round_9": 21
+  },
+  "harness_probe_rows_excluded_from_nl": 26,
+  "malformed_rows": 0,
+  "all_rounds_r7_plus_nl_summary": {
+    "nl_turns": 112,
+    "deterministic_turns": 79,
+    "deterministic_pct": 70.54,
+    "ollama_turns": 14,
+    "ollama_pct": 12.5,
+    "timeout_turns": 19,
+    "timeout_pct": 16.96,
+    "under_50ms_turns": 61,
+    "under_50ms_pct": 54.46,
+    "median_latency_ms": 39.93,
+    "deterministic_median_latency_ms": 21.4
+  },
+  "post_wave3_r9_plus_nl_summary": {
+    "nl_turns": 46,
+    "deterministic_turns": 43,
+    "deterministic_pct": 93.48,
+    "ollama_turns": 3,
+    "ollama_pct": 6.52,
+    "timeout_turns": 0,
+    "timeout_pct": 0.0,
+    "under_50ms_turns": 34,
+    "under_50ms_pct": 73.91,
+    "median_latency_ms": 25.03,
+    "deterministic_median_latency_ms": 24.31
+  },
+  "post_wave3_r9_plus_by_gate": {
+    "G0": {
+      "nl_turns": 4,
+      "deterministic_turns": 4,
+      "deterministic_pct": 100.0,
+      "ollama_turns": 0,
+      "timeout_turns": 0,
+      "under_50ms_turns": 4,
+      "median_latency_ms": 21.81,
+      "max_latency_ms": 25.47
+    },
+    "G1": {
+      "nl_turns": 14,
+      "deterministic_turns": 13,
+      "deterministic_pct": 92.86,
+      "ollama_turns": 1,
+      "timeout_turns": 0,
+      "under_50ms_turns": 7,
+      "median_latency_ms": 47.6,
+      "max_latency_ms": 4918.19
+    },
+    "G2": {
+      "nl_turns": 11,
+      "deterministic_turns": 9,
+      "deterministic_pct": 81.82,
+      "ollama_turns": 2,
+      "timeout_turns": 0,
+      "under_50ms_turns": 6,
+      "median_latency_ms": 49.28,
+      "max_latency_ms": 9109.85
+    },
+    "G3": {
+      "nl_turns": 8,
+      "deterministic_turns": 8,
+      "deterministic_pct": 100.0,
+      "ollama_turns": 0,
+      "timeout_turns": 0,
+      "under_50ms_turns": 8,
+      "median_latency_ms": 8.89,
+      "max_latency_ms": 43.34
+    },
+    "G4": {
+      "nl_turns": 6,
+      "deterministic_turns": 6,
+      "deterministic_pct": 100.0,
+      "ollama_turns": 0,
+      "timeout_turns": 0,
+      "under_50ms_turns": 6,
+      "median_latency_ms": 1.28,
+      "max_latency_ms": 24.59
+    },
+    "G5": {
+      "nl_turns": 3,
+      "deterministic_turns": 3,
+      "deterministic_pct": 100.0,
+      "ollama_turns": 0,
+      "timeout_turns": 0,
+      "under_50ms_turns": 3,
+      "median_latency_ms": 31.14,
+      "max_latency_ms": 48.88
+    }
+  },
+  "timeouts_by_round": {
+    "round_7": 12,
+    "round_8": 7
+  },
+  "deterministic_vs_llm_boundary": {
+    "already_deterministic_under_50ms": [
+      "G0: Urgent E-stop ('pare'/'parar agora') bypassing Ollama (<20 ms)",
+      "G1: Single grounded landmark ('Ir até a mesa livre'), missing-landmark focused auto-observe offer, bare 'sim' after auto-observe, and mapped place recall",
+      "G2: Direct door crossing/approach routing, bound motorized door proximity/stop-latch guards, and fail-closed closed/glass gating",
+      "G3: Corridor open return ('pode voltar ao corredor'), episodic >=2-door viewpoint return, Zero-Displacement Ban, and user room naming ('esta sala é o laboratório')",
+      "G4: 2-DOF compound arc maneuvers ('para a esquerda/direita de ré') with rear-LiDAR collision braking",
+      "G5: Explicit narrow-door (<0.80 m) safety refusal priority ('narrow_door_blocked' before generic 1.5 m offer)"
+    ],
+    "residual_tasks_warranting_future_v4_colab_finetune": [
+      "Open-ended paraphrased or multi-clause PT-BR/EN-US requests outside deterministic fast-paths (e.g. conversational safety Q&A, multi-constraint landmark disambiguation, nuanced colloquial phrasing)",
+      "Keeping 2-DOF arc_move, name_room, and episodic_min_doors aligned inside the LLM's own tool schema (zero schema drift when Ollama fallback runs)",
+      "Training with >=40% upsampled real adversarial replay (never burying <1% live failures in 12k legacy rows)"
+    ],
+    "recommendation": "HOLD_IMMEDIATE_V3_RETRAIN__TARGETED_V4_ONLY_AFTER_SCHEMA_FREEZE",
+    "rationale": "In post-Wave-3 live runs (R9+), 93.5% of all natural-language G0-G5 operational commands (43/46) already resolve deterministically without calling Ollama (median latency 24.31 ms, 0 timeouts). Do NOT retrain on the legacy v3 12k schema; when training a future v4 model, align the system prompt to the frozen Wave 1-6 schema (adding arc_move, name_room, episodic_min_doors) and mix in upsampled_replay_v4.jsonl (>=40% real adversarial weight) evaluated on adversarial_eval_v4.jsonl."
+  }
+}
