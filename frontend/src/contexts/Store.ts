@@ -2,9 +2,16 @@ import { create } from 'zustand'
 import { ROS2Service } from '../services/ROS2Service'
 import type { RobotProfile } from '../services/RobotRegistry'
 import { gatewayURL } from '../services/GatewayAPI'
+import {
+  getLanguageMode,
+  resetAssistantConversation,
+  setLanguageMode as persistLanguageMode,
+  type LanguageMode,
+} from '../services/LLMService'
+import { speechService } from '../services/SpeechService'
 
 const defaultuserConfig = { Login: false, isAdmin: false, Intro: true }
-const nullUser = { name: '', password: '' }
+const nullUser = { name: '' }
 
 function persistedUserConfig() {
   if (typeof window === 'undefined') return defaultuserConfig
@@ -39,8 +46,15 @@ export const GlobalStore = create<GlobalState>()((set) => ({
   logout: () => {
     ROStore.getState().ros.disconnect();
     ROStore.setState({selectedRobot:null});
-    void fetch('/api/logout',{method:'POST'});
-    if (typeof window !== 'undefined') window.localStorage.removeItem('nara:hmi-session')
+    void fetch(gatewayURL('/api/logout'),{method:'POST'}).catch(()=>{});
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem('nara:hmi-session')
+      } catch { /* storage may be disabled in an embedded browser */ }
+    }
+    resetAssistantConversation();
+    speechService.resetSessionLanguage();
+    ChatStore.setState({History:[], unreadCount: 0, lastReply: ''});
     set({ userConfig: defaultuserConfig, User: nullUser })
   },
 }))
@@ -117,7 +131,7 @@ export const ROStore = create<ROSProps>()((set,get) => ({
   computeLinks: () => {
     const profile=get().selectedRobot;if(!profile)return;
     const link=(slot:'main'|'secondary')=>profile.topics[slot==='main'?'camera_main':'camera_secondary']?(profile.transport==='gateway'?
-       gatewayURL('/api/robots/'+profile.id+'/camera/'+slot):profile.video_url.replace(/\/$/,'')+'/stream?topic='+encodeURIComponent(profile.topics[slot==='main'?'camera_main':'camera_secondary'])+'&type=mjpeg'):'';
+       gatewayURL('/api/robots/'+encodeURIComponent(profile.id)+'/camera/'+slot):profile.video_url.replace(/\/$/,'')+'/stream?topic='+encodeURIComponent(profile.topics[slot==='main'?'camera_main':'camera_secondary'])+'&type=mjpeg'):'';
     set({Link:{link:link('main'),user:link('secondary')}});
   },
 }))
@@ -132,17 +146,49 @@ const defaultHistory: Message[] = [];
 
 interface ChatProps {
   History: typeof defaultHistory;
-  setHistory: ( role: "user" | "assistant", content: string ) => void
+  unreadCount: number;
+  ttsMuted: boolean;
+  lastReply: string;
+  languageMode: LanguageMode;
+  setHistory: ( role: "user" | "assistant", content: string ) => void;
+  incrementUnread: () => void;
+  clearUnread: () => void;
+  setTtsMuted: (muted: boolean) => void;
+  setLastReply: (text: string) => void;
+  setLanguageMode: (mode: LanguageMode) => void;
 }
+
+function syncDocumentLanguage(mode: LanguageMode) {
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.lang = mode === 'en-US' ? 'en' : 'pt-BR';
+  }
+}
+
+const initialLanguageMode = getLanguageMode();
+syncDocumentLanguage(initialLanguageMode);
 
 export const ChatStore = create<ChatProps>((set, get) => ({
   History: defaultHistory,
+  unreadCount: 0,
+  ttsMuted: false,
+  lastReply: '',
+  languageMode: initialLanguageMode,
 
   setHistory: ( role: "user" | "assistant", content: string ) => {
     const History = get().History;
 
     set({
-      History: [...History, { role: role, content: content }],
+      History: [...History, { role: role, content: content }].slice(-40),
     });
+  },
+  incrementUnread: () => set({ unreadCount: get().unreadCount + 1 }),
+  clearUnread: () => set({ unreadCount: 0 }),
+  setTtsMuted: (muted: boolean) => set({ ttsMuted: muted }),
+  setLastReply: (text: string) => set({ lastReply: text }),
+  setLanguageMode: (mode: LanguageMode) => {
+    const next = persistLanguageMode(mode);
+    syncDocumentLanguage(next);
+    speechService.setLanguageMode(next);
+    set({ languageMode: next });
   },
 }));

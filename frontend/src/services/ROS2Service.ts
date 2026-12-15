@@ -5,6 +5,7 @@ import { getDefaultStore } from 'jotai';
 import { gateway, gatewayURL } from './GatewayAPI';
 import type { Telemetry } from './GatewayAPI';
 import type { RobotProfile } from './RobotRegistry';
+import { applyOperationalSnapshot } from './useRobotControl';
 export class ROS2Service {
  private ws:WebSocket|null=null;
  private listeners:Record<string,{type:string;callback:(message:unknown)=>void}[]>={};
@@ -14,9 +15,10 @@ export class ROS2Service {
  public profile:RobotProfile|null=null;
  public hostIP=window.location.hostname;
  public configure(profile:RobotProfile){this.disconnect();this.profile=profile;this.listeners={};}
- public connect=async(_url?:string):Promise<boolean>=>{
+ public connect=async():Promise<boolean>=>{
   if(!this.profile)return false;
   if(this.ws&&this.ws.readyState<=WebSocket.OPEN)return true;
+  if(this.reconnect!==undefined){clearTimeout(this.reconnect);this.reconnect=undefined;}
   this.desired=true;const generation=++this.generation;const profile=this.profile;
   try{
    let url=profile.bridge_url;
@@ -37,20 +39,28 @@ export class ROS2Service {
     if(data.op==='service_response')ROStore.getState().setrosapiData(data.values||{});
    }catch{this.log('Telemetria inválida recebida');}};
    ws.onclose=()=>{if(generation!==this.generation)return;ROStore.getState().setisConnected(false);this.ws=null;
-    if(this.desired)this.reconnect=setTimeout(()=>void this.connect(),2000);};
+    this.scheduleReconnect();};
    ws.onerror=()=>ws.close();return true;
   }catch(e){if(generation!==this.generation)return false;this.log(e instanceof Error?e.message:'Conexão indisponível');ROStore.getState().setisConnected(false);
-   if(this.desired)this.reconnect=setTimeout(()=>void this.connect(),2000);return false;}
+   this.scheduleReconnect();return false;}
+ };
+ private scheduleReconnect(){
+  if(this.reconnect!==undefined){clearTimeout(this.reconnect);this.reconnect=undefined;}
+  if(this.desired)this.reconnect=setTimeout(()=>{this.reconnect=undefined;void this.connect();},2000);
+ }
+ public syncMotionEpoch=(epoch:number)=>{
+  if(Number.isFinite(epoch)&&epoch>=0)this.motionEpoch=epoch;
  };
  private send(message:unknown){if(this.ws?.readyState===WebSocket.OPEN)this.ws.send(JSON.stringify(message));}
  private emit(topic:string,message:unknown){for(const entry of this.listeners[topic]||[])entry.callback(message);}
  private receive(t:Telemetry){
   if(t.motion_epoch!==undefined)this.motionEpoch=t.motion_epoch;
+  applyOperationalSnapshot(t);
   const profile=this.profile;if(!profile)return;
   this.emit(profile.topics.pose,{header:{frame_id:profile.namespace.replace(/^\//,'')+'/odom'},pose:{pose:{position:{x:t.x,y:t.y,z:0},orientation:{x:0,y:0,z:Math.sin(t.yaw/2),w:Math.cos(t.yaw/2)}}}});
  }
  public disconnect=()=>{
-  this.desired=false;clearTimeout(this.reconnect);
+  this.desired=false;if(this.reconnect!==undefined){clearTimeout(this.reconnect);this.reconnect=undefined;}
   if(this.ws?.readyState===WebSocket.OPEN)this.stopRobot();
   this.generation++;this.ws?.close();this.ws=null;ROStore.getState().setisConnected(false);
  };

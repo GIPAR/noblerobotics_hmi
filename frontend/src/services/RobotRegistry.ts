@@ -6,12 +6,14 @@ export const listRobots=()=>gateway<{robots:RobotProfile[];ai_enabled:boolean}>(
 export async function uploadRobotModel(file:File){
  const data=new FormData();data.append('file',file);
  const response=await fetch(gatewayURL('/api/robot-models'),{method:'POST',body:data});
- const result=await response.json();if(!response.ok)throw new Error(typeof result.detail==='string'?result.detail:'Falha ao enviar o modelo');
+ const result=await response.json().catch(()=>({})) as {detail?:unknown;model_url?:string};
+ if(!response.ok)throw new Error(typeof result.detail==='string'?result.detail:'Falha ao enviar o modelo');
  return result as {model_url:string};
 }
 export async function saveRobot(robot:RobotProfile,editing=false){
- const response=await fetch(gatewayURL('/api/robots'+(editing?'/'+robot.id:'')),{method:editing?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(robot)});
- const result=await response.json();if(!response.ok)throw new Error(typeof result.detail==='string'?result.detail:'Verifique os tópicos e endereços informados');
+ const response=await fetch(gatewayURL('/api/robots'+(editing?'/'+encodeURIComponent(robot.id):'')),{method:editing?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(robot)});
+ const result=await response.json().catch(()=>({})) as {detail?:unknown};
+ if(!response.ok)throw new Error(typeof result.detail==='string'?result.detail:'Verifique os tópicos e endereços informados');
  return result as RobotProfile;
 }
 export function discoverRosbridge(url:string):Promise<RosTopic[]>{

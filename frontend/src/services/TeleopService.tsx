@@ -20,6 +20,17 @@ export const Teleoperation = () => {
     const [linear, setlinear] = useState(0);
     const [angular, setangular] = useState(0);
     const keysRef = useRef<Set<string>>(new Set());
+    const reverseHeld = useRef(false);
+    const [reversing,setReversing] = useState(false);
+    const releaseReverse=()=>{
+      if(reverseHeld.current){keysRef.current.clear();valueRef.current={x:0,y:0};}
+      reverseHeld.current=false;setReversing(false);
+    };
+    const startReverse=()=>{
+      keysRef.current.clear();valueRef.current={x:0,y:0};isDraggingRef.current=false;
+      if(handleRef.current)handleRef.current.style.transform='translate(-50%, -50%)';
+      reverseHeld.current=true;setReversing(true);
+    };
 
     const ros = useStore(ROStore, (s) => s.ros)
     const isConnected = useStore(ROStore, (s) => s.isConnected)
@@ -124,11 +135,56 @@ export const Teleoperation = () => {
       }
 
       const HandleKeyDown = (e: KeyboardEvent) => {
-        if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey)return;
-        if(e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable=true]'))return;
-        if(['w','a','s','d',' '].includes(e.key.toLowerCase())){e.preventDefault();keysRef.current.add(e.key.toLowerCase());}
+        if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+        const key = e.key.toLowerCase();
+        if (key === ' ') {
+          if (
+            e.target instanceof HTMLElement &&
+            (e.target.isContentEditable ||
+              e.target.closest('button,a,[role="button"],input,textarea,select,[contenteditable]'))
+          ) {
+            return;
+          }
+          e.preventDefault();
+          if (e.repeat) return;
+          releaseReverse();
+          keysRef.current.clear();
+          valueRef.current = { x: 0, y: 0 };
+          isDraggingRef.current = false;
+          if (handleRef.current) {
+            handleRef.current.style.transform = 'translate(-50%, -50%)';
+          }
+          void ros.stopRobot();
+          return;
+        }
+        if (
+          e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.closest('input,textarea,select,[contenteditable]'))
+        ) {
+          return;
+        }
+        if (['w', 'a', 's', 'd'].includes(key)) {
+          e.preventDefault();
+          keysRef.current.add(key);
+        }
       };
-      const clearInput=()=>{const wasMoving=keysRef.current.size>0||isDraggingRef.current||valueRef.current.x!==0||valueRef.current.y!==0;keysRef.current.clear();valueRef.current={x:0,y:0};isDraggingRef.current=false;if(wasMoving)ros.stopRobot();};
+      const clearInput = () => {
+        const wasMoving =
+          reverseHeld.current ||
+          keysRef.current.size > 0 ||
+          isDraggingRef.current ||
+          valueRef.current.x !== 0 ||
+          valueRef.current.y !== 0;
+        releaseReverse();
+        keysRef.current.clear();
+        valueRef.current = { x: 0, y: 0 };
+        isDraggingRef.current = false;
+        if (handleRef.current) {
+          handleRef.current.style.transform = 'translate(-50%, -50%)';
+        }
+        if (wasMoving) void ros.stopRobot();
+      };
       const visibility=()=>{if(document.hidden)clearInput();};
       window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',visibility);
       const HandleKeyUp = (e: KeyboardEvent) => keysRef.current.delete(e.key.toLowerCase());
@@ -137,12 +193,10 @@ export const Teleoperation = () => {
       window.addEventListener('keyup', HandleKeyUp);
 
       const PeriodicPublisher = setInterval(() => {
-        let velocity = { linear: 0, angular: 0};
+        const velocity = { linear: 0, angular: 0};
         const keys = keysRef.current;
 
-        if(keys.has(' ')){ 
-          ros.stopRobot(); 
-        }
+        if(reverseHeld.current){velocity.linear=-.08;}
         else if(valueRef.current.x !== 0 || valueRef.current.y !== 0){
           velocity.linear = valueRef.current.y * MaxSpeed.linear;
           velocity.angular = -valueRef.current.x * MaxSpeed.angular;
@@ -183,16 +237,30 @@ export const Teleoperation = () => {
     return (
       <div className='Teleop'>
         <div className='Control'>
-          <div className='Control-info'> L: {linear} | A: {angular} </div>
+          <div className='Control-info'> L: {linear.toFixed(2)} | A: {angular.toFixed(2)} </div>
           <div className='Control-tutorial'> Use 'w, a, s, d' para mover </div>
           <div className='Control-tutorial'> Pressione 'Espaço' para parar </div>
+          <button className="reverse-hold" aria-pressed={reversing}
+            title="Ré reta a 0,08 m/s, somente se os sensores confirmarem espaço. Solte para parar."
+            onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);startReverse();}}
+            onPointerUp={releaseReverse} onPointerCancel={releaseReverse} onLostPointerCapture={releaseReverse}
+            onKeyDown={e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();e.stopPropagation();startReverse();}}}
+            onKeyUp={e=>{if(e.key==='Enter'){e.preventDefault();releaseReverse();}}} onBlur={releaseReverse}>
+            {reversing?'Recuando devagar…':'Recuar devagar — segure'}
+          </button>
         </div>
 
-        <div className={`Joystick-base`} ref={baseRef} 
+        <div
+          className={`Joystick-base`}
+          ref={baseRef}
+          role="application"
+          aria-label="Joystick virtual de teleoperação"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onLostPointerCapture={handlePointerUp}>
+          onPointerCancel={handlePointerUp}
+          onLostPointerCapture={handlePointerUp}
+        >
 
           <div className="Joystick-handle" ref={handleRef}/>
         
