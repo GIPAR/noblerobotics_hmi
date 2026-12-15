@@ -1,0 +1,224 @@
+{
+  "id": "nara_door_lab",
+  "purpose": "simulation_fixture_only_not_perception",
+  "base_world": "nara_research.world",
+  "fixtures": [
+    {
+      "id": "laboratory_access",
+      "kind": "automatic",
+      "joint": "opening",
+      "joints": [
+        {
+          "name": "opening",
+          "closed": 0,
+          "open": 1.75
+        }
+      ],
+      "motorized": true,
+      "target_topic": "/nara_door_lab/laboratory_access/target",
+      "closed": 0,
+      "open": 1.75,
+      "requires_password": true,
+      "requires_user_assistance": false,
+      "position": [
+        24,
+        2
+      ],
+      "purpose": "simulation_fixture_only_not_perception",
+      "glass_sensor_model": null
+    },
+    {
+      "id": "gallery_glass",
+      "kind": "glass_sliding",
+      "joint": "opening",
+      "joints": [
+        {
+          "name": "opening",
+          "closed": 0,
+          "open": 1.75
+        }
+      ],
+      "motorized": false,
+      "target_topic": null,
+      "closed": 0,
+      "open": 1.75,
+      "requires_password": false,
+      "requires_user_assistance": true,
+      "position": [
+        12,
+        2
+      ],
+      "purpose": "simulation_fixture_only_not_perception",
+      "glass_sensor_model": "opaque collision proxy; not a validated optical glass model"
+    },
+    {
+      "id": "classroom_swing",
+      "kind": "hinged",
+      "joint": "opening",
+      "joints": [
+        {
+          "name": "opening",
+          "closed": 0,
+          "open": 1.55
+        }
+      ],
+      "motorized": false,
+      "target_topic": null,
+      "closed": 0,
+      "open": 1.55,
+      "requires_password": false,
+      "requires_user_assistance": true,
+      "position": [
+        -0.78,
+        2
+      ],
+      "purpose": "simulation_fixture_only_not_perception",
+      "glass_sensor_model": null
+    },
+    {
+      "id": "restroom_swing",
+      "kind": "hinged_narrow",
+      "joint": "opening",
+      "joints": [
+        {
+          "name": "opening",
+          "closed": 0,
+          "open": 1.55
+        }
+      ],
+      "motorized": false,
+      "target_topic": null,
+      "closed": 0,
+      "open": 1.55,
+      "requires_password": false,
+      "requires_user_assistance": true,
+      "position": [
+        24,
+        -2
+      ],
+      "clear_width_m": 0.7,
+      "purpose": "simulation_fixture_only_not_perception",
+      "glass_sensor_model": null
+    },
+    {
+      "id": "emergency_exit_door",
+      "kind": "hinged_panic_bar",
+      "joint": "opening",
+      "joints": [
+        {
+          "name": "opening",
+          "closed": 0,
+          "open": 1.5
+        }
+      ],
+      "motorized": false,
+      "target_topic": null,
+      "closed": 0,
+      "open": 1.5,
+      "requires_password": false,
+      "requires_user_assistance": true,
+      "position": [
+        -6,
+        0
+      ],
+      "clear_width_m": 1.1,
+      "purpose": "simulation_fixture_only_not_perception",
+      "glass_sensor_model": null
+    },
+    {
+      "id": "corridor_elevator",
+      "kind": "elevator_biparting",
+      "joint": "left_opening",
+      "joints": [
+        {
+          "name": "left_opening",
+          "closed": 0,
+          "open": 0.6
+        },
+        {
+          "name": "right_opening",
+          "closed": 0,
+          "open": 0.6
+        }
+      ],
+      "motorized": true,
+      "target_topic": "/nara_door_lab/corridor_elevator/target",
+      "closed": 0,
+      "open": 0.6,
+      "requires_password": false,
+      "requires_user_assistance": false,
+      "position": [
+        29.9,
+        0
+      ],
+      "clear_width_m": 1.2,
+      "purpose": "simulation_fixture_only_not_perception",
+      "glass_sensor_model": null
+    },
+    {
+      "id": "kitchen_interior_double",
+      "kind": "double_hinged",
+      "joint": "opening_a",
+      "joints": [
+        {
+          "name": "opening_a",
+          "closed": -0.45,
+          "open": 1.0
+        },
+        {
+          "name": "opening_b",
+          "closed": 0,
+          "open": 1.45
+        }
+      ],
+      "motorized": false,
+      "target_topic": null,
+      "closed": {
+        "opening_a": -0.45,
+        "opening_b": 0
+      },
+      "open": {
+        "opening_a": 1.0,
+        "opening_b": 1.45
+      },
+      "requires_password": false,
+      "requires_user_assistance": true,
+      "position": [
+        18,
+        8
+      ],
+      "clear_width_m": 1.56,
+      "purpose": "simulation_fixture_only_not_perception",
+      "glass_sensor_model": null,
+      "initial_state": "opening_a (leaf_a) ajar 0.45 rad, opening_b (leaf_b) closed"
+    }
+  ],
+  "table_fixture": {
+    "id": "accessible_social_table",
+    "position": [
+      2.9,
+      -5.0
+    ],
+    "empty_side": "south",
+    "purpose": "evaluation_only_not_navigation_coordinates"
+  },
+  "limitations": [
+    "No validated human contact/hand-force model yet",
+    "Opening and wheelchair crossing are separate consent/measurement steps",
+    "Glass optical response not calibrated",
+    "Elevator is a landing door + static cab: no vertical travel",
+    "Stationary people are static avatars (no motion or gaze)"
+  ],
+  "scenario_requirements": [
+    "automatic access with password",
+    "closed sliding glass door and reachable pull handle",
+    "hinged manual door",
+    "empty table approach bay",
+    "seated petite female occupant",
+    "narrow 0.70 m everyday restroom door",
+    "bi-parting elevator landing doors",
+    "panic-bar emergency exit door",
+    "interior double door with one leaf ajar",
+    "everyday furnished rooms with stationary people"
+  ]
+}
