@@ -1,46 +1,203 @@
-.Map{
-    position: relative;
-    width: 100%;
-    height: 25vh;
-    border: 1px solid rgb(14, 223, 101);
-    overflow: scroll;
-    container-type: size;
+.Map {
+  position: relative;
+  width: 100%;
+  min-height: 196px;
+  height: auto;
+  max-height: 36vh;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--gipar-border-strong, #487b6a);
+  border-radius: 6px;
+  background: var(--gipar-surface-elevated, #ffffff);
+  color: var(--gipar-ink, #124034);
+  overflow: hidden;
+  text-align: left;
 }
-.Map-canvas{
-    transform: scaleX(-1);
+
+.map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 30px;
+  flex-shrink: 0;
 }
-.Map-tutorial{
-    position: absolute;
-    width: 100%;
-    height: 30%;
-    z-index: 10;
-    bottom: 0;
-    pointer-events: none;
 
-    border: 1px solid rgb(43, 180, 112);
-    border-left: none; border-right: none;
-    background: rgba(255, 255, 255, 0.473);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-
-    color: rgb(22, 134, 65); 
-    font-size: clamp(0.4rem, 3cqi + 3cqb, 1.6rem);
-    font-weight: bold;
-    text-align: center;
-    animation: invisibleEffect 6s ease-in-out forwards 12s reverse;
+.map-header-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
-.Map-navigator{
-    position: absolute;
-    width: 2rem;
-    height: 2rem;
 
-    top: 0%;
-    left: 0%;
+.map-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gipar-ink, #124034);
+  white-space: nowrap;
+}
 
-    transform: rotate(-45deg);
-    transform: translate(-50%, -50%);
-    z-index: 10;
-    color: rgb(0, 223, 164);
+.map-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.map-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.map-status-updating {
+  background: var(--gipar-warning-bg, #fff7e8);
+  color: var(--gipar-warning, #8f4f06);
+  border: 1px solid rgba(217, 130, 24, 0.45);
+}
+
+.map-status-updating .map-status-dot {
+  background: #d98218;
+}
+
+.map-status-active {
+  background: var(--gipar-ok-bg, #dbf5e9);
+  color: var(--gipar-ok, #0e5a44);
+  border: 1px solid rgba(23, 155, 111, 0.4);
+}
+
+.map-status-active .map-status-dot {
+  background: #179b6f;
+}
+
+.Map .map-mesh-btn {
+  min-height: 30px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.Map .map-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid rgba(72, 123, 106, 0.22);
+  background: rgba(16, 44, 38, 0.05);
+}
+
+.Map .map-viewport img,
+.Map .map-viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  cursor: crosshair;
+}
+
+.Map .map-empty {
+  margin: 0;
+  padding: 8px;
+  font-size: 12px;
+  color: var(--gipar-ink-muted, #2d5c4e);
+  text-align: center;
+}
+
+.Map .map-footer {
+  display: block;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--gipar-ink-muted, #2d5c4e);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-theme='dark'] .Map {
+  background: #10241e;
+  color: #e2f5ec;
+  border-color: #367864;
+}
+
+:root[data-theme='dark'] .map-title {
+  color: #e2f5ec;
+}
+
+:root[data-theme='dark'] .Map .map-viewport {
+  background: rgba(8, 22, 18, 0.65);
+  border-color: rgba(120, 210, 180, 0.2);
+}
+
+:root[data-theme='dark'] .Map .map-empty,
+:root[data-theme='dark'] .Map .map-footer {
+  color: #a9d1c0;
+}
+
+:root[data-theme='dark'] .map-status-updating {
+  background: #332510;
+  color: #ffe0a3;
+  border-color: rgba(240, 178, 74, 0.5);
+}
+
+:root[data-theme='dark'] .map-status-active {
+  background: #184738;
+  color: #a9f5db;
+  border-color: rgba(91, 232, 189, 0.45);
+}
+
+.Map-canvas {
+  transform: scaleX(-1);
+}
+
+.Map-tutorial {
+  position: absolute;
+  width: 100%;
+  height: 30%;
+  z-index: 10;
+  bottom: 0;
+  pointer-events: none;
+  border: 1px solid rgb(43, 180, 112);
+  border-left: none;
+  border-right: none;
+  background: rgba(255, 255, 255, 0.473);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: rgb(22, 134, 65);
+  font-size: clamp(0.4rem, 3cqi + 3cqb, 1.6rem);
+  font-weight: bold;
+  text-align: center;
+  animation: invisibleEffect 6s ease-in-out forwards 12s reverse;
+}
+
+.Map-navigator {
+  position: absolute;
+  width: 2rem;
+  height: 2rem;
+  top: 0%;
+  left: 0%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  color: rgb(0, 223, 164);
 }
