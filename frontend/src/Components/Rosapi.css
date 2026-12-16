@@ -1,6 +1,6 @@
 .rosapi{
     width: 100%;
-    height: auto;
+    height: 100%;
     border: 1px solid rgb(5, 255, 159);
     overflow: scroll;
     position: relative;
@@ -30,7 +30,6 @@
 .rosapi-data{
     width: 100%;
     height: auto;
-    overflow-x: scroll;
+    overflow-y: scroll;
     color: rgb(24, 129, 112);
-    
 }

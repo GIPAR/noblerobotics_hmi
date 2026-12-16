@@ -2,7 +2,7 @@ import { SwitchCode } from './SwitchCode';
 import { useStore } from 'zustand';
 import { GlobalStore, ROStore } from '../../contexts/Store';
 import { useAtom, useSetAtom } from 'jotai'
-import { DashboardAtom, BatteryAtom, ShowAssistantAtom, ShowTeleopAtom, ShowBatteryAtom, SectionsAtom, RobotsAtom, currentSectionAtom, TeleopSection, ConfigOptionAtom, ShowMenuAtom } from '../../contexts/Molecule';
+import { BatteryAtom, ShowAssistantAtom, ShowTeleopAtom, ShowBatteryAtom, SectionsAtom, RobotsAtom, currentSectionAtom, TeleopSection, ConfigOptionAtom, ShowMenuAtom } from '../../contexts/Molecule';
 import { useState, useEffect, useRef } from 'react';
 import { Teleoperation } from '../../services/TeleopService';
 import { BatteryView } from '../Battery';
@@ -11,7 +11,7 @@ import './Dashboard.css'
 
 export const Dashboard = () => {
     const [isFull, setisFull] = useState(false)
-    const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+    // const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
     const isConnected = useStore(ROStore, (s) => s.isConnected)
     const userConfig = useStore(GlobalStore, (s) => s.userConfig)
@@ -22,28 +22,13 @@ export const Dashboard = () => {
     const [isExpanded] = useAtom(BatteryAtom)
     const [ShowBattery] = useAtom(ShowBatteryAtom)
     const [ShowAssistant] = useAtom(ShowAssistantAtom)
-    const [Selection, setSelection] = useAtom(DashboardAtom)
     const setcurrentSection = useSetAtom(currentSectionAtom)
     const setShowMenu = useSetAtom(ShowMenuAtom)
     const setConfigOption = useSetAtom(ConfigOptionAtom)
 
     const [sRobot] = useAtom(RobotsAtom)
     const keys = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"] as const;
-    const [keysConf, setkeysConf] = useState({ first: false, second: false, third: false, fourth: false, fifth: false, sixth: false, seventh: false, eighth: false, ninth: false })
     const gridRef = useRef<HTMLDivElement>(null);              // Referência para a div principal
-
-    const HandleReload = async (auxiliar: number, which: number) => {
-        if(which === 1){
-            setSelection({ ...Selection, main: 0 });
-            await sleep(30);
-            setSelection({ ...Selection, main: auxiliar })
-        }
-        else if(which === 2){
-            setSelection({ ...Selection, firstside: 0 });
-            await sleep(30);
-            setSelection({ ...Selection, firstside: auxiliar })
-        }
-    }
 
     useEffect(() => {
         if(!gridRef.current){ return }
@@ -58,8 +43,13 @@ export const Dashboard = () => {
             gridRef.current.style.setProperty('--main-grid', "1fr 1fr 1fr");
         }
     }, [Sections]);
-    
 
+    // const HandleReload = async () => {
+    //     setReload(true);
+    //     await sleep(30);
+    //     setReload(false)
+    // }
+    
     return (
         <div className='Dashboard' style={{ '--side-grid' : isFull ? '0fr' : '1fr'} as React.CSSProperties}>
 
@@ -72,7 +62,6 @@ export const Dashboard = () => {
                         <div className='Dashboard-icon configuration'
                             onClick={() => { 
                                 setcurrentSection(key);
-                                setkeysConf({ ...keysConf, [key]: !keysConf[key] });
                                 setConfigOption(2);
                                 setShowMenu(true);
                             }}>
@@ -90,10 +79,10 @@ export const Dashboard = () => {
                     <svg xmlns="http://www.w3.org/2000/svg" fill="#38bd9c" viewBox="0 0 256 256"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-42.34,42.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM98.34,146.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l42.35-42.34a8,8,0,0,0-11.32-11.32ZM208,152a8,8,0,0,0-8,8v28.69l-42.34-42.35a8,8,0,0,0-11.32,11.32L188.69,200H160a8,8,0,0,0,0,16h48a8,8,0,0,0,8-8V160A8,8,0,0,0,208,152ZM67.31,56H96a8,8,0,0,0,0-16H48a8,8,0,0,0-8,8V96a8,8,0,0,0,16,0V67.31l42.34,42.35a8,8,0,0,0,11.32-11.32Z"></path></svg>
                 </div>
 
-                <div className='Dashboard-icon reload'
+                {/* <div className='Dashboard-icon reload'
                     onClick={() => { {HandleReload(Selection.main, 1)} }}>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="#38bd9c" viewBox="0 0 256 256"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"></path></svg>
-                </div>
+                </div> */}
             </div>
 
             <div className='Dashboard-side'>

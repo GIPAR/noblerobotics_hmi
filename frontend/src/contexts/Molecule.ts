@@ -12,8 +12,6 @@ export const ShowBatteryAtom = atom({ active: false, key: "default" })
 export const ShowAssistantAtom = atom(true)
 
 // Átomos de Configurações;
-export const DashboardAtom = atom({ main: 1, firstside: 2 })
-
 export const TeleopSection = atom("first")
 
 export const RobotsAtom = atom({ first: {robot: "default", which: 1}, second: {robot: "", which: 1}, third: {robot: "", which: 1}, fourth: {robot: "", which: 1}, fifth: {robot: "", which: 1}, sixth: {robot: "", which: 1}, seventh: {robot: "", which: 1}, eighth: {robot: "", which: 1}, ninth: {robot: "", which: 1} })

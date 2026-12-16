@@ -33,11 +33,11 @@ export const BatteryView = () => {
     useEffect(() => {
         if(!isConnected) return;
 
-        const HandleStatus = (voltage: number) => {
-            if(voltage >= 25) { return 'Carregada' }
-            else if(voltage >= 24.15) { return 'Boa' }
-            else if(voltage >= 23.60){ return 'Fraca' }
-            else if(voltage > 1){ return 'Depletada' }
+        const HandleStatus = (percentage: number) => {
+            if(percentage >= 0.95) { return 'Carregada' }
+            else if(percentage >= 0.55) { return 'Boa' }
+            else if(percentage >= 0.2){ return 'Fraca' }
+            else if(percentage > 0.1){ return 'Depletada' }
             else{ return  'Desconhecida' }
         }
 
@@ -47,7 +47,7 @@ export const BatteryView = () => {
             (message) => { 
                 const battery = message as BatteryMessage
                 console.log('Setting voltage to:', battery.voltage);
-                const newStatus = HandleStatus(battery.voltage);
+                const newStatus = HandleStatus(battery.percentage);
                 setMessage({voltage: battery.voltage, status: newStatus, percentage: battery.percentage});
             }
         );
